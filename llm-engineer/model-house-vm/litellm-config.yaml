@@ -1,0 +1,17 @@
+# Model House (LiteLLM) config for Ollama on studex-dev-rome
+# Reached only over the private mesh. Replace DEV_ROME_MESH_NAME with the VM's mesh hostname once it joins.
+# No keys in this file. The master key comes from the env var LITELLM_MASTER_KEY on the gateway host.
+model_list:
+  - model_name: vm-small            # light always-on jobs: routing, tagging, short summaries
+    litellm_params:
+      model: ollama_chat/qwen2.5:3b
+      api_base: http://DEV_ROME_MESH_NAME:11434
+  - model_name: vm-gate             # safety gate checks
+    litellm_params:
+      model: ollama_chat/qwen2.5:7b
+      api_base: http://DEV_ROME_MESH_NAME:11434
+router_settings:
+  num_retries: 1
+  timeout: 120
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY

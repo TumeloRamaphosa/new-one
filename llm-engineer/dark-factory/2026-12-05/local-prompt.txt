@@ -1,0 +1,9 @@
+You are a local-inference engineer. Using only the facts below, write: (A) the top 3 things worth testing on our hardware, with one-line reasons and a pass/fail metric each; (B) one faceless YouTube video angle: title, 1-sentence hook, 4 beats. Under 250 words. No invented numbers.
+
+Facts collected this week (vendor/press-reported):
+1. Qwen4-35B-A3B (Alibaba, 4 Dec): Apache-2.0 multimodal MoE, ~3B active per token, 1M context, in Ollama 0.40.21 and now Google LiteRT-LM for on-device use.
+2. MiniCPM5-15B-A2.5B (OpenBMB): 15B MoE, 2.5B active, tool use, for memory-limited devices.
+3. FLUNG-8B (Black Forest Labs, 5 Dec): 8B language model trained with flow matching instead of next-token prediction, open weights on Hugging Face, claims up to 13x speed-up after distillation under parallel decoding.
+4. Ash: compresses pi0.5 robot policies to ~1.5B params for edge robots.
+5. Agent tools this week: OpenClaw 2026.12.3 blocks plugins from interrupted installs until capabilities are approved, and falls back to a backup model when a model stalls on a tool call; OpenCode 2.4.5 keeps MCP tools alive across dropped connections; "Skills over MCP" public beta (reusable playbooks over MCP); Xcode 26.3 exposes its tools over MCP.
+Our setup: small CPU-only servers (4 cores, 16 GB RAM) running Ollama with qwen3 4B; a Lenovo and Mac machines with more RAM, currently partly offline.

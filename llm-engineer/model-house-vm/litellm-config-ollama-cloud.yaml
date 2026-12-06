@@ -1,0 +1,15 @@
+# Model House (LiteLLM) routes to Ollama's cloud. Non-sensitive work only.
+# The key comes from the env var OLLAMA_API_KEY on the gateway host, never this file.
+model_list:
+  - model_name: cloud-default
+    litellm_params:
+      model: ollama_chat/gpt-oss:120b
+      api_base: https://ollama.com
+      api_key: os.environ/OLLAMA_API_KEY
+  - model_name: cloud-fast
+    litellm_params:
+      model: ollama_chat/gpt-oss:20b
+      api_base: https://ollama.com
+      api_key: os.environ/OLLAMA_API_KEY
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY

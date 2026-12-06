@@ -1,0 +1,8 @@
+.env
+*.key
+*.pem
+__pycache__/
+*.pyc
+.DS_Store
+last_mini_run.traj.json
+*.traj.json

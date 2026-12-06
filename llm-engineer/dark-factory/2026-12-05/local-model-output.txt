@@ -1,0 +1,22 @@
+**(A) Top 3 Tests on Hardware:**  
+1. **Qwen4-35B-A3B (Ollama + Google LiteRT-LM)** – Can 1M context run on 4-core CPU with 16GB RAM? *Pass/Fail: ≥100 tokens per second (TPS) sustained*  
+2. **MiniCPM5-15B-A2.5B (tool use)** – Does tool execution work on low-RAM devices? *Pass/Fail: ≥3 tool calls completed without crash*  
+3. **FLUNG-8B (flow matching, distillation)** – Can it achieve 13x speed-up under parallel decoding? *Pass/Fail: ≥2x faster than baseline on 4-core CPU*  
+
+**(B) Faceless YouTube Angle:**  
+**Title:** "This AI Runs 13x Faster—And I Didn’t Even Know It Was Possible"  
+**Hook:** A 13x speed-up in AI decoding? It’s real—here’s how.  
+**Beats:**  
+1. A model trained with flow matching, not prediction, runs faster.  
+2. Distillation cuts down compute—no extra memory needed.  
+3. On-device, it works on old CPUs.  
+4. You can now run AI faster than ever—without a GPU.
+
+total duration:       1m32.001507352s
+load duration:        28.645066163s
+prompt eval count:    412 token(s)
+prompt eval duration: 20.934316s
+prompt eval rate:     19.68 tokens/s
+eval count:           284 token(s)
+eval duration:        42.398791s
+eval rate:            6.70 tokens/s
