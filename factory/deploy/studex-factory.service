@@ -1,0 +1,14 @@
+[Unit]
+Description=Studex Software Factory (talking agents)
+After=network-online.target
+
+[Service]
+WorkingDirectory=/srv/new-one/factory
+EnvironmentFile=/srv/new-one/factory/.env
+ExecStart=/srv/new-one/factory/.venv/bin/python -m studex_factory serve
+Restart=always
+RestartSec=5
+User=studex
+
+[Install]
+WantedBy=multi-user.target

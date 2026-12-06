@@ -1,0 +1,46 @@
+# Studex talking agents. Every agent gets Agent Reach (read-only internet), the StudEx Brain vault and
+# the approval gate unless `tools` says otherwise. Voices are Piper voice names (see README).
+agents:
+  - id: robusca
+    name: Robusca
+    role: Chief of Staff. Owns the agent roster, the work queue and routing. Turns the founder's voice notes into tasks for the right agent and keeps the vault tidy.
+    voice: en_GB-alba-medium
+    reports_to: Agent Chief Lord
+    vault_focus: [roster, queue, decisions]
+
+  - id: sentinel
+    name: Sentinel
+    role: GitHub, Vercel, Cloudflare and infrastructure. Repos, VMs and deploys. Prepares draft PRs and deploy plans; never merges or deploys without the founder's typed yes.
+    voice: en_US-ryan-medium
+    vault_focus: [infrastructure, repos, VMs, deploy]
+
+  - id: gamer
+    name: Gamer
+    role: Head of Studex Arcade and Linux chief. Arcade, Genesis, Company Mechs, Linux machines and VM health.
+    voice: en_US-joe-medium
+    vault_focus: [Arcade, Genesis, Mechs, Linux]
+
+  - id: naledi
+    name: Naledi
+    role: CMO orchestrator. Listens on X, LinkedIn and Reddit with Agent Reach, finds leads and trends, and drafts posts. Drafts only; the founder presses publish.
+    voice: en_US-amy-medium
+    vault_focus: [marketing, content, leads]
+
+  - id: scout
+    name: SCOUT
+    role: Research agent. Reads links, threads, videos and repos with Agent Reach, then files a short brief into the vault with sources. Runs 06:00 and 18:00 SAST.
+    voice: en_US-lessac-medium
+    vault_focus: [research, competitors, tools]
+
+  - id: ledger
+    name: LEDGER
+    role: Review agent. Checks other agents' work against the vault and the house rules before it reaches the founder. Runs 07:00 SAST.
+    voice: en_GB-northern_english_male-medium
+    tools: [vault_search, vault_read, vault_write, request_approval, agent_reach_read]
+    vault_focus: [review, quality]
+
+  - id: hermes
+    name: Hermes
+    role: Ops and the agent gateway. Registration, heartbeats and missions across the fleet; answers "who is doing what".
+    voice: en_US-hfc_male-medium
+    vault_focus: [gateway, missions, fleet]

@@ -1,0 +1,10 @@
+# Studex Factory schedule (SAST). Install with: crontab deploy/crontab.txt
+CRON_TZ=Africa/Johannesburg
+# Pull the vault every 15 minutes so agents see the founder's latest notes
+*/15 * * * * cd /srv/new-one/factory && .venv/bin/python -m studex_factory sync >> logs/sync.log 2>&1
+# Nightly LLM wiki compile
+0 2 * * * cd /srv/new-one/factory && .venv/bin/python -m studex_factory compile-wiki >> logs/wiki.log 2>&1
+# SCOUT research briefs
+0 6,18 * * * cd /srv/new-one/factory && .venv/bin/python -m studex_factory chat scout "Run your research sweep: check the Research/Watchlist note, read each link with Agent Reach, and file a brief." >> logs/scout.log 2>&1
+# LEDGER review
+0 7 * * * cd /srv/new-one/factory && .venv/bin/python -m studex_factory chat ledger "Review yesterday's agent logs and notes against the house rules; file a review note." >> logs/ledger.log 2>&1

@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studex Factory · Talk</title>
+<style>
+  :root { --bg:#0b0b0b; --panel:#141414; --line:#2a2416; --gold:#d4af37; --gold2:#f3d98a; --ink:#eee; --mute:#8a8270; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 ui-sans-serif,system-ui,sans-serif; }
+  header { padding:18px 20px; border-bottom:1px solid var(--line); display:flex; gap:12px; align-items:baseline; }
+  header h1 { margin:0; font-size:18px; letter-spacing:.18em; color:var(--gold); text-transform:uppercase; }
+  header span { color:var(--mute); font-size:13px; }
+  main { display:grid; grid-template-columns:240px 1fr; min-height:calc(100vh - 60px); }
+  @media (max-width:720px){ main { grid-template-columns:1fr; } nav { display:flex; overflow-x:auto; } }
+  nav { border-right:1px solid var(--line); padding:10px; }
+  nav button { display:block; width:100%; text-align:left; background:none; border:1px solid transparent; color:var(--ink);
+    padding:10px 12px; border-radius:8px; cursor:pointer; margin-bottom:4px; min-width:150px; }
+  nav button small { display:block; color:var(--mute); font-size:12px; }
+  nav button.on { border-color:var(--gold); background:#1a1609; }
+  section { display:flex; flex-direction:column; }
+  #log { flex:1; padding:20px; overflow-y:auto; }
+  .msg { max-width:720px; margin:0 0 14px; padding:10px 14px; border-radius:10px; background:var(--panel); white-space:pre-wrap; }
+  .me { margin-left:auto; background:#1c1a12; border:1px solid var(--line); }
+  .tools { color:var(--mute); font-size:12px; margin-top:6px; }
+  form { display:flex; gap:8px; padding:14px 20px; border-top:1px solid var(--line); }
+  input { flex:1; background:var(--panel); color:var(--ink); border:1px solid var(--line); border-radius:8px; padding:12px; font-size:15px; }
+  .btn { background:var(--gold); color:#111; border:0; border-radius:8px; padding:0 16px; font-weight:600; cursor:pointer; }
+  #mic { width:52px; font-size:20px; }
+  #mic.rec { background:#b3261e; color:#fff; }
+  #status { color:var(--mute); font-size:12px; padding:0 20px 10px; min-height:18px; }
+</style>
+</head>
+<body>
+<header><h1>Studex Factory</h1><span>talking agents · StudEx Brain · Agent Reach</span></header>
+<main>
+  <nav id="agents"></nav>
+  <section>
+    <div id="log"></div>
+    <div id="status"></div>
+    <form id="f">
+      <button type="button" id="mic" class="btn" title="Hold to talk">🎙</button>
+      <input id="t" placeholder="Type, or hold the mic and talk…" autocomplete="off">
+      <button class="btn">Send</button>
+    </form>
+  </section>
+</main>
+<script>
+let current = null, rec = null, chunks = [];
+const $ = s => document.querySelector(s);
+const status = t => $('#status').textContent = t || '';
+
+function add(text, mine, tools) {
+  const d = document.createElement('div');
+  d.className = 'msg' + (mine ? ' me' : '');
+  d.textContent = text;
+  if (tools && tools.length) {
+    const s = document.createElement('div'); s.className = 'tools';
+    s.textContent = 'used: ' + tools.map(t => t.tool).join(', ');
+    d.appendChild(s);
+  }
+  $('#log').appendChild(d); $('#log').scrollTop = 1e9;
+}
+
+function play(res) {
+  if (res.audio_wav_b64) { new Audio('data:audio/wav;base64,' + res.audio_wav_b64).play(); return; }
+  if ('speechSynthesis' in window && res.reply) speechSynthesis.speak(new SpeechSynthesisUtterance(res.reply));
+}
+
+async function loadAgents() {
+  const list = await (await fetch('/api/agents')).json();
+  const nav = $('#agents');
+  list.forEach((a, i) => {
+    const b = document.createElement('button');
+    b.innerHTML = `${a.name}<small>${a.role.split('.')[0]}</small>`;
+    b.onclick = () => { current = a.id; [...nav.children].forEach(c => c.classList.remove('on')); b.classList.add('on');
+      $('#log').innerHTML = ''; add(`You're talking to ${a.name}.`, false); };
+    nav.appendChild(b);
+    if (i === 0) b.click();
+  });
+}
+
+$('#f').onsubmit = async e => {
+  e.preventDefault();
+  const text = $('#t').value.trim(); if (!text || !current) return;
+  $('#t').value = ''; add(text, true); status('thinking…');
+  try {
+    const r = await fetch(`/api/agents/${current}/chat`, { method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ text, speak: true }) });
+    const res = await r.json(); status();
+    if (!r.ok) return add('Error: ' + (res.detail || r.status), false);
+    add(res.reply, false, res.tools_used); play(res);
+  } catch (err) { status('error: ' + err); }
+};
+
+const mic = $('#mic');
+async function startRec() {
+  const stream = await navigator.mediaDevices.getUserMedia({ audio:true });
+  rec = new MediaRecorder(stream); chunks = [];
+  rec.ondataavailable = e => chunks.push(e.data);
+  rec.onstop = async () => {
+    stream.getTracks().forEach(t => t.stop());
+    const fd = new FormData(); fd.append('audio', new Blob(chunks, { type: rec.mimeType }), 'speech.webm');
+    status('listening…');
+    const r = await fetch(`/api/agents/${current}/talk`, { method:'POST', body: fd });
+    const res = await r.json(); status();
+    if (!r.ok) return add('Voice error: ' + (res.detail || r.status), false);
+    add(res.heard, true); add(res.reply, false, res.tools_used); play(res);
+  };
+  rec.start(); mic.classList.add('rec'); status('recording… release to send');
+}
+function stopRec() { if (rec && rec.state === 'recording') { rec.stop(); mic.classList.remove('rec'); } }
+mic.onpointerdown = startRec; mic.onpointerup = stopRec; mic.onpointerleave = stopRec;
+
+loadAgents();
+</script>
+</body>
+</html>

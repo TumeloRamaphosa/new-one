@@ -8,3 +8,12 @@ vault.json
 vault.json.tmp
 *.log
 .DS_Store
+
+# factory
+factory/.env
+factory/.venv/
+factory/voices/
+factory/vault/
+factory/logs/
+__pycache__/
+.pytest_cache/

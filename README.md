@@ -130,3 +130,9 @@ deploy/deploy.sh             One-shot VM deploy script
 ## Licence
 
 MIT
+
+---
+
+## Studex Software Factory
+
+Talking agents wired to the StudEx Brain Obsidian vault, with Agent Reach research and a nightly LLM wiki. See [`factory/README.md`](factory/README.md).
