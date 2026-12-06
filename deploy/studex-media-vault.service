@@ -1,0 +1,18 @@
+[Unit]
+Description=StudEx Media Vault - self-hosted public-domain movie library
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/srv/media-vault
+Environment=PORT=3000
+ExecStart=/usr/bin/python3 /srv/media-vault/app.py
+Restart=always
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

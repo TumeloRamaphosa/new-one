@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+library/
+incoming/
+vault.json
+vault.json.tmp
+*.log
+.DS_Store

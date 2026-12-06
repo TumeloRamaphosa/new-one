@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>STUDEX MEDIA VAULT</title>
+<style>
+:root{
+  --bg:#08080a; --bg2:#0e0e12; --card:#131318; --line:#24242d;
+  --gold:#d4af37; --gold2:#f0d478; --gold-dim:#8a7020;
+  --txt:#e8e6e0; --dim:#8b8a84; --ok:#3fb950; --err:#f85149; --warn:#d29922;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font:14px/1.5 'Segoe UI',system-ui,-apple-system,sans-serif;min-height:100vh}
+body::before{content:"";position:fixed;inset:0;background:
+  radial-gradient(900px 400px at 50% -10%,rgba(212,175,55,.10),transparent 70%),
+  radial-gradient(600px 300px at 100% 100%,rgba(212,175,55,.05),transparent 70%);
+  pointer-events:none;z-index:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px 80px;position:relative;z-index:1}
+header{border-bottom:1px solid var(--line);padding:26px 0 20px;margin-bottom:22px;
+  display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:14px}
+.crown{width:44px;height:44px;border:2px solid var(--gold);border-radius:10px;
+  display:grid;place-items:center;color:var(--gold);font-size:22px;background:rgba(212,175,55,.07)}
+h1{font-size:22px;letter-spacing:3px;font-weight:700;
+  background:linear-gradient(180deg,var(--gold2),var(--gold-dim));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.sub{font-size:10px;letter-spacing:2.5px;color:var(--dim);text-transform:uppercase;margin-top:2px}
+.badge{font-size:10px;letter-spacing:1.5px;border:1px solid var(--gold-dim);color:var(--gold);
+  padding:4px 10px;border-radius:99px;background:rgba(212,175,55,.06)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab{background:transparent;border:1px solid var(--line);color:var(--dim);padding:8px 16px;
+  border-radius:8px;cursor:pointer;font-size:12px;letter-spacing:1.4px;text-transform:uppercase;
+  transition:.18s;font-weight:600}
+.tab:hover{border-color:var(--gold-dim);color:var(--gold)}
+.tab.on{background:linear-gradient(180deg,rgba(212,175,55,.18),rgba(212,175,55,.05));
+  border-color:var(--gold);color:var(--gold2)}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+input,select{background:var(--bg2);border:1px solid var(--line);color:var(--txt);
+  padding:11px 14px;border-radius:8px;font-size:14px;outline:none;transition:.15s}
+input:focus,select:focus{border-color:var(--gold-dim);box-shadow:0 0 0 3px rgba(212,175,55,.08)}
+input{flex:1;min-width:220px}
+select{min-width:170px;cursor:pointer}
+button.gold{background:linear-gradient(180deg,var(--gold2),var(--gold-dim));color:#1a1408;
+  border:none;padding:11px 24px;border-radius:8px;font-weight:700;cursor:pointer;
+  letter-spacing:1.2px;font-size:12px;text-transform:uppercase;transition:.15s}
+button.gold:hover{filter:brightness(1.12)}
+button.ghost{background:transparent;border:1px solid var(--gold-dim);color:var(--gold);
+  padding:8px 14px;border-radius:7px;cursor:pointer;font-size:11px;letter-spacing:1px;
+  text-transform:uppercase;transition:.15s;font-weight:600}
+button.ghost:hover{background:rgba(212,175,55,.12)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(196px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;
+  cursor:pointer;transition:.18s;display:flex;flex-direction:column}
+.card:hover{border-color:var(--gold-dim);transform:translateY(-3px);
+  box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.poster{width:100%;aspect-ratio:2/3;background:linear-gradient(160deg,#17171d,#0d0d11);
+  object-fit:cover;display:block}
+.meta{padding:10px 11px;flex:1;display:flex;flex-direction:column;gap:5px}
+.t{font-size:13px;font-weight:600;line-height:1.3;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.y{font-size:11px;color:var(--gold);letter-spacing:.5px}
+.g{font-size:10px;color:var(--dim);text-transform:uppercase;letter-spacing:.6px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;
+  padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}
+.row:last-child{border:0}
+.muted{color:var(--dim)}
+.jobbar{height:4px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:6px}
+.jobbar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold-dim),var(--gold2));
+  transition:width .3s}
+.pill{font-size:10px;padding:3px 9px;border-radius:99px;letter-spacing:.8px;text-transform:uppercase;font-weight:700}
+.s-done{background:rgba(63,185,80,.14);color:var(--ok)}
+.s-running{background:rgba(212,175,55,.14);color:var(--gold)}
+.s-failed{background:rgba(248,81,73,.14);color:var(--err)}
+.s-queued{background:rgba(139,138,132,.14);color:var(--dim)}
+.hidden{display:none!important}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.82);display:none;place-items:center;
+  z-index:50;padding:20px;backdrop-filter:blur(3px)}
+.modal.on{display:grid}
+.mbox{background:var(--bg2);border:1px solid var(--gold-dim);border-radius:14px;
+  max-width:860px;width:100%;max-height:90vh;overflow:auto;padding:24px}
+.mbox h2{color:var(--gold);font-size:17px;letter-spacing:2px;margin-bottom:6px}
+.frow{display:flex;justify-content:space-between;align-items:center;gap:10px;
+  padding:11px 13px;background:var(--card);border:1px solid var(--line);
+  border-radius:8px;margin-bottom:8px}
+.fname{font-size:12px;word-break:break-all;flex:1}
+.fsize{font-size:11px;color:var(--gold);white-space:nowrap}
+.spin{display:inline-block;width:13px;height:13px;border:2px solid var(--line);
+  border-top-color:var(--gold);border-radius:50%;animation:sp .7s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.toast{position:fixed;bottom:22px;right:22px;background:var(--card);
+  border:1px solid var(--gold-dim);border-left:3px solid var(--gold);padding:13px 20px;
+  border-radius:9px;z-index:100;font-size:13px;opacity:0;transform:translateY(14px);
+  transition:.28s;pointer-events:none;max-width:360px}
+.toast.on{opacity:1;transform:none}
+.err{color:var(--err);font-size:13px;padding:26px;text-align:center}
+a{color:var(--gold)}
+video{width:100%;background:#000;border-radius:10px;margin:12px 0}
+.liblist{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
+.libitem{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:11px 13px;
+  display:flex;justify-content:space-between;align-items:center;gap:10px}
+.stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:18px}
+.statc{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
+.statc .n{font-size:20px;color:var(--gold);font-weight:700}
+.statc .l{font-size:10px;color:var(--dim);letter-spacing:1.6px;text-transform:uppercase;margin-top:3px}
+code{background:var(--bg);border:1px solid var(--line);padding:3px 8px;border-radius:5px;
+  font-size:12px;color:var(--gold2)}
+pre{background:var(--bg);border:1px solid var(--line);padding:13px;border-radius:9px;
+  overflow:auto;font-size:12px;line-height:1.6;color:#cfcac0}
+.chips{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px}
+.chip{font-size:11px;padding:5px 12px;border:1px solid var(--line);border-radius:99px;
+  cursor:pointer;color:var(--dim);transition:.15s}
+.chip:hover{border-color:var(--gold-dim);color:var(--gold)}
+.chip.on{border-color:var(--gold);color:var(--gold);background:rgba(212,175,55,.08)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="brand">
+    <div class="crown">&#9819;</div>
+    <div>
+      <h1>STUDEX MEDIA VAULT</h1>
+      <div class="sub">Free &amp; Legal Film Library</div>
+    </div>
+  </div>
+  <div style="display:flex;gap:10px;align-items:center">
+    <span class="badge" id="healthbadge">CONNECTING</span>
+    <div class="tabs">
+      <button class="tab on" data-v="search">Discover</button>
+      <button class="tab" data-v="library">Library</button>
+      <button class="tab" data-v="jobs">Jobs</button>
+      <button class="tab" data-v="torrents">PD Torrents</button>
+      <button class="tab" data-v="sync">Sync</button>
+    </div>
+  </div>
+</header>
+
+<!-- ============ DISCOVER ============ -->
+<section id="v-search">
+  <div class="bar">
+    <input id="q" placeholder="Search 29,000+ public domain films — try 'noir', 'western', 'silent'...">
+    <select id="coll"></select>
+    <button class="gold" onclick="search(1)">Search</button>
+    <button class="ghost" onclick="document.getElementById('q').value='';search(1)">Clear</button>
+  </div>
+  <div class="chips" id="quick"></div>
+  <div id="resmeta" class="muted" style="margin-bottom:12px;font-size:12px"></div>
+  <div class="grid" id="results"></div>
+  <div style="display:flex;gap:10px;justify-content:center;margin-top:22px">
+    <button class="ghost" onclick="search(curPage-1)">&#8249; Prev</button>
+    <button class="ghost" onclick="search(curPage+1)">Next &#8250;</button>
+  </div>
+</section>
+
+<!-- ============ LIBRARY ============ -->
+<section id="v-library" class="hidden">
+  <div class="stat" id="lstats"></div>
+  <div style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap">
+    <button class="ghost" onclick="loadLibrary()">Refresh</button>
+    <button class="ghost" onclick="window.open('/api/sync-script')">Download sync.sh</button>
+  </div>
+  <div class="liblist" id="liblist"></div>
+</section>
+
+<!-- ============ JOBS ============ -->
+<section id="v-jobs" class="hidden">
+  <div class="panel" id="jobs"><div class="muted">No jobs yet.</div></div>
+</section>
+
+<!-- ============ TORRENTS ============ -->
+<section id="v-torrents" class="hidden">
+  <div class="bar">
+    <input id="tq" placeholder="Filter public domain torrents...">
+    <button class="gold" onclick="loadTorrents()">Fetch</button>
+  </div>
+  <div class="liblist" id="tlist"></div>
+</section>
+
+<!-- ============ SYNC ============ -->
+<section id="v-sync" class="hidden">
+  <div class="panel">
+    <h2 style="color:var(--gold);letter-spacing:2px;margin-bottom:10px">PULL VAULT TO YOUR HOME SERVER</h2>
+    <p class="muted" style="margin-bottom:14px;font-size:13px">
+      This vault runs on an Orgo cloud computer (Ubuntu 24.04). Your Linux home server
+      pulls movies from it three ways &mdash; pick whichever fits your setup.
+    </p>
+    <div style="margin-bottom:16px">
+      <div class="g" style="margin-bottom:6px">OPTION 1 &mdash; PLAIN HTTP (NO SSH NEEDED)</div>
+      <pre id="sync1"># on your home server
+wget -c "https://&lt;vault-url&gt;/api/library/stream?path=/srv/media-vault/library/&lt;file&gt;" -O /mnt/media/&lt;file&gt;</pre>
+    </div>
+    <div style="margin-bottom:16px">
+      <div class="g" style="margin-bottom:6px">OPTION 2 &mdash; RSYNC OVER SSH</div>
+      <pre>rsync -avP root@&lt;vault-host&gt;:/srv/media-vault/library/ /mnt/media/vault/</pre>
+    </div>
+    <div style="margin-bottom:16px">
+      <div class="g" style="margin-bottom:6px">OPTION 3 &mdash; FULL SYNC SCRIPT</div>
+      <pre>curl -sO https://&lt;vault-url&gt;/api/sync-script && chmod +x sync-vault.sh && ./sync-vault.sh https://&lt;vault-url&gt;</pre>
+    </div>
+    <div style="margin-bottom:16px">
+      <div class="g" style="margin-bottom:6px">SERVE LOCALLY WITH JELLYFIN / PLEX</div>
+      <pre>docker run -d --name jellyfin -v /mnt/media:/media --network host \
+  jellyfin/jellyfin:latest</pre>
+    </div>
+    <div class="g" style="margin-bottom:6px">ADD A DIRECT URL DOWNLOAD (ANY LEGAL SOURCE)</div>
+    <div class="bar" style="margin-top:8px">
+      <input id="url" placeholder="https://... direct media URL">
+      <input id="urlname" placeholder="filename (optional)" style="max-width:220px">
+      <button class="gold" onclick="dlUrl()">Queue</button>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<div class="modal" id="modal"><div class="mbox" id="mbox"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+let curPage=1, curQuery='', curColl='', curItem=null;
+
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');
+  setTimeout(()=>t.classList.remove('on'),3200);}
+
+async function j(u,o){const r=await fetch(u,o);
+  const ct=r.headers.get('content-type')||'';
+  return ct.includes('json')?r.json():r.text();}
+
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on');
+  document.querySelectorAll('section[id^=v-]').forEach(s=>s.classList.add('hidden'));
+  $('v-'+b.dataset.v).classList.remove('hidden');
+  if(b.dataset.v==='library')loadLibrary();
+  if(b.dataset.v==='jobs')loadJobs();
+  if(b.dataset.v==='torrents')loadTorrents();
+});
+
+async function health(){
+  try{const h=await j('/api/health');
+    $('healthbadge').textContent='ONLINE · '+h.time;
+  }catch(e){$('healthbadge').textContent='OFFLINE';}
+}
+
+const QUICK=['noir','western','silent','comedy','drama','sci-fi','horror','animation',
+ 'film noir','1930s','1940s','classic','adventure','war','documentary'];
+$('quick').innerHTML=QUICK.map(q=>`<span class="chip" onclick="document.getElementById('q').value='${q}';search(1)">${q}</span>`).join('');
+
+(async()=>{
+  const cols=await j('/api/collections');
+  $('coll').innerHTML='<option value="">All collections</option>'+
+    cols.map(c=>`<option value="${c.id}">${c.label}</option>`).join('');
+  $('coll').onchange=()=>search(1);
+  health();
+})();
+
+async function search(page){
+  curPage=page||1;
+  curQuery=$('q').value.trim(); curColl=$('coll').value;
+  $('results').innerHTML='<div class="err"><span class="spin"></span> Scanning the archive...</div>';
+  const q=new URLSearchParams({q:curQuery,page:curPage,rows:48});
+  if(curColl)q.set('collection',curColl);
+  const d=await j('/api/search?'+q);
+  if(d.error){$('results').innerHTML='<div class="err">'+d.error+'</div>';return;}
+  $('resmeta').textContent=`${d.numFound.toLocaleString()} titles found · showing page ${curPage}`;
+  if(!d.results.length){$('results').innerHTML='<div class="err">Nothing found. Try another search.</div>';return;}
+  $('results').innerHTML=d.results.map(r=>`
+    <div class="card" onclick="openItem('${r.identifier}')">
+      <img class="poster" loading="lazy" src="${r.poster}" onerror="this.style.background='#17171d'">
+      <div class="meta">
+        <div class="t">${esc(r.title)}</div>
+        <div class="y">${r.year||''}</div>
+        <div class="g">${(r.genre&&r.genre[0])||'film'}</div>
+      </div>
+    </div>`).join('');
+}
+
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+
+async function openItem(id){
+  $('modal').classList.add('on');
+  $('mbox').innerHTML='<div class="err"><span class="spin"></span> Loading...</div>';
+  const it=await j('/api/item/'+encodeURIComponent(id));
+  if(it.error){$('mbox').innerHTML='<div class="err">'+esc(it.error)+'</div>';return;}
+  curItem=it;
+  $('mbox').innerHTML=`
+    <h2>${esc(it.title)}</h2>
+    <div class="y" style="margin-bottom:12px">${esc(it.year||'')} ${it.genre?'&middot; '+esc([].concat(it.genre).join(', ')):''} ${it.runtime?'&middot; '+esc(it.runtime):''}</div>
+    <div style="display:flex;gap:14px;flex-wrap:wrap">
+      <img src="${it.poster}" style="width:190px;border-radius:9px;border:1px solid var(--line)" onerror="this.style.display='none'">
+      <div style="flex:1;min-width:240px">
+        <div class="g" style="margin-bottom:8px">AVAILABLE FORMATS (PUBLIC DOMAIN)</div>
+        ${it.files.map(f=>`<div class="frow">
+            <div class="fname">${esc(f.name)}<br><span class="muted" style="font-size:11px">${esc(f.format||'')} ${f.height?'· '+f.height+'p':''}</span></div>
+            <div class="fsize">${esc(f.size_h)}</div>
+            <button class="ghost" onclick="dlIA('${it.identifier}','${esc(f.name).replace(/'/g,"&#39;")}','${esc(it.title).replace(/'/g,"&#39;")}','${esc(it.year||'')}')">Get</button>
+          </div>`).join('')||'<div class="muted">No downloadable video files for this item.</div>'}
+        <div class="g" style="margin-top:12px">LICENSE: ${esc(it.license||'Public domain / Internet Archive')}</div>
+      </div>
+    </div>
+    <div style="margin-top:18px;display:flex;gap:10px;justify-content:flex-end">
+      <button class="ghost" onclick="$('modal').classList.remove('on')">Close</button>
+    </div>`;
+}
+
+async function dlIA(identifier,file,title,year){
+  const d=await j('/api/download',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({identifier,file,title,year})});
+  if(d.error){toast('Error: '+d.error);return;}
+  toast('Queued: '+title); $('modal').classList.remove('on');
+  setTimeout(()=>{document.querySelector('[data-v=jobs]').click();loadJobs();},600);
+}
+
+async function dlUrl(){
+  const u=$('url').value.trim(); if(!u){toast('Enter a URL');return;}
+  const d=await j('/api/download',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({url:u,title:$('urlname').value||u.split('/').pop(),filename:$('urlname').value||''})});
+  if(d.error){toast('Error: '+d.error);return;}
+  toast('Queued download'); $('url').value=''; $('urlname').value='';
+}
+
+async function loadJobs(){
+  const jobs=await j('/api/jobs');
+  $('jobs').innerHTML=jobs.length?jobs.map(x=>`
+    <div class="row">
+      <div style="flex:1">
+        <div style="display:flex;gap:9px;align-items:center">
+          <span class="pill s-${x.status}">${x.status}</span>
+          <span style="font-weight:600">${esc(x.title)}</span>
+        </div>
+        ${x.status==='running'?`<div class="jobbar"><i style="width:${x.pct}%"></i></div>
+          <div class="muted" style="font-size:11px;margin-top:4px">${x.pct}% ${esc(x.speed||'')} ${esc(x.bytes?human(x.bytes)+' / '+human(x.total):'')}</div>`:''}
+        ${x.error?`<div style="font-size:11px;color:var(--err);margin-top:4px">${esc(x.error)}</div>`:''}
+        ${x.result&&x.status==='done'?`<div style="font-size:11px;color:var(--ok);margin-top:4px">${esc(x.result)}</div>`:''}
+      </div>
+    </div>`).join(''):'<div class="muted">No jobs yet.</div>';
+}
+
+function human(n){n=Number(n)||0;const u=['B','KB','MB','GB','TB'];
+  let i=0;while(n>=1024&&i<u.length-1){n/=1024;i++;}return n.toFixed(i?1:0)+' '+u[i];}
+
+async function loadLibrary(){
+  const d=await j('/api/library');
+  $('lstats').innerHTML=`
+    <div class="statc"><div class="n">${d.count}</div><div class="l">Files</div></div>
+    <div class="statc"><div class="n">${d.total_h}</div><div class="l">Stored</div></div>
+    <div class="statc"><div class="n">${d.count?'●':'○'}</div><div class="l">Ready</div></div>`;
+  $('liblist').innerHTML=d.items.length?d.items.map(i=>`
+    <div class="libitem">
+      <div style="flex:1;min-width:0">
+        <div style="font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(i.title)}</div>
+        <div class="muted" style="font-size:11px">${esc(i.year||'')} ${esc(i.size_h)}</div>
+      </div>
+      <button class="ghost" onclick="playFile('${esc(i.path).replace(/'/g,"&#39;")}')">Play</button>
+      <button class="ghost" onclick="delFile('${esc(i.path).replace(/'/g,"&#39;")}')">Del</button>
+    </div>`).join(''):'<div class="err">Library is empty. Download something from Discover.</div>';
+}
+
+function playFile(p){
+  $('modal').classList.add('on');
+  $('mbox').innerHTML=`<h2>Now Playing</h2>
+    <video controls autoplay src="/api/library/stream?path=${encodeURIComponent(p)}"></video>
+    <div style="display:flex;justify-content:flex-end;margin-top:12px">
+    <button class="ghost" onclick="$('modal').classList.remove('on')">Close</button></div>`;
+}
+
+async function delFile(p){
+  if(!confirm('Delete this file from the vault?'))return;
+  const d=await j('/api/library/delete',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({path:p})});
+  if(d.error){toast('Error: '+d.error);return;}
+  toast('Deleted'); loadLibrary();
+}
+
+async function loadTorrents(){
+  $('tlist').innerHTML='<div class="err"><span class="spin"></span> Fetching torrent index...</div>';
+  const d=await j('/api/torrents');
+  if(d.error){$('tlist').innerHTML='<div class="err">'+esc(d.error)+'</div>';return;}
+  const q=$('tq').value.toLowerCase();
+  const items=(d.items||[]).filter(x=>!q||x.title.toLowerCase().includes(q));
+  $('tlist').innerHTML=items.length?items.map((x,i)=>`
+    <div class="libitem">
+      <div style="flex:1;min-width:0;font-size:13px">${esc(x.title)}</div>
+      <button class="ghost" onclick="dlTorrent('${esc(x.magnet).replace(/'/g,"&#39;")}','${esc(x.title).replace(/'/g,"&#39;")}')">Get</button>
+    </div>`).join(''):'<div class="err">No torrents matched.</div>';
+}
+
+async function dlTorrent(magnet,title){
+  const d=await j('/api/download',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({magnet,title})});
+  if(d.error){toast('Error: '+d.error);return;}
+  toast('Torrent queued'); setTimeout(()=>{document.querySelector('[data-v=jobs]').click();loadJobs();},600);
+}
+
+setInterval(()=>{ if(!$('v-jobs').classList.contains('hidden'))loadJobs(); },2500);
+setInterval(health,20000);
+health();
+</script>
+</body>
+</html>
