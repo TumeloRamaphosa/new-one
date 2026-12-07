@@ -1,0 +1,52 @@
+--- a/MASTER-AI-OS-PLAN.md
++++ b/MASTER-AI-OS-PLAN.md
+@@ -128,11 +128,11 @@
+ 
+ ## 🔀 API ROUTING — SMART SELECTION
+ 
+-**LiteLLM Gateway (`:4000`) — single OpenAI-compatible endpoint:**
++**LiteLLM Gateway (`:4001`) — single OpenAI-compatible endpoint:**
+ 
+ ```python
+ # Automatic routing based on model config
+-POST http://localhost:4000/v1/chat/completions
++POST http://localhost:4001/v1/chat/completions
+ 
+ Models configured:
+   "qwen2.5": "http://mac-m1:11434/qwen2.5-14b"
+@@ -183,11 +183,11 @@
+ 
+ # Cursor setup (use local models)
+ # Settings → Models → Custom endpoint
+-# → http://localhost:4000/v1/chat/completions
++# → http://localhost:4001/v1/chat/completions
+ # → Select qwen2.5-14b for fast completion
+ 
+ # .cursor.sh config
+-export CURSOR_LLM_ENDPOINT="http://localhost:4000/v1/chat/completions"
++export CURSOR_LLM_ENDPOINT="http://localhost:4001/v1/chat/completions"
+ export CURSOR_MODEL="qwen2.5"
+ ```
+ 
+--- a/DEPLOYMENT_SUMMARY.md
++++ b/DEPLOYMENT_SUMMARY.md
+@@ -174,7 +174,7 @@
+          ↓
+   Dograh Routes
+          ↓
+-  LiteLLM Gateway (4000)
++  LiteLLM Gateway (4001)
+          ↓
+   qwen3-14b (Windows GPU) [Technical reasoning]
+   OR
+--- a/INTEGRATION_CHECKLIST.md
++++ b/INTEGRATION_CHECKLIST.md
+@@ -15,7 +15,7 @@
+ - [ ] Docker available: `docker --version`
+ - [ ] Python 3.9+: `python3 --version`
+ - [ ] All your agents running (Naledi, RALF, OpenHands)
+-- [ ] LiteLLM gateway available: `curl http://localhost:4000/v1/models` (optional but recommended)
++- [ ] LiteLLM gateway available: `curl http://localhost:4001/v1/models` (optional but recommended)
+ 
+ ### Clone & Prepare Paperclip OS
+ ```bash

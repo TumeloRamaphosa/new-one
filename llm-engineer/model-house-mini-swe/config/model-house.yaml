@@ -1,0 +1,39 @@
+# Model House config for mini-swe-agent (v2.4.6)
+#
+# Model name and API base are ENV-DRIVEN at container start (see docker-entrypoint.sh):
+#   MODEL_NAME      default: openai/qwen2.5:14b
+#   MODEL_BASE_URL  default: http://host.docker.internal:4000/v1  (Model House LiteLLM proxy)
+#   MODEL_HOUSE_KEY runtime only → mapped to OPENAI_API_KEY (never bake secrets into images)
+#
+# Direct-Ollama fallback (skip the gateway):
+#   MODEL_NAME=ollama/qwen2.5:14b
+#   MODEL_BASE_URL=http://host.docker.internal:11434
+#   (entrypoint sets OLLAMA_API_BASE / uses litellm ollama provider)
+#
+# Cost tracking is disabled for unknown local models (MSWEA_COST_TRACKING=ignore_errors).
+
+agent:
+  step_limit: 0
+  # Local models have no $ cost; keep limit high / effectively off for dollars
+  cost_limit: 0
+  mode: confirm
+
+environment:
+  cwd: "/work"
+  env:
+    PAGER: cat
+    MANPAGER: cat
+    LESS: -R
+    PIP_PROGRESS_BAR: "off"
+    TQDM_DISABLE: "1"
+
+model:
+  # Overridden by MSWEA_MODEL_NAME / -m and by entrypoint-rendered api_base.
+  # Keep a sensible default for documentation / offline inspection.
+  model_name: openai/qwen2.5:14b
+  cost_tracking: ignore_errors
+  model_kwargs:
+    drop_params: true
+    # api_base injected at runtime via:
+    #   -c model.model_kwargs.api_base=$MODEL_BASE_URL
+    # and/or OPENAI_API_BASE / OLLAMA_API_BASE env vars.
