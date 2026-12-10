@@ -262,6 +262,102 @@ class WorkerTest(unittest.TestCase):
         self.assertEqual(tb.claim_next(self.n, "hermes", "x").title, "low")
         self.assertIsNone(tb.claim_next(self.n, "hermes", "x"))
 
+    review_roster = {"agents": {"toro": "project-2571", "vexa": "project-2571"}, "reviews": {"toro": "vexa"},
+                     "agent_roles": {"toro": "coder", "vexa": "reviewer"}}
+
+    def replies(self, *texts):
+        prompts, it = [], iter(texts)
+        def run(cmd, **kw):
+            prompts.append(cmd[-1])
+            return subprocess.CompletedProcess(cmd, 0, json.dumps({"is_error": False, "result": next(it)}), "")
+        work = lambda: tb.work_once(self.n, "project-2571", self.review_roster, False, run=run, log=lambda *_: None)
+        return prompts, work
+
+    def by_tid(self):
+        return {t.task_id: t for t in map(tb.page_to_task, self.n.pages.values())}
+
+    def test_toro_work_goes_to_vexa_review_then_done(self):
+        p = self.n.create(tb.Task(title="Add login API", agent="toro", status="Todo", notes="spec"))
+        tid = "toro:" + p["id"][:8]
+        prompts, work = self.replies("diff ready", "tests pass\n**VERDICT: PASS - 12 tests green**")
+        self.assertEqual(work(), "Review")
+        self.assertIn("(role: coder)", prompts[0])
+        self.assertEqual(self.by_tid()[tid].status, "Review")
+        rev = self.by_tid()["review:" + tid]
+        self.assertEqual((rev.title, rev.agent, rev.status, rev.machine), ("Review: Add login API", "vexa", "Todo", "project-2571"))
+        for s in ("diff ready", "Task brief:", "spec", "VERDICT: PASS"):
+            self.assertIn(s, rev.notes)
+        # Vexa's own result is not re-reviewed; her verdict closes toro's task.
+        self.assertEqual(work(), "Done")
+        self.assertIn("(role: reviewer)", prompts[1])
+        orig = self.by_tid()[tid]
+        self.assertEqual(orig.status, "Done")
+        self.assertTrue(orig.notes.startswith("[vexa review 1: PASS"))
+        self.assertIn("12 tests green", orig.notes.splitlines()[0])
+        self.assertIsNone(work())
+        self.assertEqual(len(self.n.pages), 2)
+
+    def test_failed_reviews_send_work_back_then_block_after_two(self):
+        p = self.n.create(tb.Task(title="Add login API", agent="toro", status="Todo", notes="spec"))
+        tid = "toro:" + p["id"][:8]
+        prompts, work = self.replies("v1", "VERDICT: FAIL - no input validation", "v2 with validation", "VERDICT: FAIL - still no tests")
+        self.assertEqual([work(), work()], ["Review", "Done"])
+        self.assertEqual(self.by_tid()[tid].status, "Todo")
+        self.assertEqual(work(), "Review")
+        self.assertIn("no input validation", prompts[2])
+        rev = self.by_tid()["review:" + tid]
+        self.assertEqual((rev.title, rev.status), ("Review (round 2): Add login API", "Todo"))
+        self.assertEqual(work(), "Done")
+        orig = self.by_tid()[tid]
+        self.assertEqual(orig.status, "Blocked")
+        self.assertIn("stopped after 2 failed reviews", orig.notes)
+        self.assertIn("still no tests", orig.notes)
+        self.assertIsNone(work())
+        self.assertEqual(len(self.n.pages), 2)
+
+    def test_review_without_verdict_blocks_review_and_keeps_work_in_review(self):
+        p = self.n.create(tb.Task(title="Add login API", agent="toro", status="Todo"))
+        tid = "toro:" + p["id"][:8]
+        _, work = self.replies("diff", "looks fine I guess")
+        self.assertEqual([work(), work()], ["Review", "Blocked"])
+        rows = self.by_tid()
+        self.assertEqual(rows[tid].status, "Review")
+        self.assertIn("No 'VERDICT", rows["review:" + tid].notes)
+
+    def test_verdict_ignored_when_human_already_moved_the_task(self):
+        p = self.n.create(tb.Task(title="Add login API", agent="toro", status="Todo"))
+        tid = "toro:" + p["id"][:8]
+        _, work = self.replies("diff", "VERDICT: FAIL - nope")
+        self.assertEqual(work(), "Review")
+        tb.upsert(self.n, tb.Task(title="", task_id=tid, status="Done"))
+        self.assertEqual(work(), "Done")
+        self.assertEqual(self.by_tid()[tid].status, "Done")
+
+    def test_claude_runner_uses_litellm_model(self):
+        self.n.create(tb.Task(title="t", agent="vexa", status="Todo"))
+        seen = []
+        ok = lambda cmd, **kw: (seen.append(cmd), subprocess.CompletedProcess(cmd, 0, json.dumps({"is_error": False, "result": "ok"}), ""))[1]
+        os.environ.update(FLEET_RUNNER="claude", FLEET_MODEL="fast")
+        try:
+            self.assertEqual(tb.work_once(self.n, "section-9", self.roster, False, run=ok, log=lambda *_: None), "Done")
+        finally:
+            del os.environ["FLEET_RUNNER"], os.environ["FLEET_MODEL"]
+        self.assertEqual(seen[0][:2], ["claude", "-p"])
+        self.assertEqual(seen[0][-2:], ["--model", "fast"])
+
+    def test_wrapper_loads_agenthub_secrets_then_fleet_env(self):
+        home = Path(tempfile.mkdtemp())
+        (home / ".config/agenthub").mkdir(parents=True); (home / ".config/fleet").mkdir(parents=True)
+        (home / ".config/agenthub/secrets.env").write_text("NOTION_TOKEN=from-agenthub\nFLEET_MACHINE=wrong\n")
+        (home / ".config/fleet/fleet.env").write_text("FLEET_MACHINE=section-9\nFLEET_VAULT=~/vault\n")
+        probe = home / "probe.py"
+        probe.write_text("import os;print(os.environ['NOTION_TOKEN'],os.environ['FLEET_MACHINE'],os.environ['FLEET_VAULT'])")
+        wrapper = Path(__file__).resolve().parents[1] / "bin" / "fleet-task"
+        script = wrapper.read_text().replace('exec python3 "$here/bridge/task_bridge.py" "$@"', f'exec python3 {probe}')
+        out = subprocess.run(["bash", "-c", script], env={"HOME": str(home), "PATH": os.environ["PATH"]},
+                             capture_output=True, text=True)
+        self.assertEqual(out.stdout.split(), ["from-agenthub", "section-9", f"{home}/vault"])
+
     def test_post_fills_machine_from_roster(self):
         t = tb.Task(title="x", agent="builder")
         self.assertEqual(tb.machine_for(t, self.roster), "project-2571")

@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# Set up one Linux computer for the fleet. Run from a checkout of fleet-link:
-#   sudo ROLE=hub    FLEET_MACHINE=studex       bash host/bootstrap.sh
-#   sudo ROLE=worker FLEET_MACHINE=project-2571 bash host/bootstrap.sh
+# Set up a fresh Linux computer for the fleet (computers already running agenthub use attach-agenthub.sh).
+# Run from a checkout of fleet-link:
+#   sudo ROLE=worker FLEET_MACHINE=studex bash host/bootstrap.sh
+#   sudo ROLE=hub    FLEET_MACHINE=<name> bash host/bootstrap.sh   # only for a hub without agenthub
 # Optional: FLEET_USER (default: the sudo caller), TS_AUTHKEY (non-interactive Tailscale join),
 #           OLLAMA=1 to install Ollama on a worker.
 set -euo pipefail
@@ -18,7 +19,7 @@ die() { printf 'error: %s\n' "$*" >&2; exit 1; }
 [[ $ROLE == hub || $ROLE == worker ]] || die "ROLE must be hub or worker"
 # T3 Code and the headless Chrome it uses refuse to run as root.
 [[ $FLEET_USER != root ]] || die "set FLEET_USER to a normal account (T3 Code will not run as root)"
-command -v systemctl >/dev/null && [[ -d /run/systemd/system ]] || die "systemd is required"
+{ command -v systemctl >/dev/null && [[ -d /run/systemd/system ]]; } || die "systemd is required"
 
 log "Packages"
 if command -v apt-get >/dev/null; then

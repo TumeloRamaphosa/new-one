@@ -2,10 +2,10 @@
 # Android phone (unrooted), Termux from F-Droid. Install these apps first:
 #   Tailscale, T3 Code, Obsidian, Syncthing-Fork, Termux:API
 # Then sign the phone into the same tailnet and run:
-#   HUB_USER=<fleet account on studex> bash termux-setup.sh
+#   bash termux-setup.sh       (HUB=section-9 and HUB_USER=factory-user by default)
 set -euo pipefail
-HUB=${HUB:-studex}
-HUB_USER=${HUB_USER:?set HUB_USER to the fleet account on the hub}
+HUB=${HUB:-section-9}
+HUB_USER=${HUB_USER:-factory-user}
 TAILNET=${TAILNET:-tailf7273b.ts.net}
 OLLAMA_MODEL=${OLLAMA_MODEL:-qwen3-coder:480b-cloud}
 
@@ -18,7 +18,7 @@ mkdir -p ~/.ssh
 if ! grep -q '# fleet hosts' ~/.ssh/config 2>/dev/null; then
   {
     echo '# fleet hosts'
-    for h in studex project-2571 section-9; do
+    for h in section-9 project-2571 studex; do
       printf 'Host %s\n  HostName %s.%s\n  User %s\n  ServerAliveInterval 30\n' "$h" "$h" "$TAILNET" "$HUB_USER"
     done
     printf 'Host hub\n  HostName %s.%s\n  User %s\n  ServerAliveInterval 30\n' "$HUB" "$TAILNET" "$HUB_USER"
@@ -29,10 +29,11 @@ sed -i '/# >>> fleet >>>/,/# <<< fleet <<</d' ~/.bashrc 2>/dev/null || true
 cat >> ~/.bashrc <<RC
 # >>> fleet >>>
 ft()        { ssh hub fleet-task \$(printf '%q ' "\$@"); }      # post/list fleet tasks
-spynel()    { ssh -t hub 'cd ~/fleet-hub && spynel'; }          # Spynel chat (TUI)
+spynel()    { ssh -t hub 'cd ~/agenthub/studio 2>/dev/null || cd ~/fleet-hub; spynel'; }  # Spynel chat (TUI)
 droid-hub() { ssh -t hub droid; }                                # Droid on the hub
-vscode()    { termux-open-url "https://$HUB.$TAILNET:8443"; }    # VS Code (code-server)
-# Claude Code on Ollama: hub Ollama over Tailscale, or this phone's own Ollama.
+vscode()    { termux-open-url "https://\${1:-$HUB}.$TAILNET:8443"; }  # code-server, on hosts set up by bootstrap.sh
+# Claude Code through the hub LiteLLM (export LITELLM_API_KEY first), or on Ollama.
+claude-litellm() { ANTHROPIC_BASE_URL="http://$HUB.$TAILNET:4000" ANTHROPIC_AUTH_TOKEN="\$LITELLM_API_KEY" ANTHROPIC_API_KEY= claude --model "\${1:-smart}"; }
 claude-hub()   { ANTHROPIC_BASE_URL="http://$HUB.$TAILNET:11434" ANTHROPIC_AUTH_TOKEN=ollama ANTHROPIC_API_KEY= claude --model "\${1:-$OLLAMA_MODEL}"; }
 claude-local() { pgrep -x ollama >/dev/null || (ollama serve >/dev/null 2>&1 &); sleep 2
                  ANTHROPIC_BASE_URL=http://127.0.0.1:11434 ANTHROPIC_AUTH_TOKEN=ollama ANTHROPIC_API_KEY= claude --model "\${1:-$OLLAMA_MODEL}"; }

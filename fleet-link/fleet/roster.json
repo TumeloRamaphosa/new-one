@@ -1,54 +1,34 @@
 {
-  "hub": "studex",
+  "hub": "section-9",
   "computers": {
-    "studex": {
-      "role": "hub",
-      "always_on": true,
-      "notes": "Spynel, Notion/Obsidian bridge, vault, Ollama, T3 Code, code-server, Cua sandboxes"
-    },
-    "project-2571": {
-      "role": "worker",
-      "always_on": true,
-      "notes": "build + verify agents"
-    },
-    "section-9": {
-      "role": "worker",
-      "always_on": true,
-      "notes": "research, audit, docs agents"
-    },
-    "macbook-pro-8": {
-      "role": "client",
-      "always_on": false,
-      "notes": "your desk: T3 Code, Obsidian, VS Code, Cua Spaces app"
-    },
-    "tumelos-z-fold6": {
-      "role": "client",
-      "always_on": false,
-      "notes": "Galaxy Z Fold6: Termux (claude, ssh, ft), T3 Code app, Obsidian, Syncthing-Fork"
-    }
+    "section-9": {"role": "hub", "always_on": true, "notes": "agenthub: Spynel (~/agenthub/studio), LiteLLM :4000, OmniRoute, Ollama, T3 Code; fleet-sync + vault"},
+    "project-2571": {"role": "worker", "always_on": true, "notes": "agenthub node: Codex, Claude Code, Droid, Spynel pilot"},
+    "studex": {"role": "worker", "always_on": true, "notes": "joins when its Remote Control daemon is back"},
+    "gcp-vm": {"role": "watchdog", "always_on": true, "notes": "keeps the Droid computers awake; set its Tailscale name here"},
+    "macbook-pro-8": {"role": "client", "always_on": false, "notes": "your desk: T3 Code, Obsidian, VS Code, Cua Spaces"},
+    "tumelos-z-fold6": {"role": "client", "always_on": false, "notes": "Galaxy Z Fold6: Termux, T3 Code app, Obsidian, Syncthing-Fork"}
+  },
+  "agent_roles": {
+    "nibb": "scout", "quill": "research", "toro": "coder", "bloop": "designer",
+    "vexa": "reviewer", "plix": "writer", "zuzu": "tester", "rumo": "shipper",
+    "spynel": "orchestrator", "hermes": "coordinator"
   },
   "agents": {
-    "spynel": "studex",
-    "rumo": "studex",
-    "plix": "studex",
-    "builder": "project-2571",
+    "spynel": "section-9",
+    "hermes": "section-9",
+    "nibb": "section-9",
+    "quill": "section-9",
+    "plix": "section-9",
+    "rumo": "section-9",
+    "toro": "project-2571",
+    "vexa": "project-2571",
     "zuzu": "project-2571",
     "bloop": "project-2571",
-    "vexa": "section-9",
-    "quill": "section-9",
-    "nibb": "section-9"
+    "builder": "project-2571"
   },
+  "reviews": {"toro": "vexa"},
+  "self_managed": ["spynel", "hermes"],
   "cua_sandboxes": {
-    "cua:dev": {
-      "ref": "local:dev",
-      "harness": "claude-code",
-      "env_from_host": [
-        "ANTHROPIC_API_KEY"
-      ]
-    }
-  },
-  "self_managed": [
-    "spynel",
-    "hermes"
-  ]
+    "cua:dev": {"ref": "local:dev", "harness": "claude-code", "env_from_host": ["ANTHROPIC_API_KEY"]}
+  }
 }

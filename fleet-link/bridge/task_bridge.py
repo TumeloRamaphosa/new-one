@@ -434,8 +434,9 @@ def claimable(rows: list[Task], machine: str, roster: dict, cua: bool) -> list[t
     return sorted(out, key=lambda x: PRIORITY_ORDER.get(x[0].priority, 9))
 
 
-def build_prompt(t: Task, machine: str) -> str:
-    who = f"You are fleet agent '{t.agent}'" if t.agent else "You are a fleet agent"
+def build_prompt(t: Task, machine: str, roster: dict | None = None) -> str:
+    role = (roster or {}).get("agent_roles", {}).get(t.agent)
+    who = (f"You are fleet agent '{t.agent}'" + (f" (role: {role})" if role else "")) if t.agent else "You are a fleet agent"
     return (
         f"{who} running on computer '{machine}'. Read AGENTS.md in the working directory first if it exists.\n"
         f"Task {t.task_id or t.notion_id}: {t.title}\n\n{t.notes}\n\n"
@@ -445,24 +446,28 @@ def build_prompt(t: Task, machine: str) -> str:
 
 
 def run_task(t: Task, machine: str, roster: dict, run=subprocess.run) -> tuple[bool, str]:
-    prompt = build_prompt(t, machine)
+    prompt = build_prompt(t, machine, roster)
     timeout = int(os.environ.get("FLEET_TASK_TIMEOUT", "3600"))
+    workdir = os.path.expanduser(os.environ.get("FLEET_WORKDIR", "~/work"))
     if machine.startswith("cua:"):
         box = roster.get("cua_sandboxes", {}).get(machine, {})
         cmd = ["cua", "agent", "run", box.get("ref", machine[4:]), box.get("harness", "claude-code"), prompt, "-f", "--exit-when-idle"]
         for key in box.get("env_from_host", []):
             cmd += ["--env-from-host", key]
+    elif os.environ.get("FLEET_RUNNER", "droid") == "claude":
+        # Claude Code against the LiteLLM bridge (ANTHROPIC_BASE_URL / ANTHROPIC_AUTH_TOKEN from agenthub secrets).
+        cmd = ["claude", "-p", prompt, "--output-format", "json", "--permission-mode", "acceptEdits",
+               "--model", os.environ.get("FLEET_MODEL", "smart")]
     else:
-        workdir = os.path.expanduser(os.environ.get("FLEET_WORKDIR", "~/work"))
         cmd = ["droid", "exec", "--auto", os.environ.get("FLEET_AUTO", "medium"), "-o", "json", "--cwd", workdir, prompt]
     try:
-        r = run(cmd, capture_output=True, text=True, timeout=timeout)
+        r = run(cmd, capture_output=True, text=True, timeout=timeout, cwd=workdir if os.path.isdir(workdir) else None)
     except subprocess.TimeoutExpired:
         return False, f"timed out after {timeout}s"
     except FileNotFoundError as e:
         return False, f"runner missing: {e}"
     out = (r.stdout or "").strip()
-    if cmd[0] == "droid":
+    if cmd[0] in ("droid", "claude"):
         try:
             res = json.loads(out.splitlines()[-1])
             return r.returncode == 0 and not res.get("is_error"), str(res.get("result", ""))
@@ -484,12 +489,66 @@ def work_once(notion: Notion, machine: str, roster: dict, cua: bool, run=subproc
     log(f"working on {t.task_id or t.title} via {m}")
     ok, summary = run_task(Task(**{**t.__dict__, "notes": brief}), m, roster, run)
     t.status = "Done" if ok else "Blocked"
+    if ok and t.task_id.startswith(REVIEW_PREFIX) and apply_verdict(notion, t, summary) is None:
+        t.status = "Blocked"
+        summary = "No 'VERDICT: PASS' or 'VERDICT: FAIL' line; the reviewed task stays in Review.\n" + summary
+    reviewer = roster.get("reviews", {}).get(t.agent)
+    if ok and reviewer:
+        t.task_id = t.task_id or f"{t.agent}:{t.notion_id[:8]}"
+        t.status = "Review"
+        request_review(notion, t, reviewer, summary, roster, brief)
     t.notes = f"[{t.status.lower()} by {machine} at {now()}]\n{summary.strip()}\n\n--- brief ---\n{brief}"[:NOTES_LIMIT]
     notion.update(t)
     logdir = Path("~/.fleet/logs").expanduser()
     logdir.mkdir(parents=True, exist_ok=True)
     (logdir / f"{slug(t.task_id or t.title)}.log").write_text(summary)
     return t.status
+
+
+REVIEW_PREFIX = "review:"
+MAX_REVIEW_ROUNDS = 2
+VERDICT_RE = re.compile(r"^[^\w\n]*VERDICT[ \t]*:[ \t]*(PASS|FAIL)\b[^\w\n]*(.*)$", re.I | re.M)
+ROUND_RE = re.compile(r"^Review \(round (\d+)\):")
+
+
+def review_round(title: str) -> int:
+    m = ROUND_RE.match(title)
+    return int(m.group(1)) if m else 1
+
+
+def request_review(notion: Notion, t: Task, reviewer: str, summary: str, roster: dict, brief: str = "") -> None:
+    rid = REVIEW_PREFIX + t.task_id
+    prev = notion.query({"property": "Task ID", "rich_text": {"equals": rid}})
+    rnd = review_round(page_to_task(prev[0]).title) + 1 if prev else 1
+    title = f"Review: {t.title}" if rnd == 1 else f"Review (round {rnd}): {t.title}"
+    notes = (
+        f"Review {t.agent}'s work on {t.task_id} ({t.title}), done on {t.machine}. Round {rnd} of {MAX_REVIEW_ROUNDS}.\n"
+        f"Their summary: {summary.strip()[:900]}\n\n"
+        f"Task brief: {brief.strip()[:500]}\n\n"
+        "Check the change and run the relevant tests; do not fix it yourself. End your reply with exactly one line:\n"
+        "VERDICT: PASS - <evidence>\nor\nVERDICT: FAIL - <what to fix>"
+    )
+    upsert(notion, Task(title=title[:200], task_id=rid, status="Todo",
+                        agent=reviewer, machine=roster.get("agents", {}).get(reviewer, ""), notes=notes[:NOTES_LIMIT]))
+
+
+def apply_verdict(notion: Notion, review: Task, summary: str) -> str | None:
+    """Move the reviewed task by the reviewer's last VERDICT line: PASS -> Done, FAIL -> Todo
+    (Blocked once MAX_REVIEW_ROUNDS reviews failed). None when no verdict was given."""
+    found = VERDICT_RE.findall(summary)
+    if not found:
+        return None
+    verdict, detail = found[-1][0].upper(), found[-1][1].strip(" *")
+    rows = notion.query({"property": "Task ID", "rich_text": {"equals": review.task_id[len(REVIEW_PREFIX):]}})
+    if not rows or page_to_task(rows[0]).status != "Review":
+        return ""  # gone, or a human already moved it
+    orig = page_to_task(rows[0])
+    rnd = review_round(review.title)
+    orig.status = "Done" if verdict == "PASS" else ("Blocked" if rnd >= MAX_REVIEW_ROUNDS else "Todo")
+    stop = f" (stopped after {rnd} failed reviews; needs a human)" if orig.status == "Blocked" else ""
+    orig.notes = f"[{review.agent} review {rnd}: {verdict} at {now()}{stop}] {detail}\n\n{orig.notes}"[:NOTES_LIMIT]
+    notion.update(orig)
+    return orig.status
 
 
 def claim_next(notion: Notion, agent: str, machine: str) -> Task | None:

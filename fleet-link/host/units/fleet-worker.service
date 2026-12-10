@@ -8,7 +8,7 @@ ConditionPathExists=@HOME@/.config/fleet/enabled
 Type=oneshot
 User=@USER@
 Environment=HOME=@HOME@
-Environment=PATH=@HOME@/.local/bin:/usr/local/bin:/usr/bin:/bin
+Environment=PATH=@HOME@/.local/bin:@HOME@/.npm-global/bin:@HOME@/agenthub/bin:/usr/local/bin:/usr/bin:/bin
 WorkingDirectory=@HOME@/work
 ExecStart=@HOME@/.local/bin/fleet-task work
 TimeoutStartSec=2h
