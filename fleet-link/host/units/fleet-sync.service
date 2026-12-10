@@ -1,0 +1,12 @@
+[Unit]
+Description=Fleet: Spynel <-> Notion <-> Obsidian sync
+After=network-online.target
+Wants=network-online.target
+ConditionPathExists=@HOME@/.config/fleet/enabled
+
+[Service]
+Type=oneshot
+User=@USER@
+Environment=HOME=@HOME@
+Environment=PATH=@HOME@/.local/bin:@HOME@/.npm-global/bin:@HOME@/agenthub/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=@HOME@/.local/bin/fleet-task sync --git

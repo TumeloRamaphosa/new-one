@@ -1,0 +1,18 @@
+[Unit]
+Description=Droid daemon with Remote Control (keeps this computer reachable from Factory)
+After=network-online.target
+Wants=network-online.target
+ConditionPathExists=@HOME@/.config/fleet/enabled
+
+[Service]
+User=@USER@
+Environment=HOME=@HOME@
+Environment=PATH=@HOME@/.local/bin:@HOME@/.npm-global/bin:@HOME@/agenthub/bin:/usr/local/bin:/usr/bin:/bin
+EnvironmentFile=-@HOME@/.config/agenthub/secrets.env
+EnvironmentFile=-@HOME@/.config/fleet/fleet.env
+ExecStart=/bin/bash -lc 'exec droid daemon --remote-control'
+Restart=always
+RestartSec=15
+
+[Install]
+WantedBy=multi-user.target
