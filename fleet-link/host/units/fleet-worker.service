@@ -1,0 +1,14 @@
+[Unit]
+Description=Fleet worker: run one Todo task assigned to this computer
+After=network-online.target
+Wants=network-online.target
+ConditionPathExists=@HOME@/.config/fleet/enabled
+
+[Service]
+Type=oneshot
+User=@USER@
+Environment=HOME=@HOME@
+Environment=PATH=@HOME@/.local/bin:/usr/local/bin:/usr/bin:/bin
+WorkingDirectory=@HOME@/work
+ExecStart=@HOME@/.local/bin/fleet-task work
+TimeoutStartSec=2h

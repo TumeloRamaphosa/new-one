@@ -1,0 +1,54 @@
+{
+  "hub": "studex",
+  "computers": {
+    "studex": {
+      "role": "hub",
+      "always_on": true,
+      "notes": "Spynel, Notion/Obsidian bridge, vault, Ollama, T3 Code, code-server, Cua sandboxes"
+    },
+    "project-2571": {
+      "role": "worker",
+      "always_on": true,
+      "notes": "build + verify agents"
+    },
+    "section-9": {
+      "role": "worker",
+      "always_on": true,
+      "notes": "research, audit, docs agents"
+    },
+    "macbook-pro-8": {
+      "role": "client",
+      "always_on": false,
+      "notes": "your desk: T3 Code, Obsidian, VS Code, Cua Spaces app"
+    },
+    "tumelos-z-fold6": {
+      "role": "client",
+      "always_on": false,
+      "notes": "Galaxy Z Fold6: Termux (claude, ssh, ft), T3 Code app, Obsidian, Syncthing-Fork"
+    }
+  },
+  "agents": {
+    "spynel": "studex",
+    "rumo": "studex",
+    "plix": "studex",
+    "builder": "project-2571",
+    "zuzu": "project-2571",
+    "bloop": "project-2571",
+    "vexa": "section-9",
+    "quill": "section-9",
+    "nibb": "section-9"
+  },
+  "cua_sandboxes": {
+    "cua:dev": {
+      "ref": "local:dev",
+      "harness": "claude-code",
+      "env_from_host": [
+        "ANTHROPIC_API_KEY"
+      ]
+    }
+  },
+  "self_managed": [
+    "spynel",
+    "hermes"
+  ]
+}
