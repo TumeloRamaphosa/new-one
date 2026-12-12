@@ -42,4 +42,5 @@ Download `jarvis-release.apk` in the phone browser from the release page and all
 |-------|--------|
 | APK CI | `TumeloRamaphosa/TumeloRamaphosa` → `.github/workflows/build-jarvis-apk.yml` |
 | Termux agents | Portable-agents `docs/TERMUX_HERMES_HERDR.md` |
+| Ollama + VS Code on phone | [Claude-Ollama-VScode](https://github.com/AbuZar-Ansarii/Claude-Ollama-VScode) → Portable-agents `docs/CLAUDE_OLLAMA_VSCODE_PHONE.md` |
 | Factory agents | `factory/README.md` |
