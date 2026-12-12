@@ -136,3 +136,14 @@ MIT
 ## Studex Software Factory
 
 Talking agents wired to the StudEx Brain Obsidian vault, with Agent Reach research and a nightly LLM wiki. See [`factory/README.md`](factory/README.md).
+
+## Jarvis (voice UI)
+
+Browser/PWA and desktop voice companion (fork of RileyJarvis). See [`jarvis/README.md`](jarvis/README.md).
+
+```bash
+cd jarvis
+npm ci
+cp .env.example .env.local   # OPENAI_API_KEY + JARVIS_ACCESS_TOKEN (web)
+npm run web                  # build + serve on http://127.0.0.1:8787
+```

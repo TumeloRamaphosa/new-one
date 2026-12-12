@@ -17,3 +17,9 @@ factory/vault/
 factory/logs/
 __pycache__/
 .pytest_cache/
+
+# jarvis (Electron + Vite voice app)
+jarvis/node_modules/
+jarvis/dist/
+jarvis/data/
+jarvis/.env.local
