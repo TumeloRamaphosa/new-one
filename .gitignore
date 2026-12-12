@@ -17,3 +17,7 @@ factory/vault/
 factory/logs/
 __pycache__/
 .pytest_cache/
+
+# Jarvis APK downloads (install via install-jarvis.sh)
+android/jarvis-release.apk
+android/jarvis-release.apk.sha256

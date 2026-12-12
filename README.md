@@ -136,3 +136,7 @@ MIT
 ## Studex Software Factory
 
 Talking agents wired to the StudEx Brain Obsidian vault, with Agent Reach research and a nightly LLM wiki. See [`factory/README.md`](factory/README.md).
+
+## Jarvis on Android
+
+Install the StudEx Jarvis APK (voice assistant build) from a Mac with `adb`, or sideload from [GitHub Releases](https://github.com/TumeloRamaphosa/TumeloRamaphosa/releases/tag/jarvis-v1.1.0). Steps: [`android/README.md`](android/README.md) · `./android/install-jarvis.sh`.

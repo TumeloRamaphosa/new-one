@@ -41,6 +41,8 @@ nano .env                       # MISTRAL_API_KEY, and VAULT_REPO or VAULT_PATH 
 python -m studex_factory serve  # http://127.0.0.1:3100, reach it over the private mesh
 ```
 
+**Android Jarvis app:** install the StudEx APK and open Factory/talk over Tailscale only — [`../android/README.md`](../android/README.md).
+
 Other commands:
 
 ```bash
