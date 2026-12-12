@@ -1,5 +1,11 @@
 # Gamer — current work (6 Dec 2026)
 
+## Studex home hub (Arcade surface)
+The main Flask app (`app.py`) now exposes **Studex home**: `/` home, `/arcade` gaming cards, `/agents` chat, `/vault` media library.
+- Arcade cards: **ODESSUS** (local build, web preview coming), Studex Arcade web game, **Genesis** first-brain interview, **Company Mechs**, plus a reserved **play in browser** slot for future Godot HTML5 export.
+- **Gamer** is the default agent for arcade questions on `/agents?agent=gamer` and optional Discord (`DISCORD_DEFAULT_AGENT=gamer`).
+- Discord and Ollama are **off / graceful** until env vars are set — see root `README.md`.
+
 ## Genesis — first-brain interview
 An offline Three.js chamber that runs a 12-chapter founder interview and exports an Obsidian-style brain (linked markdown notes). Status: draft PR open in the Linux-Studex repo. Known bug: an answer panel can show the previous chapter's text, and the fix is queued.
 

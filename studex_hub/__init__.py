@@ -1,0 +1,1 @@
+"""Studex home hub: arcade, agents chat, optional Discord."""

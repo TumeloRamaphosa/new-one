@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-StudEx Media Vault — self-hosted free-movie library for Linux home servers.
-Runs on an Orgo cloud computer. Black & gold. Public-domain only.
+Studex home — media vault, Studex Arcade hub, talking agents, optional Discord.
+Self-hosted free-movie library for Linux home servers. Black & gold. Public-domain only.
 
 Sources (100% legal, no piracy):
   * Internet Archive  — public domain feature films, shorts, documentaries
@@ -23,6 +23,9 @@ from datetime import datetime, timezone
 
 import requests
 from flask import Flask, jsonify, request, render_template, Response, abort, send_file
+
+from studex_hub import agents_service, discord_integration, llm as hub_llm
+from studex_hub.config import HOST
 
 APP_DIR = os.path.dirname(os.path.abspath(__file__))
 LIBRARY = os.path.join(APP_DIR, "library")
@@ -418,15 +421,61 @@ def scan_library():
     return items, total
 
 
-# ---------------------------------------------------------------- routes
+# ---------------------------------------------------------------- routes — studex home
 @app.route("/")
-def index():
-    return render_template("index.html")
+def home():
+    return render_template("home.html")
+
+
+@app.route("/vault")
+def vault_page():
+    return render_template("vault.html")
+
+
+@app.route("/arcade")
+def arcade_page():
+    return render_template("arcade.html")
+
+
+@app.route("/agents")
+def agents_page():
+    return render_template("agents.html")
+
+
+@app.route("/api/hub/status")
+def api_hub_status():
+    return jsonify({
+        "service": "studex-home",
+        "ollama": hub_llm.ollama_reachable(),
+        "discord": discord_integration.status(),
+        "time": now(),
+    })
+
+
+@app.route("/api/agents")
+def api_agents_list():
+    return jsonify(agents_service.list_agents())
+
+
+@app.route("/api/agents/chat", methods=["POST"])
+def api_agents_chat():
+    d = request.get_json(force=True) or {}
+    body, code = agents_service.chat(
+        d.get("agent_id", "gamer"),
+        d.get("message", ""),
+        speaker=d.get("speaker", "web"),
+    )
+    return jsonify(body), code
+
+
+@app.route("/api/discord/status")
+def api_discord_status():
+    return jsonify(discord_integration.status())
 
 
 @app.route("/api/health")
 def health():
-    return jsonify({"ok": True, "service": "studex-media-vault", "time": now()})
+    return jsonify({"ok": True, "service": "studex-home", "vault": True, "time": now()})
 
 
 @app.route("/api/search")
@@ -610,4 +659,5 @@ def nf(e):
 
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=PORT, threaded=True, debug=False)
+    discord_integration.start_bot()
+    app.run(host=HOST, port=PORT, threaded=True, debug=False)

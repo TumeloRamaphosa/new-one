@@ -119,14 +119,20 @@ pre{background:var(--bg);border:1px solid var(--line);padding:13px;border-radius
 <div class="wrap">
 
 <header>
-  <div class="brand">
+  <a class="brand" href="/" style="display:flex;align-items:center;gap:14px;text-decoration:none;color:inherit">
     <div class="crown">&#9819;</div>
     <div>
       <h1>STUDEX MEDIA VAULT</h1>
       <div class="sub">Free &amp; Legal Film Library</div>
     </div>
-  </div>
-  <div style="display:flex;gap:10px;align-items:center">
+  </a>
+  <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+    <nav class="nav" style="display:flex;gap:6px">
+      <a href="/" style="background:transparent;border:1px solid #24242d;color:#8b8a84;padding:8px 16px;border-radius:8px;font-size:12px;letter-spacing:1.4px;text-transform:uppercase;font-weight:600;text-decoration:none">Home</a>
+      <a href="/arcade" style="background:transparent;border:1px solid #24242d;color:#8b8a84;padding:8px 16px;border-radius:8px;font-size:12px;letter-spacing:1.4px;text-transform:uppercase;font-weight:600;text-decoration:none">Arcade</a>
+      <a href="/agents" style="background:transparent;border:1px solid #24242d;color:#8b8a84;padding:8px 16px;border-radius:8px;font-size:12px;letter-spacing:1.4px;text-transform:uppercase;font-weight:600;text-decoration:none">Agents</a>
+      <a href="/vault" style="background:linear-gradient(180deg,rgba(212,175,55,.18),rgba(212,175,55,.05));border:1px solid #d4af37;color:#f0d478;padding:8px 16px;border-radius:8px;font-size:12px;letter-spacing:1.4px;text-transform:uppercase;font-weight:600;text-decoration:none">Media Vault</a>
+    </nav>
     <span class="badge" id="healthbadge">CONNECTING</span>
     <div class="tabs">
       <button class="tab on" data-v="search">Discover</button>

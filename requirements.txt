@@ -1,3 +1,6 @@
 flask>=3.0
 requests>=2.31
 yt-dlp>=2024.1.0
+pyyaml>=6.0
+# Optional: only needed when DISCORD_ENABLED=true
+discord.py>=2.3

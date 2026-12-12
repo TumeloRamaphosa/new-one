@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>STUDEX ARCADE</title>
+{% include 'base_styles.html' %}
+</head>
+<body>
+<div class="wrap">
+<header>
+  <a class="brand" href="/">
+    <div class="crown">&#9819;</div>
+    <div>
+      <h1>STUDEX ARCADE</h1>
+      <div class="sub">Gaming hub</div>
+    </div>
+  </a>
+  <nav class="nav">
+    <a href="/">Home</a>
+    <a href="/arcade" class="on">Arcade</a>
+    <a href="/agents">Agents</a>
+    <a href="/vault">Media Vault</a>
+  </nav>
+</header>
+
+<p class="muted" style="margin-bottom:16px;font-size:13px">
+  Pick a title below. Placeholder links are marked <span class="pill s-soon">coming soon</span>.
+  Talk to <a href="/agents?agent=gamer">Gamer</a> for arcade updates.
+</p>
+
+<div class="grid">
+  <div class="card">
+    <div class="card-top">
+      <div class="card-tag">Godot 4 · multiplayer</div>
+      <div class="t" style="font-size:16px;color:var(--gold2)">ODESSUS</div>
+    </div>
+    <div class="meta">
+      <p class="g" style="line-height:1.5;text-transform:none;letter-spacing:0;font-size:12px;color:var(--dim)">
+        Droid Factory — assemble a team of three specialists. Mech Hangar — board the company mech
+        <strong style="color:var(--txt)">ODESSUS PRIME</strong>.
+      </p>
+      <div style="margin-top:10px"><span class="pill s-preview">local build</span></div>
+      <p class="g" style="margin-top:8px;text-transform:none">Web preview coming · play-in-browser slot reserved below</p>
+      <button class="ghost" style="margin-top:12px;width:100%" disabled title="Local build only">Launch — coming soon</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-top">
+      <div class="card-tag">Web</div>
+      <div class="t" style="font-size:16px;color:var(--gold2)">Studex Arcade</div>
+    </div>
+    <div class="meta">
+      <p class="g" style="line-height:1.5;text-transform:none;font-size:12px;color:var(--dim)">Browser arcade game (Studex Arcade web build).</p>
+      <span class="pill s-soon" style="margin-top:10px">coming soon</span>
+      <a class="ghost" href="#" onclick="return false" style="margin-top:12px;display:inline-block;text-align:center;opacity:.5">Play — coming soon</a>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-top">
+      <div class="card-tag">Genesis</div>
+      <div class="t" style="font-size:16px;color:var(--gold2)">First-brain interview</div>
+    </div>
+    <div class="meta">
+      <p class="g" style="line-height:1.5;text-transform:none;font-size:12px;color:var(--dim)">
+        Twelve-chapter founder interview chamber; exports an Obsidian-style brain.
+      </p>
+      <span class="pill s-soon">coming soon</span>
+      <a href="/agents?agent=gamer" class="ghost" style="margin-top:12px;display:inline-block">Ask Gamer</a>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-top">
+      <div class="card-tag">Company Mechs</div>
+      <div class="t" style="font-size:16px;color:var(--gold2)">Mech cards</div>
+    </div>
+    <div class="meta">
+      <p class="g" style="line-height:1.5;text-transform:none;font-size:12px;color:var(--dim)">
+        Companies as mech cards — Titans, Dark Droids, six stats, demo renderer.
+      </p>
+      <span class="pill s-soon">coming soon</span>
+      <button class="ghost" style="margin-top:12px;width:100%" disabled>Gallery — coming soon</button>
+    </div>
+  </div>
+
+  <div class="card" style="border-style:dashed;border-color:var(--gold-dim)">
+    <div class="card-top" style="background:transparent">
+      <div class="card-tag">Reserved</div>
+      <div class="t" style="font-size:16px;color:var(--gold2)">Play in browser</div>
+    </div>
+    <div class="meta">
+      <p class="g" style="line-height:1.5;text-transform:none;font-size:12px;color:var(--dim)">
+        Future home for Godot HTML5 export of ODESSUS and other web builds.
+      </p>
+      <span class="pill s-soon">slot reserved</span>
+    </div>
+  </div>
+</div>
+</div>
+</body>
+</html>

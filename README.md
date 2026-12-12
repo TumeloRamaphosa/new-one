@@ -1,27 +1,23 @@
-# StudEx Media Vault
+# Studex home
 
-Self-hosted, **100% legal** free-movie library for Linux home servers.
-
-Black & gold. Runs on any Linux box (built and deployed on an Orgo cloud computer).
+One self-hosted **Studex home app**: **Studex Arcade** gaming hub, **talking agents**, optional **Discord**, and the **StudEx Media Vault** (legal public-domain films). Black & gold. Binds to **localhost** by default.
 
 ---
 
-## What it does
+## Parts
 
-- Discovers **public-domain** feature films, shorts and documentaries from the **Internet Archive**
-- Searches by title, genre, collection or era
-- Shows metadata, poster, license and every downloadable format for each title
-- Queues downloads in the background with live progress + speed
-- Keeps a persistent local library on disk (`library/`)
-- Streams files in the browser over HTTP range requests
-- Deletes library items
-- `yt-dlp` support for **your own** legal direct URLs
-- Public-domain torrent support through `aria2c`
-- Generates a `sync.sh` script to pull the whole library to a home server
-- Ships Jellyfin / Plex deployment guidance
-- Retries with backoff, and falls back to a **bundled offline catalog** when Archive.org rate-limits
+| Part | Route | What it does |
+|---|---|---|
+| Home | `/` | Nav to arcade, agents, and media vault |
+| Studex Arcade | `/arcade` | Game cards (ODESSUS, Arcade web, Genesis, Company Mechs, browser-play slot) |
+| Agents | `/agents` | Chat with the factory roster (Gamer, Sentinel, …) via local Ollama when available |
+| Media vault | `/vault` | Public-domain discovery, downloads, library, streaming (unchanged APIs) |
 
-## Legal position
+The full **Studex Software Factory** (vault tools, voice, nightly wiki) still lives in [`factory/`](factory/README.md).
+
+---
+
+## Media vault (legal position)
 
 This is a public-domain / free-license client.
 
@@ -44,6 +40,8 @@ sudo apt install -y python3 python3-venv python3-pip ffmpeg curl wget aria2 yt-d
 sudo dnf install -y python3 python3-pip ffmpeg curl wget aria2 yt-dlp
 ```
 
+Optional: [Ollama](https://ollama.com) on the same machine for agent replies. Optional: `discord.py` (included in `requirements.txt`) when you enable Discord.
+
 ## Quick start
 
 ```bash
@@ -55,7 +53,43 @@ pip install -r requirements.txt
 PORT=3000 python3 app.py
 ```
 
-Open: <http://localhost:3000>
+Open: <http://127.0.0.1:3000> (home), <http://127.0.0.1:3000/vault> (media), <http://127.0.0.1:3000/arcade>, <http://127.0.0.1:3000/agents>
+
+No environment variables are required for a basic run. Discord stays **off** until you opt in.
+
+## Configuration
+
+| Env var | Default | Purpose |
+|---|---|---|
+| `PORT` | `3000` | HTTP port |
+| `STUDEX_HOST` | `127.0.0.1` | Bind address (localhost only by default) |
+| `OLLAMA_URL` | `http://127.0.0.1:11434` | Local Ollama API base URL |
+| `OLLAMA_MODEL` | `qwen2.5:7b` | Model name for agent chat |
+| `OLLAMA_TIMEOUT` | `90` | Seconds to wait for Ollama |
+| `DISCORD_ENABLED` | `false` | Set `true` to start the Discord bot |
+| `DISCORD_BOT_TOKEN` | *(empty)* | Bot token from the Discord developer portal |
+| `DISCORD_CHANNEL_ID` | *(empty)* | Channel ID for agent chat (numeric) |
+| `DISCORD_DEFAULT_AGENT` | `gamer` | Agent id for Discord messages (`!agent <id> text`) |
+
+Library lives in `./library`, downloads in `./incoming`, metadata in `./vault.json`.
+
+### Discord (optional)
+
+1. Create a bot in the [Discord Developer Portal](https://discord.com/developers/applications).
+2. Enable **Message Content Intent** if your bot reads channel messages.
+3. Invite the bot to your server with appropriate permissions.
+4. Export only via environment variables (never commit tokens):
+
+```bash
+export DISCORD_ENABLED=true
+export DISCORD_BOT_TOKEN="your-token"
+export DISCORD_CHANNEL_ID="your-channel-id"
+PORT=3000 python3 app.py
+```
+
+In the configured channel, send a message to chat with the default agent, or `!agent sentinel what repos are we tracking?`
+
+---
 
 ## Deploy as a service (systemd)
 
@@ -68,27 +102,30 @@ sudo systemctl status studex-media-vault
 
 Logs: `journalctl -u studex-media-vault -f`
 
-## Configuration
-
-| Env var | Default | Purpose |
-|---|---|---|
-| `PORT` | `3000` | HTTP port |
-
-Library lives in `./library`, downloads land in `./incoming`, metadata in `./vault.json`.
-
 ---
 
 ## API
 
+### Hub & agents
+
 | Method | Route | Description |
 |---|---|---|
-| GET | `/` | Web UI |
+| GET | `/api/hub/status` | Ollama reachability + Discord status |
+| GET | `/api/agents` | Agent roster from `factory/agents.yaml` |
+| POST | `/api/agents/chat` | `{"agent_id":"gamer","message":"…"}` |
+| GET | `/api/discord/status` | Discord integration state |
+
+### Media vault (unchanged)
+
+| Method | Route | Description |
+|---|---|---|
+| GET | `/vault` | Media vault web UI |
 | GET | `/api/health` | Liveness probe |
 | GET | `/api/search?q=&genre=&collection=&year=` | Search Internet Archive |
 | GET | `/api/collections` | List of curated collections |
 | GET | `/api/item/<identifier>` | Metadata + formats for one title |
 | GET | `/api/torrents` | Public-domain torrent list |
-| POST | `/api/download` | Queue a download — `{"identifier":..,"format":..}` or `{"url":..}` |
+| POST | `/api/download` | Queue a download |
 | GET | `/api/jobs` | Download queue state |
 | GET | `/api/library` | Local library listing |
 | GET | `/api/library/stream?path=` | Range-capable file stream |
@@ -97,42 +134,18 @@ Library lives in `./library`, downloads land in `./incoming`, metadata in `./vau
 
 ---
 
-## Pull the library to your home server
-
-`GET /api/sync-script` returns a ready-to-run script. It offers two paths:
-
-1. `wget` each file directly from the vault's public URL
-2. `rsync -avP user@VAULT_HOST:/srv/media-vault/library/ ~/media-vault/`
-
-### Jellyfin / Plex
-
-```bash
-# Jellyfin — point a library at the vault's library dir over sshfs
-sshfs user@VAULT_HOST:/srv/media-vault/library ~/media-vault
-# then add ~/media-vault as a Jellyfin movie library
-
-# Plex — same trick
-sshfs user@VAULT_HOST:/srv/media-vault/library ~/plex-media
-```
-
----
-
 ## Project layout
 
 ```
-app.py                        Flask app — routes, downloader, library, sync generator
-templates/index.html         Black & gold single-page UI
-requirements.txt             Python deps
-deploy/studex-media-vault.service   systemd unit (auto-restart)
-deploy/deploy.sh             One-shot VM deploy script
+app.py                        Studex home Flask app (vault + hub + agents)
+studex_hub/                   Arcade/agents/Discord helpers
+templates/                    home, arcade, agents, vault UIs
+factory/                      Full talking-agent factory (Obsidian vault, tools)
+gamer/                        Gamer agent work notes
+requirements.txt
+deploy/studex-media-vault.service
 ```
 
 ## Licence
 
 MIT
-
----
-
-## Studex Software Factory
-
-Talking agents wired to the StudEx Brain Obsidian vault, with Agent Reach research and a nightly LLM wiki. See [`factory/README.md`](factory/README.md).

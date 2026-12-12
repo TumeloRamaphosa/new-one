@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>STUDEX HOME</title>
+{% include 'base_styles.html' %}
+</head>
+<body>
+<div class="wrap">
+<header>
+  <a class="brand" href="/">
+    <div class="crown">&#9819;</div>
+    <div>
+      <h1>STUDEX HOME</h1>
+      <div class="sub">Arcade · Agents · Media Vault</div>
+    </div>
+  </a>
+  <nav class="nav">
+    <a href="/" class="on">Home</a>
+    <a href="/arcade">Arcade</a>
+    <a href="/agents">Agents</a>
+    <a href="/vault">Media Vault</a>
+  </nav>
+</header>
+
+<section class="panel" style="margin-bottom:20px">
+  <h2 style="color:var(--gold);letter-spacing:2px;font-size:15px;margin-bottom:8px">ONE HOME APP</h2>
+  <p class="muted" style="font-size:13px;line-height:1.6">
+    Studex home brings the gaming hub, talking agents, and the legal public-domain media vault together.
+    Everything runs locally on your machine by default.
+  </p>
+</section>
+
+<div class="hubgrid">
+  <a class="hubtile" href="/arcade">
+    <h3>Studex Arcade</h3>
+    <p>ODESSUS, web games, Genesis interview, Company Mechs cards, and a slot for future browser play.</p>
+  </a>
+  <a class="hubtile" href="/agents">
+    <h3>Talking agents</h3>
+    <p>Chat with Gamer, Sentinel, Robusca and the factory roster. Local Ollama when available; optional Discord bridge.</p>
+  </a>
+  <a class="hubtile" href="/vault">
+    <h3>Media vault</h3>
+    <p>Discover, download, and stream public-domain films from Internet Archive and your library on disk.</p>
+  </a>
+</div>
+</div>
+</body>
+</html>

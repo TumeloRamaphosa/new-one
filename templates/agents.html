@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>STUDEX AGENTS</title>
+{% include 'base_styles.html' %}
+</head>
+<body>
+<div class="wrap">
+<header>
+  <a class="brand" href="/">
+    <div class="crown">&#9819;</div>
+    <div>
+      <h1>STUDEX AGENTS</h1>
+      <div class="sub">Talking agents</div>
+    </div>
+  </a>
+  <nav class="nav">
+    <a href="/">Home</a>
+    <a href="/arcade">Arcade</a>
+    <a href="/agents" class="on">Agents</a>
+    <a href="/vault">Media Vault</a>
+  </nav>
+</header>
+
+<div class="panel">
+  <div class="bar" style="margin-bottom:12px">
+    <select id="agent"></select>
+    <span class="badge" id="llmbadge">checking…</span>
+    <span class="badge" id="discbadge">discord …</span>
+  </div>
+  <div id="role" class="muted" style="font-size:12px;margin-bottom:12px"></div>
+  <div class="chatlog" id="log"></div>
+  <div class="bar">
+    <textarea id="msg" rows="2" placeholder="Message the agent…" style="flex:1;resize:vertical"></textarea>
+    <button class="gold" id="send">Send</button>
+  </div>
+  <p class="muted" style="font-size:11px;margin-top:10px">
+    Uses local Ollama when <code>OLLAMA_URL</code> is reachable; otherwise stub replies explain setup.
+    Factory vault tools live in <code>factory/</code> for full missions. Discord: optional — see README.
+  </p>
+</div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const $=id=>document.getElementById(id);
+let agents=[];
+
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');
+  setTimeout(()=>t.classList.remove('on'),3200);}
+
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+
+function addBubble(who,text,cls){
+  const d=document.createElement('div');
+  d.className='bubble '+cls;
+  d.innerHTML=`<div class="who">${esc(who)}</div><div>${esc(text).replace(/\n/g,'<br>')}</div>`;
+  $('log').appendChild(d);
+  $('log').scrollTop=$('log').scrollHeight;
+}
+
+async function j(u,o){const r=await fetch(u,o);return r.json();}
+
+(async()=>{
+  const st=await j('/api/hub/status');
+  $('llmbadge').textContent=st.ollama?'OLLAMA ONLINE':'OLLAMA OFF (stub mode)';
+  const ds=st.discord||{};
+  $('discbadge').textContent=ds.running?'DISCORD ON':(ds.configured?'DISCORD STARTING':'DISCORD OFF');
+
+  agents=await j('/api/agents');
+  $('agent').innerHTML=agents.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join('');
+  const params=new URLSearchParams(location.search);
+  if(params.get('agent'))$('agent').value=params.get('agent');
+  $('agent').onchange=()=>{$('log').innerHTML='';showRole();};
+  showRole();
+
+  $('send').onclick=send;
+  $('msg').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send();}};
+})();
+
+function showRole(){
+  const a=agents.find(x=>x.id===$('agent').value);
+  $('role').textContent=a?a.role:'';
+}
+
+async function send(){
+  const text=$('msg').value.trim();
+  if(!text)return;
+  const id=$('agent').value;
+  const name=agents.find(x=>x.id===id)?.name||id;
+  addBubble('You',text,'user');
+  $('msg').value='';
+  $('send').disabled=true;
+  try{
+    const d=await j('/api/agents/chat',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({agent_id:id,message:text})});
+    if(d.error){toast(d.error);return;}
+    addBubble(name+' ('+d.mode+')',d.reply,'');
+  }catch(e){toast('Send failed');}
+  finally{$('send').disabled=false;}
+}
+</script>
+</body>
+</html>
