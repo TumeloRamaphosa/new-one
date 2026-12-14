@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Loads agenthub secrets, then fleet settings, then runs the bridge CLI.
+set -euo pipefail
+export PATH="$HOME/.local/bin:$HOME/.npm-global/bin:$HOME/agenthub/bin:$PATH"
+set -a
+for f in "${AGENTHUB_SECRETS:-$HOME/.config/agenthub/secrets.env}" "${FLEET_ENV:-$HOME/.config/fleet/fleet.env}"; do
+  # shellcheck disable=SC1090
+  [[ -f $f ]] && . "$f"
+done
+set +a
+here=$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.." && pwd)
+exec python3 "$here/bridge/task_bridge.py" "$@"
