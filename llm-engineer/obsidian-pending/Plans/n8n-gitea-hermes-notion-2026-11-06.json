@@ -1,0 +1,200 @@
+{
+  "name": "Gitea → Hermes → Draft PR → Notion Work Submissions",
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "description": "DRAFT ONLY — do not activate without Agent Chief Lord yes. Localhost Gitea webhook triggers a Hermes coding task, expects a draft PR, then logs a Notion Work Submissions row. No auto-merge, no deploy, no secrets in this file."
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "nodes": [
+    {
+      "id": "wh-gitea",
+      "name": "Gitea Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 0],
+      "webhookId": "studex-gitea-hermes-factory",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "studex/gitea-hermes",
+        "responseMode": "responseNode",
+        "options": {}
+      }
+    },
+    {
+      "id": "if-event",
+      "name": "Allow Push or PR Sync",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [260, 0],
+      "parameters": {
+        "conditions": {
+          "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "strict" },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.headers['x-gitea-event'] || $json.headers['X-Gitea-Event'] || $json.body.action || 'push' }}",
+              "rightValue": "push",
+              "operator": { "type": "string", "operation": "equals" }
+            }
+          ],
+          "combinator": "or"
+        }
+      }
+    },
+    {
+      "id": "set-norm",
+      "name": "Normalise Payload",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [520, 0],
+      "parameters": {
+        "mode": "manual",
+        "duplicateItem": false,
+        "assignments": {
+          "assignments": [
+            { "id": "a1", "name": "repo", "value": "={{ $json.body.repository.full_name }}", "type": "string" },
+            { "id": "a2", "name": "clone_url", "value": "={{ $json.body.repository.clone_url }}", "type": "string" },
+            { "id": "a3", "name": "ref", "value": "={{ $json.body.ref }}", "type": "string" },
+            { "id": "a4", "name": "after_sha", "value": "={{ $json.body.after }}", "type": "string" },
+            { "id": "a5", "name": "pusher", "value": "={{ $json.body.pusher.login || $json.body.sender.login }}", "type": "string" },
+            { "id": "a6", "name": "compare_url", "value": "={{ $json.body.compare_url || $json.body.compare }}", "type": "string" },
+            { "id": "a7", "name": "branch", "value": "={{ ($json.body.ref || '').replace('refs/heads/','') }}", "type": "string" }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "if-skip-bot",
+      "name": "Skip Hermes Bot Branches",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [780, 0],
+      "parameters": {
+        "conditions": {
+          "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "strict" },
+          "conditions": [
+            {
+              "id": "c2",
+              "leftValue": "={{ $json.branch }}",
+              "rightValue": "hermes/",
+              "operator": { "type": "string", "operation": "notStartsWith" }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "exec-hermes",
+      "name": "Run Hermes Task (local CLI)",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [1040, 0],
+      "parameters": {
+        "command": "={{ 'hermes chat --provider LMStudio --model qwen/qwen3.8-27b --once ' + JSON.stringify('Factory task (draft PR only, no merge, no deploy, no secrets). Repo: ' + $json.repo + ' Ref: ' + $json.ref + ' SHA: ' + $json.after_sha + ' Compare: ' + ($json.compare_url || '') + ' Work on a new branch hermes/factory-<shortsha>. Inspect the latest push, run tests if present, commit fixes, push, open a DRAFT PR on local Gitea, print PR_URL=<url> on the last line.') }}"
+      },
+      "notes": "NEEDS APPROVAL. Replace with Hermes gateway HTTP if CLI flags differ. Confirm exact hermes CLI before activate. Uses localhost LM Studio provider configured separately."
+    },
+    {
+      "id": "set-pr",
+      "name": "Extract PR_URL",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1300, 0],
+      "parameters": {
+        "jsCode": "const stdout = String($input.first().json.stdout || $input.first().json.message || '');\nconst m = stdout.match(/PR_URL=(\\S+)/);\nconst prUrl = m ? m[1] : '';\nconst base = $('Normalise Payload').first().json;\nreturn [{ json: { ...base, hermes_stdout_tail: stdout.slice(-2000), pr_url: prUrl, status: prUrl ? 'submitted' : 'needs_review' } }];"
+      }
+    },
+    {
+      "id": "notion-row",
+      "name": "Notion Work Submissions Row",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1560, 0],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.notion.com/v1/pages",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "notionApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "Notion-Version", "value": "2022-06-28" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ parent: { page_id: '1e6946f49232443f83819e66031089d3' }, properties: { title: { title: [{ text: { content: 'Hermes · ' + $json.repo + ' · ' + ($json.branch || '') } }] } }, children: [ { object: 'block', type: 'paragraph', paragraph: { rich_text: [{ type: 'text', text: { content: 'Agent: Hermes\\nProject/repo: ' + $json.repo + '\\nRef: ' + $json.ref + '\\nSHA: ' + $json.after_sha + '\\nPR: ' + ($json.pr_url || '(none)') + '\\nStatus: ' + $json.status + '\\nPusher: ' + ($json.pusher || '') } }] } } } ] }) }}",
+        "options": {}
+      },
+      "credentials": {
+        "notionApi": {
+          "id": "REPLACE_WITH_N8N_NOTION_CRED_ID",
+          "name": "Notion — Work Submissions (masked)"
+        }
+      },
+      "notes": "NEEDS APPROVAL. Page parent id is the Work Submissions page. If that page uses a database, switch parent to database_id and map properties to the real schema. Credential created in n8n UI only."
+    },
+    {
+      "id": "respond",
+      "name": "Respond OK",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [1820, 0],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { ok: true, repo: $json.repo, pr_url: $json.pr_url, status: $json.status } }}"
+      }
+    },
+    {
+      "id": "respond-skip",
+      "name": "Respond Skipped",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [1040, 220],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { ok: true, skipped: true, reason: 'bot_branch_or_filtered_event' } }}"
+      }
+    }
+  ],
+  "connections": {
+    "Gitea Webhook": {
+      "main": [[{ "node": "Allow Push or PR Sync", "type": "main", "index": 0 }]]
+    },
+    "Allow Push or PR Sync": {
+      "main": [
+        [{ "node": "Normalise Payload", "type": "main", "index": 0 }],
+        [{ "node": "Respond Skipped", "type": "main", "index": 0 }]
+      ]
+    },
+    "Normalise Payload": {
+      "main": [[{ "node": "Skip Hermes Bot Branches", "type": "main", "index": 0 }]]
+    },
+    "Skip Hermes Bot Branches": {
+      "main": [
+        [{ "node": "Run Hermes Task (local CLI)", "type": "main", "index": 0 }],
+        [{ "node": "Respond Skipped", "type": "main", "index": 0 }]
+      ]
+    },
+    "Run Hermes Task (local CLI)": {
+      "main": [[{ "node": "Extract PR_URL", "type": "main", "index": 0 }]]
+    },
+    "Extract PR_URL": {
+      "main": [[{ "node": "Notion Work Submissions Row", "type": "main", "index": 0 }]]
+    },
+    "Notion Work Submissions Row": {
+      "main": [[{ "node": "Respond OK", "type": "main", "index": 0 }]]
+    }
+  },
+  "pinData": {},
+  "tags": [
+    { "name": "studex-factory" },
+    { "name": "draft-needs-approval" }
+  ]
+}

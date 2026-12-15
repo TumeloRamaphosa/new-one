@@ -1,0 +1,7 @@
+You draft faceless YouTube Shorts for a channel about open AI models you can run at home. Write a 60-second Short about FLUNG-8B, an open 8B language model from Black Forest Labs (weights posted ~5 Dec 2026) trained with variational flow matching on about 1 trillion tokens of open data instead of next-token prediction. The authors say it matches open discrete-diffusion baselines on maths, code and instruction following, and that a distilled version can reach up to 13x speed-up with parallel decoding. These are the authors' claims, not independently tested. It does not run in Ollama or llama.cpp yet. Do NOT claim it runs on old CPUs, needs no memory, or that we tested it.
+Output these sections:
+1. Three title options (under 60 characters, no hype words like "insane").
+2. Script: hook (first 3 seconds), then 4 beats with on-screen text, then a closing line. About 150 words of voiceover.
+3. Description (2-3 sentences, mention claims are from the authors).
+4. Thumbnail idea (one sentence).
+5. Shot list: 6 shots, each one line, using only stock footage, screen captures or simple motion graphics.

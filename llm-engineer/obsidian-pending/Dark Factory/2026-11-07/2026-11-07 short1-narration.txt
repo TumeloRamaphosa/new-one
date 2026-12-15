@@ -1,0 +1,6 @@
+Your AI agents need a referee.
+Chat models are bad at judging their own work. They rewrite, hedge, and keep talking when you only needed a yes or no.
+A new kind of open model does not chat at all. It answers yes, no, which one, and how good — with probabilities — in one call.
+Run it at home in Ollama. Put it between your agents to route jobs and catch bad drafts before they ship.
+The catch: the small text referee still needs about eleven gigabytes. Publisher numbers: yes-no AUROC point nine nine six; rating MAE zero point one oh three. Those are the makers' own.
+Don't make your agents smarter. Give them a referee. Numbers are the makers' own.

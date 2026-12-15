@@ -1,0 +1,6 @@
+Self-hosted ChatGPT just got a mouse.
+Open WebUI version oh thirteen puts a real desktop and browser beside your chat. Your model can click, type, and open files in a shared Linux box.
+One big local model can hand research or coding to smaller models as sub-agents. That used to be same-model only. It is off by default.
+The demos used cloud models, not your laptop. The open question is whether a local vision model can click accurately on pixel screens.
+Security first: turn on Ask for approval, run the desktop in Docker only — about four gigabytes — and wait for the pending advisories.
+Computer use is leaving the big labs. Run it at home — carefully. Numbers are the makers' own.

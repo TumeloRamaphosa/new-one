@@ -1,0 +1,9 @@
+Self-hosted ChatGPT just got a mouse. That's right, you can now use it as a desktop with a real browser and desktop environment. The Open WebUI version, oh thirteen, brings this to life. With this version, you can click, type, and open files directly on your shared Linux box.
+
+But that's not all. One of the biggest changes is the ability to have one large local model handle research or coding tasks, and then delegate those tasks to smaller models as sub-agents. This used to be the same model only, but it's now an optional feature that's off by default.
+
+The demos we've been using have been cloud-based, not running on your laptop. But the question on everyone's mind is, can a local vision model accurately click on pixel screens? We'll be looking into that.
+
+Security is also a top priority. To keep your computer safe, make sure to turn on Ask for approval, run the desktop in Docker, which is about four gigabytes, and wait for any pending advisories. You can't be too careful when it comes to computer security.
+
+And finally, we want to leave you with some food for thought. With the rise of computer use moving away from the big labs, it's now possible to run this on your own computer, at home. Just be careful, and always follow the makers' guidelines. Numbers are the makers' own.
