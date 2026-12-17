@@ -25,10 +25,26 @@ import requests
 from flask import Flask, jsonify, request, render_template, Response, abort, send_file
 
 APP_DIR = os.path.dirname(os.path.abspath(__file__))
-LIBRARY = os.path.join(APP_DIR, "library")
+# VAULT_LIBRARY points the library at another disk, e.g. an SD card mounted at
+# /media/studex-sd/Movies. When it is set the folder must already exist, so an
+# unplugged card stops the vault instead of quietly filling the main disk.
+_LIB_ENV = os.environ.get("VAULT_LIBRARY", "").strip()
+if _LIB_ENV:
+    LIBRARY = os.path.abspath(os.path.expanduser(_LIB_ENV))
+    if not os.path.isdir(LIBRARY):
+        raise SystemExit(
+            f"VAULT_LIBRARY={LIBRARY} does not exist. Is the SD card mounted?")
+else:
+    LIBRARY = os.path.join(APP_DIR, "library")
 INCOMING = os.path.join(APP_DIR, "incoming")
-DB_PATH = os.path.join(APP_DIR, "vault.json")
+DB_PATH = os.environ.get("VAULT_DB") or os.path.join(APP_DIR, "vault.json")
 PORT = int(os.environ.get("PORT", "3000"))
+
+
+def _inside(root, path):
+    """True when path is root itself or inside it (not a sibling like root2)."""
+    return path == root or path.startswith(root.rstrip(os.sep) + os.sep)
+
 
 IA = "https://archive.org"
 UA = "StudExMediaVault/1.0 (+https://studexgroup.co)"
@@ -511,7 +527,7 @@ def api_stream():
     path = request.args.get("path", "")
     root = os.path.realpath(LIBRARY)
     rp = os.path.realpath(path)
-    if not rp.startswith(root) or not os.path.isfile(rp):
+    if not _inside(root, rp) or not os.path.isfile(rp):
         abort(404)
     size = os.path.getsize(rp)
     rng = request.headers.get("Range")
@@ -545,12 +561,12 @@ def api_delete():
     path = d.get("path", "")
     root = os.path.realpath(LIBRARY)
     rp = os.path.realpath(path)
-    if not rp.startswith(root) or not os.path.isfile(rp):
+    if not _inside(root, rp) or not os.path.isfile(rp):
         return jsonify({"error": "not found"}), 404
     try:
         os.remove(rp)
         d2 = os.path.dirname(rp)
-        if d2.startswith(root) and not os.listdir(d2):
+        if _inside(root, d2) and d2 != root and not os.listdir(d2):
             os.rmdir(d2)
     except Exception as e:
         return jsonify({"error": str(e)}), 500
