@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StudBot · Chief of Staff</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101210;color:#f6f3ea;font:17px/1.55 system-ui}
+main{max-width:680px;padding:6vh 22px;margin:auto}
+header,nav,form{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+header{justify-content:space-between;border-bottom:1px solid #414238;padding-bottom:18px}
+header,small{font:600 12px monospace;color:#f2c675;letter-spacing:.12em}
+h1{font:normal clamp(40px,8vw,66px)/1.05 Georgia;margin:36px 0 22px}
+article{background:linear-gradient(130deg,#292a21,#181b18);border:1px solid #484a38;padding:24px;border-radius:20px;margin:20px 0}
+#reply{font:24px/1.42 Georgia;min-height:4em}
+button,input{font:inherit;color:inherit;border:1px solid #626458;background:#1b1e19;border-radius:12px;padding:11px 15px;min-height:46px}
+button{cursor:pointer}button:hover,button:focus-visible{border-color:#f2c675}
+button:disabled{opacity:.5}#play,form button{background:#f2c675;color:#191810;font-weight:bold}
+form{margin-top:20px}input{flex:1;min-width:0;width:100%}
+footer,#status{font-size:14px;color:#bebfb3}#status{min-height:1.6em}
+</style>
+<main>
+<header><b>STUDEX / STUDBOT</b><span>FICTIONAL DEMO</span></header>
+<h1>Your Chief of Staff</h1>
+<nav aria-label="Sample questions">
+<button data-topic="brief">Morning brief</button>
+<button data-topic="payments">Payments</button>
+<button data-topic="meeting">Prepare meeting</button>
+</nav>
+<article>
+<small>STUDBOT &nbsp; / &nbsp; SAMPLE DAY</small>
+<p id="reply" aria-live="polite"></p>
+<button id="play">▶ Read aloud</button>
+<button id="stop">Stop</button>
+</article>
+<form><input aria-label="Ask StudBot" required maxlength="180" placeholder="What needs my attention?"><button>Ask</button></form>
+<p id="status" role="status"></p>
+<footer>Try “What needs review?” or “Prepare my meeting.” These scripted replies use sample data. No accounts are connected. Voice playback uses your browser. For voice input, try your keyboard’s dictation with sample questions only.</footer>
+</main>
+<script>
+const answers = {
+  brief: "Good morning. Two payments need review before your 11 o’clock partner call. I’d start with the missing invoice reference.",
+  payments: "One transfer has no invoice reference. The other is 40 dollars short. Ask operations to check the reference and compare fees before anyone approves settlement.",
+  meeting: "For the 11 o’clock call, ask the partner about settlement times, fees and who handles exceptions. Agree on one test transfer and a review date.",
+  blocked: "This demo can only explain the sample day. No action was taken.",
+  help: "I can give a morning brief, explain the payment exceptions or prepare your partner call."
+};
+function topic(text) {
+  if (/\b(send|pay|move|approve|release|execute|transfer funds|refund)\b/i.test(text)) return "blocked";
+  if (/meeting|partner|call|agenda/i.test(text)) return "meeting";
+  if (/payment|review|invoice|transfer|fee|exception/i.test(text)) return "payments";
+  if (/brief|morning|attention|today|priority|priorities/i.test(text)) return "brief";
+  return "help";
+}
+const $ = selector => document.querySelector(selector);
+const voice = window.speechSynthesis;
+const available = !!voice && !!window.SpeechSynthesisUtterance;
+let current;
+function stopVoice() {
+  current = null;
+  if (available) voice.cancel();
+  $("#status").textContent = available ? "" : "Voice unavailable here. You can still read every reply.";
+}
+function play() {
+  stopVoice();
+  if (!available) return;
+  const line = new SpeechSynthesisUtterance($("#reply").textContent);
+  current = line;
+  line.lang = "en-US";
+  line.onend = () => { if (current === line) $("#status").textContent = ""; };
+  line.onerror = () => { if (current === line) $("#status").textContent = "Playback failed. The text is shown above."; };
+  $("#status").textContent = "Reading aloud…";
+  voice.speak(line);
+}
+function show(key) {
+  stopVoice();
+  $("#reply").textContent = answers[key];
+}
+$("#play").disabled = $("#stop").disabled = !available;
+$("#play").onclick = play;
+$("#stop").onclick = stopVoice;
+document.querySelectorAll("[data-topic]").forEach(button => {
+  button.onclick = () => { show(button.dataset.topic); play(); };
+});
+$("form").onsubmit = event => {
+  event.preventDefault();
+  show(topic($("input").value));
+  $("input").value = "";
+  play();
+};
+window.addEventListener("pagehide", stopVoice);
+show("brief");
+</script>
+</html>

@@ -78,3 +78,24 @@ pip install pytest && python -m pytest -q tests
 ```
 
 The tests use a fake brain, so they need no keys. They cover vault search and links, the Agent Reach → vault tool loop, tool permissions, the approval gate and the wiki compile.
+
+## DEV-5 · StudBot Chief of Staff demo
+
+Open **StudBot demo** on the private Factory home page or visit `/studbot`.
+For a standalone preview, open `web/studbot.html` in a browser. The three
+scripted topics use fictional data. Playback uses browser speech synthesis.
+There is no direct microphone capture, model, account access or task dispatch.
+
+- VM check — run the private Factory service as above. Check the home link and
+  GET /studbot. Keep the service and vault APIs private.
+- Mac check — open the page on the private connection. Check Read aloud,
+  Stop, switching topics, keyboard dictation and the typed fallback. Record
+  browser, result and commit under DEV-5 before marking the handoff complete.
+- Site proposal — publish only the standalone HTML at /agents/studbot and
+  link it from /agents as “Hear a sample briefing”. Verify routing separately.
+  For live conversations use an authenticated, client-isolated service with
+  dedicated storage and explicit human approvals. Never proxy the shared
+  Factory API or its internal vault to the public site.
+
+Run `python -m pytest -q` and `node tests/studbot.mjs` from factory/.
+The Node checks simulate playback. They cannot verify an installed voice.

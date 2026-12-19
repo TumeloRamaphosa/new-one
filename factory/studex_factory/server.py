@@ -39,6 +39,11 @@ def index():
     return FileResponse(Path(FACTORY_ROOT) / "web" / "index.html")
 
 
+@app.get("/studbot")
+def studbot_demo():
+    return FileResponse(FACTORY_ROOT / "web" / "studbot.html")
+
+
 @app.get("/api/health")
 def health():
     return {"ok": True}
