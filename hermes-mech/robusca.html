@@ -1,6 +1,7 @@
-<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><title>Robusca Prime</title><style>body{margin:0;text-align:center;background:#0c121b;color:#ffca71;font:14px monospace}canvas{width:min(100vw,60dvh);display:block;margin:auto;touch-action:none;cursor:grab}button{font:inherit;padding:10px;background:#202730;border:1px solid #da9d46;border-radius:8px;color:inherit}h2{letter-spacing:.16em}p{color:#bac1cb}</style><h2>ROBUSCA PRIME</h2><p>STUDEX / CHIEF OF STAFF</p><canvas width="800" height="1000"></canvas><p>Drag to rotate</p><button id="pause">Pause</button> <button onclick="a=0;p=.12;t=0">Front view</button> <button onclick="t=4;run=false;pause.textContent='Play'">Salute</button><script>
-function draw(c,w,h,t,yaw,pitch=.12){
-let {sin:S,cos:C,PI}=Math,T=t*2*PI/8,u=Math.min(w/8,h/10),F=[],gold='#da9d46',black='#202730',metal='#586272',light='#ffcb64',dark='#090e15',white='#ccd2cd'
+<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><title>Robusca Prime</title><style>body{margin:0;text-align:center;background:#0c121b;color:#ffca71;font:14px monospace}canvas{width:min(100vw,60dvh);display:block;margin:auto;touch-action:none;cursor:grab}button{font:inherit;padding:10px;background:#202730;border:1px solid #da9d46;border-radius:8px;color:inherit}h2{letter-spacing:.16em}p{color:#bac1cb}</style><h2>ROBUSCA PRIME</h2><p>STUDEX / ANKOLE COMMAND ARMOUR</p><canvas width="800" height="1000"></canvas><p>Drag to rotate</p><button id="pause">Pause</button> <button onclick="a=0;p=.12;t=0">Front view</button> <button onclick="t=4;run=false;pause.textContent='Play'">Salute</button><p>Preview colours · no live feed</p><select id="mode" aria-label="Preview state"><option value="idle">Idle</option><option value="working">Working</option><option value="attention">Needs you</option><option value="stopped">Stopped</option></select><script>
+
+function draw(c,w,h,t,yaw,pitch=.12,state="idle"){
+let {sin:S,cos:C,PI}=Math,T=t*2*PI/8,u=Math.min(w/8,h/10),F=[],gold='#da9d46',black='#202730',metal='#425064',light=({working:'#53fbe4',attention:'#ff842b',stopped:'#ff4347'})[state]||'#ffcf69',dark='#090e15',white='#ccd2cd'
 let g=c.createRadialGradient(w/2,h*.39,0,w/2,h*.4,h*.78)
 g.addColorStop(0,'#384452');g.addColorStop(.64,'#0e151f');g.addColorStop(1,'#05070c');c.fillStyle=g;c.fillRect(0,0,w,h)
 c.save();c.translate(w/2,h*.51);c.scale(u,u)
@@ -17,7 +18,7 @@ F.push([P.reduce((a,v)=>a+v[2],0)/P.length,P,glow?color:'rgb('+rgb+')',glow])}
 for(let i=0;i<8;i++){let j=(i+1)%8;face([i,j,j+8,i+8])}
 face([8,9,10,11,12,13,14,15]);face([7,6,5,4,3,2,1,0])}
 function lit(x,y,z,a,b){box(x,y,z,a,b,.045,light,.05,1,true)}
-let wave=(1-C(T))/2,raise=Math.min(1,Math.max(0,(wave-.18)*2)),R=raise*raise*(3-2*raise),breath=.055*S(T*2)
+let wave=(1-C(T))/2,raise=Math.min(1,Math.max(0,(wave-.18)*2)),R=state==="working"?.12:raise*raise*(3-2*raise),breath=.055*S(T*2)
 group(0,0,0,pitch,0,0,()=>group(0,0,0,0,yaw,0,()=>{
 for(let s of [-1,1]){
 group(.61*s,-.95,0,0,s*.1,s*.12,()=>{
@@ -51,6 +52,7 @@ group(1.63*s,1.45,0,-.95*q+.05*S(T*2),0,s*(.16+q*.61),()=>{
 box(0,-.68,0,.65,1.39,.71,dark)
 box(0,-.79,0,.76,.71,.82,metal,.25,.87)
 box(0,0,0,1.08,.82,1.31,black,.25,1.13)
+for(let i=0;i<3;i++)group(s*(.61+i*.12),.14-i*.22,-.1,0,0,s*.38,()=>{box(0,0,0,.42,.47,1.04,i===0?gold:metal,.22,1.16);box(0,-.1,.53,.37,.064,.07,gold)})
 box(0,.32,0,1.04,.21,1.25,gold,.22,1.09)
 for(let i=0;i<3;i++)lit(s*(i-.95)*.16,0,.67,.085,.25)
 group(0,-1.39,.42*q,-.26+q*.7,0,-s*(.13+q*3.04),()=>{
@@ -63,13 +65,18 @@ for(let i=0;i<4;i++)box((i-1.5)*.15,-.47-q*.17,.08,.132,.32+q*.36,.41,metal)
 box(-s*.33,-.23,.23,.2,.38,.29,metal)})
 })})
 }
-group(0,1,.97,0,0,PI/4,()=>{box(0,0,0,.64,.64,.2,gold);box(0,0,.13,.48,.48,.12,dark);lit(0,0,.21,.31,.31)})
+group(0,1,.97,0,0,PI/4,()=>{box(0,0,0,.64,.64,.2,gold);box(0,0,.13,.48,.48,.12,dark);lit(0,0,.21,.34+.05*S(4*T),.34+.05*S(4*T))})
 group(0,2.05,0,.12+.23*C(T),.35*S(T),0,()=>{
 box(0,.51,0,1.49,1.39,1.25,metal,.32,.76)
 box(0,.85,0,1.56,.71,1.33,black,.3,.96)
 box(0,1.22,0,.32,.14,1.13,gold)
+box(0,.98,.67,.43,.54,.24,gold,.27,.22)
+lit(0,1.04,.81,.06,.19)
 box(0,.53,.63,1.29,.45,.31,dark,.25,.69)
 for(let s of [-1,1]){
+for(let i=0;i<12;i++){
+let f=i/12,b=(i+1)/12,X=f=>.69+1.14*f-.26*f*f,Y=f=>.7+.26*f+1.18*f*f,dx=X(b)-X(f),dy=Y(b)-Y(f),r=.31*(1-f)+.026
+group(s*(X(f)+dx/2),Y(f)+dy/2,-.12+.22*f,0,0,-s*Math.atan2(dx,dy),()=>box(0,0,0,r,Math.hypot(dx,dy)+.028,r*1.28,i===2||i===4?black:gold,.27,1.05))}
 box(s*.73,.55,0,.23,.73,.77,gold)
 group(s*.34,.57,.81,0,0,s*.22,()=>{lit(0,0,0,.51,.089);box(0,.15,0,.73,.15,.12,gold)})
 group(s*.46,.2,.56,0,0,-s*.43,()=>box(0,0,0,.26,.65,.36,metal))
@@ -80,12 +87,12 @@ for(let i=-1;i<=1;i++)box(i*.092,.11,.86,.045,.26,.04,gold)
 })
 }))
 F.sort((a,b)=>a[0]-b[0])
-for(let [,P,col,L] of F){c.beginPath();for(let [x,y] of P)c.lineTo(x,-y);c.closePath();c.fillStyle=col;if(L){c.shadowBlur=u*.21;c.shadowColor='#ffaa21'}c.fill();c.shadowBlur=0;c.strokeStyle=L?col:'#080d1688';c.lineWidth=.009;c.stroke()}
+for(let [,P,col,L] of F){c.beginPath();for(let [x,y] of P)c.lineTo(x,-y);c.closePath();c.fillStyle=col;if(L){c.shadowBlur=u*.21;c.shadowColor=light}c.fill();c.shadowBlur=0;c.strokeStyle=L?col:'#080d1688';c.lineWidth=.009;c.stroke()}
 c.restore()
 }
 let b=document.querySelector('canvas'),ctx=b.getContext('2d'),a=.23,p=.12,t=0,last=0,run=true,x,y
 pause.onclick=()=>{run=!run;pause.textContent=run?'Pause':'Play'}
 b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);x=e.clientX;y=e.clientY}
 b.onpointermove=e=>{if(b.hasPointerCapture(e.pointerId)){a+=(e.clientX-x)*.013;p=Math.max(-.55,Math.min(.65,p+(e.clientY-y)*.008));x=e.clientX;y=e.clientY}}
-function frame(n){if(n-last>32){if(run)t+=Math.min(.1,(n-last)/1000);last=n;draw(ctx,800,1000,t,a,p)}requestAnimationFrame(frame)}frame(0)
+function frame(n){if(n-last>32){if(run)t+=Math.min(.1,(n-last)/1000);last=n;draw(ctx,800,1000,t,a,p,document.querySelector("#mode").value)}requestAnimationFrame(frame)}frame(0)
 </script>
