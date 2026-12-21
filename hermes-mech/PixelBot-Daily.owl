@@ -1,0 +1,32 @@
+widget "PixelBot Daily" {
+  page: 1
+  order: 1
+  size: 6x4
+  minSize: 4x3
+  source n = android.notifications
+  source now = clock every 60s
+  let briefs = n.available ? n.items.filter(i => i.package == "com.openai.chatgpt" && (contains(lower(str(i.title)), "pixelbot") || contains(lower(str(i.text)), "pixelbot"))) : []
+  Column {
+    fill: true
+    gap: 6
+    Text { text: "STUDEX  /  ROBUSCA PRIME"; style: muted }
+    Text { text: "PixelBot Daily"; style: title }
+    Text { text: "07:15 SAST   ·   ${fmtTime(now, "EEE dd MMM")}"; style: small }
+    if !n.available {
+      Button { text: "Notification access"; onTap: notification("open", "") }
+    } else {
+      if len(briefs) == 0 {
+        Text { text: "No active PixelBot alert. Open ChatGPT for saved briefs."; maxLines: 3 }
+      }
+      for item in briefs.take(1) key item.key {
+        Column {
+          onTap: notification("open", item.key)
+          Text { text: fmtTime(item.time, "dd MMM HH:mm"); style: muted }
+          Text { text: item.text; maxLines: 4 }
+          Button { text: "Read brief"; onTap: notification("open", item.key) }
+        }
+      }
+    }
+    Button { text: "Open ChatGPT"; onTap: androidApp("com.openai.chatgpt") }
+  }
+}
