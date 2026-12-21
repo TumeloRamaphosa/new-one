@@ -1,0 +1,9 @@
+private/
+ui/mech.webp
+__pycache__/
+*.sqlite*
+.env*
+*.pem
+*.key
+
+ui/icon-*.png
