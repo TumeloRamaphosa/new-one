@@ -1,0 +1,25 @@
+# Studex model bridge on the bridge host. Runs on the bridge host. Put keys in .env next to this file (never in git or chat).
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: litellm
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: litellm
+    volumes: [litellm-db:/var/lib/postgresql/data]
+    restart: unless-stopped
+  litellm:
+    image: ghcr.io/berriai/litellm:main-stable
+    command: ["--config", "/app/config.yaml", "--port", "4000"]
+    ports: ["4000:4000"]
+    environment:
+      DATABASE_URL: postgresql://litellm:${DB_PASSWORD}@db:5432/litellm
+      LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY}
+      OLLAMA_API_KEY: ${OLLAMA_API_KEY}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    volumes: ["./litellm-config.yaml:/app/config.yaml:ro"]
+    depends_on: [db]
+    restart: unless-stopped
+volumes:
+  litellm-db:
