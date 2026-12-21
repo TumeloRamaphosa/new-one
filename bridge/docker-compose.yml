@@ -11,7 +11,8 @@ services:
   litellm:
     image: ghcr.io/berriai/litellm:main-stable
     command: ["--config", "/app/config.yaml", "--port", "4000"]
-    ports: ["4000:4000"]
+    # Loopback only. Tailscale Serve puts it on the tailnet (see README); never on LAN/public.
+    ports: ["127.0.0.1:4000:4000"]
     environment:
       DATABASE_URL: postgresql://litellm:${DB_PASSWORD}@db:5432/litellm
       LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY}
