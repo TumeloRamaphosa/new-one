@@ -13,7 +13,8 @@ git fetch origin "$branch"
 git merge-base --is-ancestor "origin/$branch" HEAD || { echo "Remote changed; review manually."; exit 2; }
 if test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$branch")"; then echo "No new commits."; exit 0; fi
 # Only reviewed source paths are permitted; private feeds/assets are never eligible.
-allowed='^agent-warehouse/(server\.py|warehouse_mcp\.py|test_warehouse\.py|checkpoint\.sh|README\.md|\.gitignore|ui/(index\.html|sw\.js|manifest\.webmanifest))$'
-while IFS= read -r path; do [[ "$path" =~ $allowed ]] || { echo "Unexpected path; refusing."; exit 2; }; done < <(git diff --name-only "origin/$branch"..HEAD)
+allowed='^agent-warehouse/(server\.py|warehouse_mcp\.py|test_warehouse\.py|checkpoint\.sh|README\.md|\.gitignore|ui/(index\.html|sw\.js|manifest\.webmanifest)|mobile/(studex_phone_models\.py|test_phone_models\.py|ORCA-HANDOFF\.md))$'
+while IFS= read -r path; do [[ -z "$path" ]] && continue; [[ "$path" =~ $allowed ]] || { echo "Unexpected path; refusing."; exit 2; }; done < <(git log --format= --name-only "origin/$branch"..HEAD)
 (cd agent-warehouse && python3 -m unittest -v test_warehouse)
+(cd agent-warehouse/mobile && python3 -m unittest -v test_phone_models)
 git push origin "HEAD:refs/heads/$branch"
