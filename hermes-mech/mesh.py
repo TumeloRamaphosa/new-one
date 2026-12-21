@@ -72,9 +72,9 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
     def do_GET(self):
-        if self.path != "/" or self.headers.get("Host") != "127.0.0.1:8765":
+        if self.path not in ("/","/robusca.html") or self.headers.get("Host") != "127.0.0.1:8765":
             return self.send_error(404)
-        self.reply(page(),"text/html")
+        self.reply(page() if self.path == "/" else Path(__file__).with_name("robusca.html").read_bytes(),"text/html")
     def do_POST(self):
         if (self.path != "/preview" or self.headers.get("Origin") != "http://127.0.0.1:8765"
             or self.headers.get("Host") != "127.0.0.1:8765" or self.headers.get("Content-Type") != "application/json"):
