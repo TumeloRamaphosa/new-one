@@ -424,6 +424,11 @@ def index():
     return render_template("index.html")
 
 
+@app.route("/hub")
+def platform_hub():
+    return render_template("hub.html")
+
+
 @app.route("/api/health")
 def health():
     return jsonify({"ok": True, "service": "studex-media-vault", "time": now()})

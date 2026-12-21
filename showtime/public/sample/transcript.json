@@ -1,0 +1,13 @@
+{
+  "is_sample": true,
+  "label": "Sample data — scripted replay for Episode 1",
+  "lines": [
+    { "speaker": "host", "name": "Tumelo", "text": "Welcome to Showtime. Sample episode — code while we call.", "ms": 0 },
+    { "speaker": "openclaw", "name": "OpenClaw", "text": "Client line is mock-active. Recording opt-in is true in sample session A.", "ms": 4500 },
+    { "speaker": "hermes", "name": "Hermes", "text": "Dispatch queue shows one escalation. Patching the status helper now.", "ms": 9000 },
+    { "speaker": "host", "name": "Tumelo", "text": "Cut to the coding pane — show the adapter boundary.", "ms": 13500 },
+    { "speaker": "hermes", "name": "Hermes", "text": "Adding parseEnvelope so UI stays unchanged when OPENCLAW_EVENTS_URL is wired.", "ms": 18000 },
+    { "speaker": "openclaw", "name": "OpenClaw", "text": "Client is on hold in sample mode. No external sends.", "ms": 22500 },
+    { "speaker": "host", "name": "Tumelo", "text": "Open the team view in the call centre if you want the full transcript feed.", "ms": 27000 }
+  ]
+}

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Studex Showtime — Episode 1 (sample)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body>
+    <div id="app" class="layout">
+      <header class="top">
+        <div class="sample-banner">Sample data — not a live broadcast</div>
+        <h1 class="title">SHOWTIME</h1>
+        <p class="subtitle strap">EPISODE 1 · CODE WHILE WE CALL</p>
+        <nav class="hub-links strap">
+          <a href="http://localhost:3000/hub">Platform hub</a>
+          <a href="http://localhost:3001/">Call centre (client)</a>
+          <a href="http://localhost:3001/team">Call centre (team)</a>
+        </nav>
+      </header>
+
+      <section class="stage" aria-label="Talk show stage">
+        <div class="spot host" data-spot="host" id="spot-host">
+          <div class="shape shape-host" role="img" aria-label="Host position"></div>
+          <span class="spot-label strap">HOST · TUMELO</span>
+        </div>
+        <div class="spot guest" data-spot="hermes" id="spot-hermes">
+          <div class="shape shape-hermes" role="img" aria-label="Hermes agent guest"></div>
+          <span class="spot-label strap">HERMES</span>
+        </div>
+        <div class="spot guest" data-spot="openclaw" id="spot-openclaw">
+          <div class="shape shape-openclaw" role="img" aria-label="OpenClaw agent guest"></div>
+          <span class="spot-label strap">OPENCLAW</span>
+        </div>
+        <p class="strap strap-live" id="live-strap">STANDBY</p>
+      </section>
+
+      <aside class="panel call-panel">
+        <h2 class="panel-title">Call</h2>
+        <p class="muted small">Sample session — links to local call centre UI.</p>
+        <dl class="call-meta">
+          <div><dt>Status</dt><dd id="call-status">mock-active</dd></div>
+          <div><dt>Recording</dt><dd id="call-recording">opt-in (sample)</dd></div>
+          <div><dt>Session</dt><dd>sample-session-a</dd></div>
+        </dl>
+        <a class="btn" href="http://localhost:3001/" target="_blank" rel="noopener">Open client view</a>
+        <a class="btn btn-ghost" href="http://localhost:3001/team" target="_blank" rel="noopener">Open team view</a>
+      </aside>
+
+      <section class="panel transcript-panel">
+        <h2 class="panel-title">Live transcript</h2>
+        <ul id="transcript" class="transcript"></ul>
+      </section>
+
+      <section class="panel terminal-panel">
+        <h2 class="panel-title">Agent terminal</h2>
+        <pre id="terminal" class="terminal" aria-live="polite"></pre>
+      </section>
+
+      <section class="panel code-panel">
+        <h2 class="panel-title">Live coding</h2>
+        <p class="muted small">Shared view — sample agent edits during the call.</p>
+        <div class="code-layout">
+          <ul id="file-list" class="file-list"></ul>
+          <pre id="editor" class="editor"></pre>
+          <pre id="code-log" class="code-log"></pre>
+        </div>
+      </section>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

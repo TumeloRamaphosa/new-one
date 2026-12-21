@@ -57,6 +57,20 @@ PORT=3000 python3 app.py
 
 Open: <http://localhost:3000>
 
+### Studex platform hub
+
+Three surfaces ship in this repo for local demos:
+
+| System | Path | Default URL | Run |
+|--------|------|-------------|-----|
+| **Media vault** | repo root (`app.py`) | <http://localhost:3000> | `PORT=3000 python3 app.py` |
+| **Agents call centre** | [`call-centre/`](call-centre/) | <http://localhost:3001> | `cd call-centre && npm install && npm run dev` |
+| **Showtime** | [`showtime/`](showtime/) | <http://localhost:3002> | `cd showtime && npm install && npm run dev` |
+
+Link page (served by the vault): <http://localhost:3000/hub>
+
+Copied call-centre UI from [Portable-agents PR #13](https://github.com/TumeloRamaphosa/Portable-agents/pull/13). Showtime is rebuilt here from sanitized Episode 1 notes in `showtime/content/episode-1/` (sample on-air data only).
+
 ## Deploy as a service (systemd)
 
 ```bash
