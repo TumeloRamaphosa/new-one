@@ -5,6 +5,13 @@ const API_BASE =
     ? "/api/bridge"
     : "/api";
 
+const BRAIN_API = API_BASE === "/api/bridge" ? `${API_BASE}/factory-brain` : "/api/factory-brain";
+const FLEET_API = `${API_BASE}/fleet-status`;
+const STUDIO_MOCKUP = `${import.meta.env.BASE_URL || "/"}../design/studio-hq/mockup.html`.replace(
+  "//",
+  "/",
+);
+
 const viewRoot = document.getElementById("view-root");
 const introLayer = document.getElementById("intro-layer");
 const modePill = document.getElementById("global-mode-pill");
@@ -79,6 +86,9 @@ function renderHome() {
         <a class="card-link" href="#agents"><strong>Agents</strong><span>Cindy + full Studex roster chat</span></a>
         <a class="card-link" href="#phathu"><strong>Phathu</strong><span>Push-to-talk talking agent</span></a>
         <a class="card-link" href="#ops"><strong>Deployments</strong><span>Cindy &amp; Sentinel dispatch board</span></a>
+        <a class="card-link" href="#brain"><strong>Factory Brain</strong><span>Modules, rules, decision log</span></a>
+        <a class="card-link" href="#studio"><strong>Studio HQ</strong><span>Pixel dashboard design</span></a>
+        <a class="card-link" href="#arcade"><strong>Arcade</strong><span>Game studio plan</span></a>
         <a class="card-link" href="#tools"><strong>Tools</strong><span>Vault, call centre, Showtime</span></a>
       </div>
     </section>`;
@@ -201,7 +211,7 @@ function renderPhathu() {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        agentId: "stud-bot",
+        agentId: "phathu",
         model: document.getElementById("phathu-model").value,
         messages: [
           { role: "user", content: text },
@@ -258,22 +268,107 @@ function renderPhathu() {
   });
 }
 
-function renderOps() {
+async function renderOps() {
   const rows = [
     ["sample-deploy-01", "Cindy", "Staging", "Sample data — awaiting live bridge"],
     ["sample-deploy-02", "Sentinel", "Review", "Security checklist queued"],
     ["sample-patch-03", "Cindy", "Rollback ready", "Demo row only"],
   ];
+  let fleetHtml = "<p style='color:var(--muted);font-size:12px'>Loading fleet health…</p>";
   viewRoot.innerHTML = `
     <section class="panel">
       <h2>Deployments / dispatch</h2>
-      <p style="font-size:12px;color:var(--muted)">Cindy (deployments) + Sentinel (watch). All rows labelled sample until wired to your board.</p>
+      <p style="font-size:12px;color:var(--muted)">Cindy (deployments) + Sentinel (watch). Fleet panel folded from Octopoda integration (PR #14).</p>
       <table class="dispatch-table">
         <thead><tr><th>ID</th><th>Owner</th><th>Status</th><th>Notes</th></tr></thead>
         <tbody>
           ${rows.map((r) => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join("")}
         </tbody>
       </table>
+    </section>
+    <section class="panel" id="fleet-panel">
+      <h2>Fleet integration health</h2>
+      ${fleetHtml}
+    </section>`;
+  try {
+    const res = await fetch(FLEET_API);
+    const data = await res.json();
+    const svc = (data.services || [])
+      .map(
+        (s) =>
+          `<tr><td>${escapeHtml(s.label || s.id)}</td><td>${escapeHtml(s.state)}</td><td>${escapeHtml(s.detail || "")}</td></tr>`,
+      )
+      .join("");
+    const smoke = data.smoke_test || data.smoke;
+    document.getElementById("fleet-panel").innerHTML = `
+      <h2>Fleet integration health</h2>
+      <p class="strap" style="margin:0 0 0.5rem">${data.is_sample ? "SAMPLE DATA" : "LIVE"} — ${escapeHtml(data.label || "")}</p>
+      <table class="dispatch-table"><thead><tr><th>Service</th><th>State</th><th>Detail</th></tr></thead><tbody>${svc}</tbody></table>
+      <p style="font-size:11px;color:var(--muted);margin-top:0.75rem">Smoke: ${escapeHtml(smoke?.state || "—")} — ${escapeHtml(smoke?.detail || "")}</p>`;
+  } catch (e) {
+    document.getElementById("fleet-panel").innerHTML = `<h2>Fleet integration health</h2><p>${escapeHtml(e.message)}</p>`;
+  }
+}
+
+async function renderBrain() {
+  viewRoot.innerHTML = `<section class="panel"><h2>Factory Brain</h2><p style="color:var(--muted)">Loading…</p></section>`;
+  try {
+    const res = await fetch(BRAIN_API);
+    const brain = await res.json();
+    const mods = (brain.modules || [])
+      .map(
+        (m) =>
+          `<li><strong>${escapeHtml(m.id)}</strong> · ${escapeHtml(m.path)}<br><span style="color:var(--muted);font-size:11px">${escapeHtml(m.role)} — ${escapeHtml((m.owners || []).join(", "))}</span></li>`,
+      )
+      .join("");
+    const decisions = (brain.decision_log || [])
+      .slice()
+      .reverse()
+      .map(
+        (d) =>
+          `<li><span class="strap">${escapeHtml(d.date)}</span> ${escapeHtml(d.decision)}</li>`,
+      )
+      .join("");
+    const rules = (brain.sanitization?.forbidden_in_git || [])
+      .map((r) => `<li>${escapeHtml(r)}</li>`)
+      .join("");
+    viewRoot.innerHTML = `
+      <section class="panel">
+        <h2>Factory Brain</h2>
+        <p style="font-size:12px;color:var(--muted)">Read <code>AGENTS.md</code> + <code>FACTORY_BRAIN.json</code> before coding. PR #${brain.active_work?.pull_request || "12"} on branch <code>${escapeHtml(brain.active_work?.branch || "")}</code>.</p>
+        <p class="strap">${escapeHtml(brain.active_work?.policy || "")}</p>
+        <h3 class="strap" style="color:var(--accent);margin:1rem 0 0.5rem">Active modules</h3>
+        <ul style="padding-left:1rem;font-size:12px;line-height:1.5">${mods}</ul>
+        <h3 class="strap" style="color:var(--accent);margin:1rem 0 0.5rem">Sanitization</h3>
+        <ul style="padding-left:1rem;font-size:12px">${rules}</ul>
+        <h3 class="strap" style="color:var(--accent);margin:1rem 0 0.5rem">Decision log</h3>
+        <ul style="padding-left:1rem;font-size:12px;line-height:1.5">${decisions}</ul>
+      </section>`;
+  } catch (e) {
+    viewRoot.innerHTML = `<section class="panel"><h2>Factory Brain</h2><p>${escapeHtml(e.message)}</p></section>`;
+  }
+}
+
+function renderStudio() {
+  viewRoot.innerHTML = `
+    <section class="panel">
+      <h2>Studio HQ</h2>
+      <p style="font-size:12px;color:var(--muted)">Paperclip + AgentCraft pixel dashboard (design from PR #13). Sample mockup — read <code>AGENTCRAFT.md</code> for SR-71 setup (external clone, no submodule).</p>
+      <a class="btn-ghost" style="display:inline-block;margin-bottom:0.75rem" href="${window.location.origin}/design/studio-hq/mockup.html" target="_blank" rel="noopener">Open full mockup</a>
+      <iframe title="Studio HQ mockup" src="${window.location.origin}/design/studio-hq/mockup.html" style="width:100%;height:min(60vh,520px);border:1px solid var(--line);background:#050503"></iframe>
+    </section>`;
+}
+
+function renderArcade() {
+  viewRoot.innerHTML = `
+    <section class="panel">
+      <h2>Studex Arcade</h2>
+      <p style="font-size:12px;color:var(--muted)">Folded from Studex Home hub + game studio plan. Talk to <a href="#agents" style="color:var(--accent)">Gamer</a> for updates.</p>
+      <div class="grid-cards">
+        <div class="card-link"><strong>Mech hangar title</strong><span>Godot multiplayer — local build slot (private codename not shown in public hub)</span><span class="strap" style="display:block;margin-top:0.5rem">SAMPLE · coming soon</span></div>
+        <div class="card-link"><strong>Studex Arcade web</strong><span>Browser arcade build</span><span class="strap" style="display:block;margin-top:0.5rem">SAMPLE · coming soon</span></div>
+        <a class="card-link" href="https://github.com/TumeloRamaphosa/new-one/blob/cursor/studex-hub-showtime-callcentre-221b/gamer/studio/PLAN.md" target="_blank" rel="noopener"><strong>Studio plan</strong><span>gamer/studio/PLAN.md</span></a>
+      </div>
     </section>`;
 }
 
@@ -301,7 +396,10 @@ const views = {
   home: renderHome,
   agents: () => loadAgents().then(renderAgents),
   phathu: renderPhathu,
-  ops: renderOps,
+  ops: () => renderOps(),
+  brain: () => renderBrain(),
+  studio: renderStudio,
+  arcade: renderArcade,
   tools: renderTools,
 };
 

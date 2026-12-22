@@ -51,7 +51,51 @@ function mountApi(prefix) {
   });
 }
 
+function mountBrain(prefix) {
+  app.get(`${prefix}/factory-brain`, (_req, res) => {
+    try {
+      const raw = readFileSync(join(__dirname, "../FACTORY_BRAIN.json"), "utf8");
+      res.type("json").send(raw);
+    } catch {
+      res.status(404).json({ error: "FACTORY_BRAIN.json not found" });
+    }
+  });
+  app.get(`${prefix}/fleet-status`, (_req, res) => {
+    try {
+      const example = JSON.parse(
+        readFileSync(join(__dirname, "../apps/octopoda-command-deck/fleet-status.example.json"), "utf8"),
+      );
+      const labels = {
+        model_bridge: "Model bridge",
+        paperclip: "Paperclip",
+        starnet: "StarNet",
+        orca: "Orca fleet",
+        herdr: "Herdr fleet",
+        openrig: "Open Rig fleet",
+        ryoku: "Ryoku / Hermes",
+        mesh: "Device health gateway",
+      };
+      const services = Object.entries(example).map(([sid, cfg]) => ({
+        id: sid,
+        label: labels[sid] || sid,
+        state: cfg?.url ? "sample_configured" : "unconfigured",
+        detail: "Sample data — configure private fleet-status.json on operator device.",
+        is_sample: true,
+      }));
+      res.json({
+        is_sample: true,
+        label: "Octopoda fleet panel (sample)",
+        services,
+        smoke_test: { state: "not_run", detail: "Operator smoke test only" },
+      });
+    } catch {
+      res.json({ is_sample: true, services: [], smoke_test: { state: "not_run" } });
+    }
+  });
+}
+
 mountApi("/api");
+mountBrain("/api");
 
 const dist = join(__dirname, "dist");
 if (existsSync(dist)) {

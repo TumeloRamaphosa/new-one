@@ -455,6 +455,42 @@ except Exception:
     pass
 
 
+STUDIO_HQ_DIR = os.path.join(APP_DIR, "design", "studio-hq")
+
+
+@app.route("/design/studio-hq/")
+@app.route("/design/studio-hq/<path:filename>")
+def studio_hq_static(filename="mockup.html"):
+    path = os.path.join(STUDIO_HQ_DIR, filename)
+    if os.path.isfile(path):
+        return send_file(path)
+    abort(404)
+
+
+try:
+    from studex_hub import agents_service, discord_integration
+
+    @app.route("/api/hub/agents")
+    def api_hub_agents():
+        return jsonify({"agents": agents_service.list_agents()})
+
+    @app.route("/api/hub/agents/chat", methods=["POST"])
+    def api_hub_agents_chat():
+        body = request.get_json(silent=True) or {}
+        payload, code = agents_service.chat(
+            body.get("agent_id", ""),
+            body.get("message", ""),
+            speaker=body.get("speaker", "visitor"),
+        )
+        return jsonify(payload), code
+
+    @app.route("/api/discord/status")
+    def api_discord_status():
+        return jsonify(discord_integration.status())
+except Exception:
+    pass
+
+
 @app.route("/api/health")
 def health():
     return jsonify({"ok": True, "service": "studex-media-vault", "time": now()})
@@ -641,4 +677,10 @@ def nf(e):
 
 
 if __name__ == "__main__":
+    try:
+        from studex_hub import discord_integration
+
+        discord_integration.start_bot()
+    except Exception:
+        pass
     app.run(host="0.0.0.0", port=PORT, threaded=True, debug=False)

@@ -7,6 +7,8 @@ import requests
 from flask import jsonify, request
 
 ROOT = Path(__file__).resolve().parent
+BRAIN_PATH = ROOT / "FACTORY_BRAIN.json"
+FLEET_EXAMPLE = ROOT / "apps" / "octopoda-command-deck" / "fleet-status.example.json"
 AGENTS = json.loads((ROOT / "model-bridge" / "agents.json").read_text(encoding="utf-8"))
 AGENT_MAP = {a["id"]: a for a in AGENTS}
 
@@ -82,6 +84,50 @@ def chat_completion(agent, messages, model_override=None):
         }
 
 
+def load_factory_brain():
+    if BRAIN_PATH.is_file():
+        return json.loads(BRAIN_PATH.read_text(encoding="utf-8"))
+    return {"error": "FACTORY_BRAIN.json missing"}
+
+
+def fleet_status_payload():
+    labels = {
+        "model_bridge": "Model bridge",
+        "paperclip": "Paperclip",
+        "starnet": "StarNet",
+        "orca": "Orca fleet",
+        "herdr": "Herdr fleet",
+        "openrig": "Open Rig fleet",
+        "ryoku": "Ryoku / Hermes",
+        "mesh": "Device health gateway",
+    }
+    example = {}
+    if FLEET_EXAMPLE.is_file():
+        example = json.loads(FLEET_EXAMPLE.read_text(encoding="utf-8"))
+    services = []
+    for sid, cfg in example.items():
+        url = (cfg or {}).get("url", "")
+        services.append(
+            {
+                "id": sid,
+                "label": labels.get(sid, sid),
+                "state": "unconfigured" if not url else "sample_configured",
+                "detail": "Sample data — set URLs in private ~/.config/octopoda/fleet-status.json on an approved device.",
+                "is_sample": True,
+            }
+        )
+    return {
+        "is_sample": True,
+        "label": "Octopoda read-only fleet panel (not deployed from this public repo)",
+        "services": services,
+        "smoke_test": {
+            "state": "not_run",
+            "detail": "Optional bounded inference smoke: apps/octopoda-command-deck/deepseek-smoke.py (operator only)",
+        },
+        "docs": "apps/octopoda-command-deck/FLEET-INTEGRATION.md",
+    }
+
+
 def register_routes(app, prefix="/api/bridge"):
     @app.route(f"{prefix}/health")
     def api_health():
@@ -100,6 +146,14 @@ def register_routes(app, prefix="/api/bridge"):
         return jsonify(
             {"agents": [{"id": a["id"], "name": a["name"], "title": a["title"]} for a in AGENTS]}
         )
+
+    @app.route(f"{prefix}/factory-brain")
+    def api_factory_brain():
+        return jsonify(load_factory_brain())
+
+    @app.route(f"{prefix}/fleet-status")
+    def api_fleet_status():
+        return jsonify(fleet_status_payload())
 
     @app.route(f"{prefix}/chat", methods=["POST"])
     def api_chat():

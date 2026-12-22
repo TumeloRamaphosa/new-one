@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050503">
+<meta name="referrer" content="no-referrer">
+<title>Phathu · Studex Droid Factory</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <div class="bull" role="img" aria-label="Studex bull"></div>
+  <div class="titles">
+    <div class="title" id="brand-title">DROID FACTORY</div>
+    <div class="sub"><span id="brand">PHATHU</span> · <span id="brand-sub">STUDEX</span></div>
+  </div>
+  <div class="pills"><span id="strap-mode" class="pill">…</span></div>
+</header>
+<div class="telebar mono" aria-live="polite"><span id="strap-model"></span><span id="strap-link"></span></div>
+
+<div id="sample-banner" class="banner" hidden>
+  <b>SAMPLE MODE</b><span>No model connected · replies are samples</span>
+</div>
+
+<main>
+  <!-- TALK -->
+  <section id="view-talk" class="view" aria-label="Talk to Phathu">
+    <div class="hero">
+      <h1 id="talk-title">Talk to Phathu</h1>
+      <p class="mono dim" id="talk-hint">Hold the mic to talk, or switch on hands-free.</p>
+      <div class="stage" id="stage" aria-hidden="true">
+        <div class="telemetry mono" id="telemetry"><span id="tel-sync">SYNC 0x5D1E</span><span id="tel-model">MODEL —</span><span id="tel-link">LINK —</span><span id="tel-state">STATE IDLE</span></div>
+        <span class="code c1">01</span><span class="code c2">{ }</span><span class="code c3">git push</span><span class="code c4">0x5D</span><span class="code c5">&lt;/&gt;</span>
+        <div class="walker">
+        <svg class="bot idle" id="bot" viewBox="0 0 200 230">
+          <defs>
+            <filter id="glow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+            <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b2820"/><stop offset="1" stop-color="#0d0c09"/></linearGradient>
+          </defs>
+          <ellipse class="shadow" cx="100" cy="222" rx="46" ry="6"/>
+          <g class="leg legL"><rect x="74" y="172" width="18" height="34" rx="6" fill="url(#metal)" stroke="#8a7146"/><rect x="68" y="202" width="30" height="12" rx="5" fill="#1b1912" stroke="#C5A163"/></g>
+          <g class="leg legR"><rect x="108" y="172" width="18" height="34" rx="6" fill="url(#metal)" stroke="#8a7146"/><rect x="102" y="202" width="30" height="12" rx="5" fill="#1b1912" stroke="#C5A163"/></g>
+          <g class="body">
+            <g class="arm armL"><rect x="38" y="118" width="18" height="52" rx="8" fill="url(#metal)" stroke="#8a7146"/><circle cx="47" cy="172" r="8" fill="#1b1912" stroke="#C5A163"/></g>
+            <g class="arm armR"><rect x="144" y="118" width="18" height="52" rx="8" fill="url(#metal)" stroke="#8a7146"/><circle cx="153" cy="172" r="8" fill="#1b1912" stroke="#C5A163"/></g>
+            <rect x="56" y="112" width="88" height="66" rx="14" fill="url(#metal)" stroke="#C5A163" stroke-width="2"/>
+            <rect x="72" y="126" width="56" height="30" rx="6" fill="#050503" stroke="#8a7146"/>
+            <circle class="led l1" cx="84" cy="141" r="4"/><circle class="led l2" cx="100" cy="141" r="4"/><circle class="led l3" cx="116" cy="141" r="4"/>
+            <rect x="80" y="162" width="40" height="6" rx="3" fill="#8a7146"/>
+            <g class="head">
+              <line x1="100" y1="22" x2="100" y2="8" stroke="#8a7146" stroke-width="3"/>
+              <circle class="antenna" cx="100" cy="7" r="5"/>
+              <rect x="40" y="22" width="120" height="92" rx="24" fill="url(#metal)" stroke="#C5A163" stroke-width="2.5"/>
+              <path d="M108 30 h-14 a7 7 0 0 0 0 14 h12 a7 7 0 0 1 0 14 h-14" fill="none" stroke="#C5A163" stroke-width="4.5" stroke-linecap="round" transform="translate(-1 -2)"/>
+              <rect x="52" y="62" width="96" height="24" rx="12" fill="#050503" stroke="#3a3428"/>
+              <g class="eyes" filter="url(#glow)"><circle class="eye" cx="78" cy="74" r="7"/><circle class="eye" cx="122" cy="74" r="7"/></g>
+              <g class="mouth"><rect x="80" y="93" width="6" height="10" rx="2"/><rect x="89" y="93" width="6" height="10" rx="2"/><rect x="98" y="93" width="6" height="10" rx="2"/><rect x="107" y="93" width="6" height="10" rx="2"/><rect x="116" y="93" width="6" height="10" rx="2"/></g>
+            </g>
+          </g>
+        </svg>
+        </div>
+      </div>
+      <div class="wave" id="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    </div>
+    <ol class="log" id="talk-log" aria-live="polite"></ol>
+    <form class="compose" id="talk-form">
+      <input id="talk-input" autocomplete="off" placeholder="Or type to Phathu…" aria-label="Message to Phathu">
+      <button type="submit">Send</button>
+    </form>
+    <div class="controls">
+      <button class="ctl" id="btn-mute" type="button" aria-pressed="false" title="Mute voice">🔊</button>
+      <button class="mic" id="btn-ptt" type="button" title="Hold to talk"><span>HOLD TO TALK</span></button>
+      <button class="ctl" id="btn-replay" type="button" title="Replay last reply">↻</button>
+    </div>
+    <div class="row">
+      <label class="toggle mono"><input type="checkbox" id="hands-free"> Hands-free</label>
+      <select id="talk-model" class="mono" aria-label="Model"></select>
+    </div>
+
+  </section>
+
+  <!-- AGENTS -->
+  <section id="view-agents" class="view" hidden aria-label="Agents">
+    <h2>Crew · Mech Bay</h2>
+    <p class="mono dim">Each agent has its own brief and its own thread.</p>
+    <ul class="agents" id="agent-list"></ul>
+  </section>
+
+  <!-- ONE AGENT THREAD -->
+  <section id="view-thread" class="view" hidden aria-label="Agent thread">
+    <img id="thread-mech" class="thread-mech" alt="" hidden>
+    <div class="thread-head">
+      <button class="back" id="btn-back" type="button">← Crew</button>
+      <div><h2 id="thread-name"></h2><p class="mono dim" id="thread-role"></p></div>
+      <span class="badge" id="thread-badge"></span>
+    </div>
+    <ol class="log" id="thread-log" aria-live="polite"></ol>
+    <form class="compose" id="thread-form">
+      <button type="button" class="ctl small" id="thread-mic" title="Hold to talk">🎙</button>
+      <input id="thread-input" autocomplete="off" placeholder="Message…" aria-label="Message">
+      <button type="submit">Send</button>
+    </form>
+  </section>
+
+  <!-- SETTINGS -->
+  <section id="view-settings" class="view" hidden aria-label="Settings">
+    <h2>Settings</h2>
+    <div class="card">
+      <h3>Model bridge</h3>
+      <p class="mono" id="set-status">—</p>
+      <button type="button" id="btn-recheck">Check again</button>
+    </div>
+    <div class="card" id="client-card" hidden>
+      <h3>Client name (demo)</h3>
+      <p class="dim">Shown in the header and saved with each conversation. You can also open the link with ?name=Client.</p>
+      <input id="set-client" autocomplete="off" maxlength="60" aria-label="Client name">
+      <button type="button" id="btn-save-client">Save name</button>
+    </div>
+    <div class="card">
+      <h3>Default model</h3>
+      <select id="set-model" class="mono" aria-label="Default model"></select>
+    </div>
+    <div class="card">
+      <h3>Voice</h3>
+      <select id="set-voice" class="mono" aria-label="Voice"></select>
+      <label class="mono">Speed <input type="range" id="set-rate" min="0.7" max="1.4" step="0.05"></label>
+      <button type="button" id="btn-test-voice">Test voice</button>
+    </div>
+    <div class="card" id="token-card" hidden>
+      <h3>Access token</h3>
+      <p class="mono dim">This bridge asks for a token. It is kept only on this device.</p>
+      <input id="set-token" type="password" autocomplete="off" aria-label="Access token">
+      <button type="button" id="btn-save-token">Save token</button>
+    </div>
+    <div class="card">
+      <h3>History</h3>
+      <p class="mono dim" id="hist-count"></p>
+      <p class="dim" id="store-note"></p>
+      <button type="button" id="btn-clear" class="danger">Clear all chat history</button>
+    </div>
+  </section>
+</main>
+
+<nav class="tabs" aria-label="Main">
+  <button type="button" data-tab="talk" class="on"><i></i>Talk</button>
+  <button type="button" data-tab="agents"><i></i>Crew</button>
+  <button type="button" data-tab="settings"><i></i>Settings</button>
+</nav>
+
+<script src="app.js"></script>
+</body>
+</html>
