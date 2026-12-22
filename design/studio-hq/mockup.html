@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Studio HQ mockup (demo data)</title>
+<style>
+:root{--bg:#1A1411;--panel:#241a16;--panel2:#2e211b;--line:#55222e;--text:#E8DDBA;--dim:#a8997a;--amber:#F0A51E;--red:#A0182E;--green:#7FB069;--grey:#6b5f52;--cyan:#5fb3b3}
+*{box-sizing:border-box;border-radius:0!important}
+body{margin:0;background:var(--bg);color:var(--text);font:13px/1.5 'Space Mono',ui-monospace,Menlo,Consolas,monospace}
+h1,h2,h3,.big{font-family:'Bebas Neue',Impact,'Arial Narrow',sans-serif;font-weight:400;letter-spacing:1px;margin:0}
+h2{font-size:20px;color:var(--amber)}
+.hero{background:#000;border-bottom:2px solid var(--line);text-align:center}
+.hero img{display:block;width:100%;max-width:1240px;height:clamp(150px,26vw,320px);object-fit:cover;margin:0 auto}
+.rooms{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.room h2 small{font:11px 'Space Mono',monospace;color:var(--dim);margin-left:6px}
+.room .row{display:flex;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding:5px 0;font-size:12px}
+.room .ok{color:var(--green)}.room .pend{color:var(--amber)}
+.room .agent{display:flex;gap:8px;align-items:center;margin-top:8px;background:var(--panel2);border:2px solid var(--line);padding:6px;font-size:12px}
+@media (max-width:900px){.rooms{grid-template-columns:1fr}}
+.cmd{grid-column:1/-1;display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px}
+.chat .msgs{height:210px;overflow:auto;background:#120d0b;border:2px solid #3a2a22;padding:6px}
+.chat .m{margin:4px 0;font-size:12px}.chat .m b{font-family:'Bebas Neue',Impact,sans-serif;font-weight:400;font-size:15px;margin-right:6px}
+.chat .you b{color:var(--cyan)}.chat .cl b{color:var(--amber)}.chat .ag b{color:var(--green)}
+.chat form{display:flex;gap:6px;margin-top:6px}.chat input{flex:1;font:inherit;font-size:16px;background:#120d0b;color:var(--text);border:2px solid var(--line);padding:6px}
+.roomtabs{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0}.roomtabs button{font:inherit;font-size:11px;background:var(--panel2);color:var(--dim);border:1px solid var(--line);padding:2px 6px;cursor:pointer}.roomtabs button.sel{color:#140f0d;background:var(--amber)}
+.inview div,.missions div{display:flex;gap:6px;align-items:center;border-top:1px solid var(--line);padding:5px 0;font-size:12px}
+.missions div{display:block}.missions div b{color:var(--amber);font-weight:400;font-family:'Bebas Neue',Impact,sans-serif;font-size:15px;margin-right:6px}
+@media (max-width:900px){.cmd{grid-template-columns:1fr}}
+.bubble{max-width:150px;white-space:normal!important;line-height:1.25}
+.top{display:flex;gap:14px;align-items:center;padding:10px 14px;border-bottom:2px solid var(--line);background:#140f0d;flex-wrap:wrap}
+.top h1{font-size:28px;color:var(--amber)}
+.chip{border:2px solid var(--line);padding:2px 8px;background:var(--panel)}
+.chip b{color:var(--amber)}
+.ring{width:34px;height:34px;background:conic-gradient(var(--amber) 0 62%,var(--panel2) 0);display:grid;place-items:center}
+.ring span{width:24px;height:24px;background:#140f0d;display:grid;place-items:center;font-size:10px}
+.grid{display:grid;grid-template-columns:210px 1fr 300px;grid-template-rows:auto auto auto;gap:10px;padding:10px}
+.panel{background:var(--panel);border:2px solid var(--line);padding:10px;min-width:0}
+.org .node{border-left:2px solid var(--line);margin-left:8px;padding:4px 0 4px 10px;display:flex;gap:8px;align-items:center}
+.org .node.root{border:none;margin:0;padding-left:0}
+.lamp{width:8px;height:8px;display:inline-block;flex:none}
+.on{background:var(--green)}.wait{background:var(--amber)}.stuck{background:var(--red)}.off{background:var(--grey)}
+.roomlist{display:grid;grid-template-columns:1fr 1fr;gap:4px;font-size:11px}.roomlist span{display:flex;gap:5px;align-items:center;background:var(--panel2);border:1px solid var(--line);padding:2px 5px}
+.wall{display:grid;grid-template-columns:repeat(5,minmax(120px,1fr));gap:8px;overflow-x:auto}
+.col{background:var(--panel2);border:2px solid var(--line);padding:6px;min-height:150px}
+.col h3{font-size:16px;color:var(--dim);display:flex;justify-content:space-between}
+.card{background:#1d1512;border:2px solid #3a2a22;padding:6px;margin-top:6px;font-size:12px}
+.card .tag{font-size:10px;padding:0 4px;margin-right:4px;color:#140f0d}
+.t-pr{background:var(--amber)}.t-is{background:var(--cyan)}.t-ln{background:#9b8cff}.t-jr{background:#4f8fd8}.t-ac{background:var(--green)}
+.card .who{color:var(--dim);font-size:11px;margin-top:3px;display:flex;align-items:center;gap:4px}
+.floor{position:relative;height:270px;background:
+ repeating-linear-gradient(0deg,#2a1e18 0 15px,#261b16 15px 16px),repeating-linear-gradient(90deg,transparent 0 15px,#221812 15px 16px);overflow:hidden;image-rendering:pixelated}
+.desk{position:absolute;width:86px;height:58px}
+.desk .top{position:absolute;top:30px;left:0;width:86px;height:14px;background:#6b4a2e;border:2px solid #3a2414;padding:0}
+.desk .mon{position:absolute;top:6px;left:28px;width:30px;height:22px;background:#0e1a14;border:2px solid #3a3a3a}
+.desk .mon i{display:block;height:2px;margin:3px 2px 0;background:var(--green);opacity:.8}
+.desk .name{position:absolute;top:46px;left:0;width:86px;text-align:center;font-size:10px;color:var(--text)}
+.desk .lamp{position:absolute;top:0;left:70px}
+.bot{position:absolute;image-rendering:pixelated}
+.bubble{position:absolute;background:var(--text);color:#140f0d;font-size:10px;padding:1px 4px;white-space:nowrap}
+.podium .item{border:2px solid var(--line);background:var(--panel2);padding:8px;margin-top:8px}
+.podium .item .k{font-family:'Bebas Neue',Impact,sans-serif;font-size:15px;color:var(--amber)}
+.btn{font:inherit;font-size:12px;background:#140f0d;color:var(--text);border:2px solid var(--amber);padding:3px 10px;cursor:pointer;margin:6px 6px 0 0}
+.btn.primary{background:var(--amber);color:#140f0d}
+.diff{font-size:11px;background:#120d0b;border:2px solid #3a2a22;padding:4px;margin-top:6px;white-space:pre;overflow-x:auto}
+.add{color:var(--green)}.del{color:#e0667a}
+.bottom{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.feed div{border-top:1px solid var(--line);padding:5px 0;font-size:12px}
+.feed .src{color:var(--amber)}
+.term{background:#0d0a09;border:2px solid #3a2a22;padding:6px;font-size:11px;height:150px;overflow:auto;color:#cfe8cf}
+.term .p{color:var(--amber)}
+.tabs{display:none}
+.note{padding:0 14px 14px;color:var(--dim);font-size:11px}
+@media (max-width:900px){
+ .grid{grid-template-columns:1fr}.bottom{grid-template-columns:1fr}
+ .tabs{display:flex;position:sticky;top:0;z-index:2;background:#140f0d;border-bottom:2px solid var(--line);overflow-x:auto}
+ .tabs button{font:inherit;background:none;border:none;color:var(--dim);padding:8px 10px;cursor:pointer;white-space:nowrap}
+ .tabs button.sel{color:var(--amber);box-shadow:inset 0 -3px var(--amber)}
+ [data-tab]{display:none}[data-tab].show{display:block}
+ .bottom [data-tab].show{display:block}
+}
+</style>
+</head>
+<body>
+<header class="hero"><img src="images/studbot-official.jpg" alt="StudBot and the Studex Global Markets logo"></header>
+<div class="top">
+  <h1>STUDEX // STUDIO HQ</h1>
+  <span class="chip">Company <b id="co">Studex Meat ▾</b></span>
+  <span class="ring" title="Goal progress"><span>62%</span></span>
+  <span class="chip">Goal: <b>Braai season store live</b></span>
+  <span class="chip">Needs you <b>3</b></span>
+  <span class="chip">Spend today <b>$4.20</b></span>
+  <span class="chip">Demo data</span>
+</div>
+<nav class="tabs" id="tabs"></nav>
+
+<div class="grid">
+  <section class="panel org" data-tab="Org">
+    <h2>Org chart</h2>
+    <div class="node root"><span class="lamp on"></span>Chief of staff · Robusca</div>
+    <div class="node"><span class="lamp on"></span>Architect, Critic · Claude</div>
+    <div class="node"><span class="lamp on"></span>Builder · Codex</div>
+    <div class="node"><span class="lamp on"></span>Researcher · Kimi</div>
+    <div class="node"><span class="lamp stuck"></span>Creator, Marketer · Naledi</div>
+    <div class="node"><span class="lamp wait"></span>Operator · Orca</div>
+    <div class="node"><span class="lamp off"></span>Sales, Memory · Hermes</div>
+    <div class="node"><span class="lamp on"></span>Pixel builder · Antigravity</div>
+    <h2 style="margin-top:10px">Rooms</h2>
+    <div class="roomlist"><span><i class="lamp on"></i>Factory</span><span><i class="lamp wait"></i>Call centre</span><span><i class="lamp on"></i>Clients</span><span><i class="lamp on"></i>Security</span><span><i class="lamp on"></i>Ops</span><span><i class="lamp on"></i>Brain</span><span><i class="lamp wait"></i>Fleet</span><span><i class="lamp off"></i>Comms</span></div>
+    <h2 style="margin-top:10px">Goals</h2>
+    <div class="card">Braai season store live <div class="who">62% · 8 of 13 tasks</div></div>
+    <div class="card">Coffee on the store <div class="who">20% · 2 of 10 tasks</div></div>
+  </section>
+
+  <section class="panel" data-tab="Wall">
+    <h2>Task wall</h2>
+    <div class="wall" id="wall"></div>
+    <h2 style="margin-top:12px">Studio floor</h2>
+    <div class="floor" id="floor"></div>
+  </section>
+
+  <section class="panel podium" data-tab="Needs you">
+    <h2>Needs you</h2>
+    <div class="item"><div class="k">Question · Claude</div>Which product photo goes first on the Wagyu page: the braai shot or the pack shot?
+      <div><button class="btn">Braai shot</button><button class="btn">Pack shot</button></div></div>
+    <div class="item"><div class="k">Permission · Codex</div>Run <code>npm install</code> in its worktree (network access).
+      <div><button class="btn primary">Allow once</button><button class="btn">Deny</button></div></div>
+    <div class="item"><div class="k">Merge review · Codex</div>Task: fix price rounding on the cart page. Tests pass. Lead review: looks good.
+<div class="diff"><span class="del">- return Math.round(total)</span>
+<span class="add">+ return Math.round(total * 100) / 100</span></div>
+      <div><button class="btn primary">Merge</button><button class="btn">Send back</button></div></div>
+  </section>
+
+  <div class="cmd">
+    <section class="panel chat" data-tab="Chat"><h2>Chat · you, Claude and the room</h2>
+      <div class="roomtabs" id="roomtabs"></div>
+      <div class="msgs" id="msgs"></div>
+      <form id="chatf"><input id="chatin" placeholder="Message the room" aria-label="Message the room"><button class="btn primary" style="margin:0">Send</button></form>
+    </section>
+    <section class="panel inview" data-tab="Chat"><h2>Agents in view</h2>
+      <div><span class="lamp on"></span>Herdr · Codex terminal · Factory</div>
+      <div><span class="lamp on"></span>Herdr · Orca terminal · Ops</div>
+      <div><span class="lamp wait"></span>Herdr · Claude terminal · Factory</div>
+      <div><span class="lamp on"></span>Obsidian · Brain keeper · Brain</div>
+      <div><span class="lamp on"></span>Obsidian · Daily note writer · Brain</div>
+      <div><span class="lamp on"></span>Antigravity · Pixel builder · Factory</div>
+    </section>
+    <section class="panel missions" data-tab="Missions"><h2>Mission for the day</h2>
+      <div><b>Factory</b>Ship the coffee product page</div>
+      <div><b>Clients</b>Ryde invoice checks and this week's call plans</div>
+      <div><b>Call centre</b>Draft call scripts for approved clients</div>
+      <div><b>Brain</b>Write the daily note and tidy the vault inbox</div>
+      <div><b>Fleet</b>Check which machines are awake</div>
+      <div><b>Comms</b>Draft the Slack status post for your yes</div>
+      <button class="btn" type="button">Set a mission</button>
+    </section>
+  </div>
+  <div class="bottom">
+    <section class="panel feed" data-tab="Vault"><h2>Vault notes · Obsidian</h2>
+      <div><span class="src">Neuromancer/Command Centre</span> · plan for this week updated</div>
+      <div><span class="src">Neuromancer/Agent Board</span> · 3 agents checked in</div>
+      <div><span class="src">Skol/Kubernetes</span> · lesson 7 notes</div>
+    </section>
+    <section class="panel feed" data-tab="Slack"><h2>Slack feed</h2>
+      <div><span class="src">#agents-status</span> · Codex: started cart rounding fix</div>
+      <div><span class="src">#agents-status</span> · Kimi: supplier list ready for review</div>
+      <div><span class="src">mention</span> · Naledi is waiting on a brand photo</div>
+    </section>
+    <section class="panel" data-tab="Terminals"><h2>Terminal chats · Herdr</h2>
+      <div class="term">
+<div><span class="p">codex@worktree-cart $</span> npm test</div>
+<div>✓ cart rounding (12 ms)</div>
+<div>✓ checkout total (8 ms)</div>
+<div><span class="p">claude@lead $</span> review agentcraft/codex/cart-rounding</div>
+<div>Lead: change is small and covered by tests. Ready for your merge.</div>
+      </div>
+    </section>
+  </div>
+  <div class="rooms">
+    <section class="panel room" data-tab="Clients"><h2>Client room · Ryde VIP<small>client portal view</small></h2>
+      <div class="row"><span>Airport pickup, VIP sedan</span><span class="ok">Booked</span></div>
+      <div class="row"><span>City transfer, 3 hours</span><span class="pend">Awaiting payment</span></div>
+      <div class="row"><span>SOL payment check</span><span class="ok">Confirmed on chain</span></div>
+      <div class="row"><span>Monthly plan (SOL, new reference each month)</span><span class="ok">Paid this month</span></div>
+      <div class="agent"><span class="lamp on"></span>StudBot is live · "Your driver is confirmed for the pickup."</div>
+    </section>
+    <section class="panel room" data-tab="Clients"><h2>Partner room · Crypto payments<small>devnet test</small></h2>
+      <div class="row"><span>Create test payment request</span><span class="ok">Done</span></div>
+      <div class="row"><span>Pay from devnet wallet</span><span class="ok">Done</span></div>
+      <div class="row"><span>Page confirms payment by itself</span><span class="pend">Testing</span></div>
+      <div class="row"><span>Monthly plan request (devnet)</span><span class="pend">Next test</span></div>
+      <div class="agent"><span class="lamp on"></span>Hermes agent in the room · "Devnet payment seen, checking the receipt."</div>
+    </section>
+    <section class="panel room" data-tab="Clients"><h2>Client call list<small>read live from Notion</small></h2>
+      <div class="row"><span>Demo client A · Ryde VIP</span><span class="pend">Call plan needs Tumi</span></div>
+      <div class="row"><span>Demo client B · Coffee</span><span class="ok">Approved this week</span></div>
+      <div class="row"><span>Demo client C · Global Markets</span><span>Not this week</span></div>
+      <div class="agent"><span class="lamp wait"></span>No agent calls or messages a client until the week's list is approved.</div>
+    </section>
+    <section class="panel room" data-tab="Clients"><h2>Subscriptions<small>monthly plans</small></h2>
+      <div class="row"><span>Card clients · Shopify Subscriptions</span><span class="ok">3 active</span></div>
+      <div class="row"><span>Crypto clients · monthly SOL request</span><span class="ok">1 paid</span><span class="pend">1 due</span></div>
+      <div class="row"><span>Billing engine · Lago</span><span>Planned</span></div>
+      <div class="agent"><span class="lamp on"></span>Each client room shows its own plan status.</div>
+    </section>
+  </div>
+</div>
+<p class="note">Mockup only. Paperclip is the engine (companies, org chart, goals, budgets). AgentCraft supplies the task wall, studio floor, questions and merge review. Card tags: PR and Issue from GitHub, Linear, Jira (planned), AgentCraft. Original pixel bots; no real data.</p>
+
+<script>
+// Task wall
+const cols={Inbox:[["is","Issue","Add Halaal badge to product cards","Hermes","off"],["jr","Jira","Supplier onboarding form (planned)","—","off"]],
+Ready:[["ln","Linear","DEV: coffee product import","Kimi","on"]],
+Doing:[["ac","AgentCraft","Wagyu page copy","Claude","on"],["ln","Linear","DEV: monthly SOL request","Codex","on"]],
+"Needs Tumi":[["pr","PR","Draft PR: Studio HQ design","Claude","wait"],["ac","AgentCraft","Merge: cart price rounding","Codex","wait"]],
+Done:[["pr","PR","Store homepage cleanup","Codex","on"],["ac","AgentCraft","Cart price rounding","Codex","on"]]};
+const tagc={pr:"t-pr",is:"t-is",ln:"t-ln",jr:"t-jr",ac:"t-ac"};
+const wall=document.getElementById('wall');
+for(const [name,cards] of Object.entries(cols)){
+  const c=document.createElement('div');c.className='col';
+  c.innerHTML=`<h3><span>${name}</span><span>${cards.length}</span></h3>`+cards.map(([t,l,txt,who,st])=>
+   `<div class="card"><span class="tag ${tagc[t]}">${l}</span>${txt}<div class="who"><span class="lamp ${st}"></span>${who}</div></div>`).join('');
+  wall.appendChild(c);
+}
+// Original pixel bot: 10x12 grid. . empty, A antenna, H head, V visor, B body, L legs
+const BOT=["....AA....","....AA....","..HHHHHH..",".HHHHHHHH.",".HVVVVVVH.",".HVVVVVVH.",".HHHHHHHH.","..BBBBBB..",".BBBBBBBB.",".BBBBBBBB.","..LL..LL..","..LL..LL.."];
+function bot(color,px=3){
+  const shadows=[];BOT.forEach((row,y)=>[...row].forEach((ch,x)=>{
+    const col={A:'#E8DDBA',H:color,V:'#0e1a14',B:color,L:'#3a2a22'}[ch];
+    if(col) shadows.push(`${x*px}px ${y*px}px 0 ${col}`);}));
+  const d=document.createElement('div');d.className='bot';
+  d.style.cssText=`width:${px}px;height:${px}px;box-shadow:${shadows.join(',')}`;return d;
+}
+const floor=document.getElementById('floor');
+const agents=[["Claude","#F0A51E","wait","Picking up the Wagyu page copy"],["Codex","#7FB069","wait","Starting the cart rounding fix"],["Orca","#5fb3b3","on","Running the tests in my worktree"],["Kimi","#9b8cff","on","Researching coffee suppliers"],["Naledi","#e0667a","stuck","Waiting on a brand photo"],["Hermes","#c9a227","on","Picking up the Ryde invoice check"],["Antigravity","#4f8fd8","on","Building the coffee page layout"],["Robusca","#E8DDBA","on","Handing out the missions for today"]];
+agents.forEach(([n,c,st,say],i)=>{
+  const x=10+(i%4)*165,y=34+Math.floor(i/4)*112;
+  const d=document.createElement('div');d.className='desk';d.style.left=x+'px';d.style.top=y+'px';
+  d.innerHTML=`<span class="lamp ${st}"></span><div class="mon"><i></i><i style="width:60%"></i><i style="width:40%"></i></div><div class="top"></div><div class="name">${n}</div>`;
+  floor.appendChild(d);
+  const b=bot(c);b.style.left=(x+92)+'px';b.style.top=(y+14)+'px';floor.appendChild(b);
+  if(say){const s=document.createElement('div');s.className='bubble';s.textContent=say;s.textContent=n+': '+say;s.style.left=(x+4)+'px';s.style.top=(y-30)+'px';floor.appendChild(s);}
+});
+
+// Chat demo
+const rooms=["Factory","Clients","Call centre","Brain","Fleet","Comms"];
+const convo={Factory:[["you","Tumi","Mission today: ship the coffee product page."],["cl","Claude","Got it. Antigravity takes the layout, Codex the cart fix. I'll bring the merge to you."],["ag","Antigravity","Building the coffee page layout now."]],
+Clients:[["you","Tumi","Check the Ryde invoices for this week."],["ag","Hermes","Picking up the Ryde invoice check."],["cl","Claude","Call plans are drafted and wait for your yes."]],
+"Call centre":[["cl","Claude","Scripts are drafted for approved clients only."]],Brain:[["ag","Brain keeper","Daily note started in the vault."]],Fleet:[["ag","Orca","Checking which machines are awake."]],Comms:[["cl","Claude","Slack status post is drafted for your yes."]]};
+let room="Factory";const rt=document.getElementById('roomtabs'),msgs=document.getElementById('msgs');
+const esc=t=>t.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function draw(){rt.innerHTML=rooms.map(r=>`<button type="button" class="${r===room?'sel':''}">${r}</button>`).join('');[...rt.children].forEach((b,i)=>b.onclick=()=>{room=rooms[i];draw();});
+msgs.innerHTML=convo[room].map(([c,w,t])=>`<div class="m ${c}"><b>${esc(w)}</b>${esc(t)}</div>`).join('');msgs.scrollTop=msgs.scrollHeight;}
+draw();
+document.getElementById('chatf').addEventListener('submit',e=>{e.preventDefault();const i=document.getElementById('chatin');const t=i.value.trim();if(!t)return;
+convo[room].push(["you","Tumi",t],["cl","Claude","Demo only: in the real app this goes to the "+room+" agents."]);i.value='';draw();});
+// Phone tabs
+const tabs=document.getElementById('tabs'),parts=[...document.querySelectorAll('[data-tab]')];
+const order=["Chat","Wall","Missions","Needs you","Org","Clients","Vault","Slack","Terminals"];
+order.forEach((t,i)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>show(t);tabs.appendChild(b);});
+function show(t){parts.forEach(p=>p.classList.toggle('show',p.dataset.tab===t));[...tabs.children].forEach(b=>b.classList.toggle('sel',b.textContent===t));}
+show("Chat");
+</script>
+</body>
+</html>

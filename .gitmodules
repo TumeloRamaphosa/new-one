@@ -1,0 +1,3 @@
+[submodule "agentcraft"]
+	path = agentcraft
+	url = https://github.com/blendi-remade/agentcraft
