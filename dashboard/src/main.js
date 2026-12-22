@@ -1,4 +1,7 @@
 import { createBullIntro } from "./hero/bull-scene.js";
+import { STARNET_TEAM, SAMPLE_ACTIVITY, MISSION_CARDS, KPI_SAMPLE } from "./starnet/data.js";
+import { mountPixelOffice } from "./starnet/pixel-office.js";
+import { initAgentDrawer, openAgentDrawer } from "./ui/agent-drawer.js";
 
 const API_BASE =
   import.meta.env.BASE_URL === "/hub/" || import.meta.env.BASE_URL === "/hub"
@@ -7,10 +10,6 @@ const API_BASE =
 
 const BRAIN_API = API_BASE === "/api/bridge" ? `${API_BASE}/factory-brain` : "/api/factory-brain";
 const FLEET_API = `${API_BASE}/fleet-status`;
-const STUDIO_MOCKUP = `${import.meta.env.BASE_URL || "/"}../design/studio-hq/mockup.html`.replace(
-  "//",
-  "/",
-);
 
 const viewRoot = document.getElementById("view-root");
 const introLayer = document.getElementById("intro-layer");
@@ -27,8 +26,9 @@ const LINKS = {
 let agents = [];
 let activeAgent = "cindy";
 const threads = new Map();
+let commandBull;
+let starnetOffice;
 
-let bull;
 function setupIntro() {
   const skip = document.getElementById("btn-skip-intro");
   const replay = document.getElementById("btn-replay-intro");
@@ -40,16 +40,26 @@ function setupIntro() {
   };
   skip?.addEventListener("click", dismiss);
   const texUrl = `${import.meta.env.BASE_URL}media/bull-hero.jpg`;
-  bull = createBullIntro(canvas, texUrl, {
-    reducedMotion,
-    onIdle: dismiss,
-  });
+  createBullIntro(canvas, texUrl, { reducedMotion, onIdle: dismiss });
   replay?.addEventListener("click", () => {
     introLayer.classList.remove("dismissed");
-    bull?.replay();
     setTimeout(dismiss, 4500);
   });
   if (reducedMotion) dismiss();
+}
+
+function teardownViews() {
+  commandBull?.dispose?.();
+  commandBull = null;
+  starnetOffice?.destroy?.();
+  starnetOffice = null;
+}
+
+function mountCommandBull() {
+  const canvas = document.getElementById("command-bull-canvas");
+  if (!canvas) return;
+  const texUrl = `${import.meta.env.BASE_URL}media/bull-hero.jpg`;
+  commandBull = createBullIntro(canvas, texUrl, { reducedMotion: true, onIdle: () => {} });
 }
 
 async function refreshHealth() {
@@ -69,29 +79,26 @@ async function refreshHealth() {
 }
 
 async function loadAgents() {
-  const res = await fetch(`${API_BASE}/agents`);
-  const data = await res.json();
-  agents = data.agents || [];
+  try {
+    const res = await fetch(`${API_BASE}/agents`);
+    const data = await res.json();
+    agents = data.agents || [];
+  } catch {
+    agents = [];
+  }
   if (agents.length && !agents.find((a) => a.id === activeAgent)) {
     activeAgent = agents[0].id;
   }
+  return agents;
 }
 
-function renderHome() {
-  viewRoot.innerHTML = `
-    <section class="panel">
-      <h2>Command centre</h2>
-      <p style="color:var(--muted);font-size:12px;margin:0 0 1rem">One thumb-friendly hub for agents, voice, media, calls, and showtime.</p>
-      <div class="grid-cards">
-        <a class="card-link" href="#agents"><strong>Agents</strong><span>Cindy + full Studex roster chat</span></a>
-        <a class="card-link" href="#phathu"><strong>Phathu</strong><span>Push-to-talk talking agent</span></a>
-        <a class="card-link" href="#ops"><strong>Deployments</strong><span>Cindy &amp; Sentinel dispatch board</span></a>
-        <a class="card-link" href="#brain"><strong>Factory Brain</strong><span>Modules, rules, decision log</span></a>
-        <a class="card-link" href="#studio"><strong>Studio HQ</strong><span>Pixel dashboard design</span></a>
-        <a class="card-link" href="#arcade"><strong>Arcade</strong><span>Game studio plan</span></a>
-        <a class="card-link" href="#tools"><strong>Tools</strong><span>Vault, call centre, Showtime</span></a>
-      </div>
-    </section>`;
+async function sendChat(agentId, thread) {
+  const res = await fetch(`${API_BASE}/chat`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ agentId, messages: thread }),
+  });
+  return res.json();
 }
 
 function getThread(id) {
@@ -99,7 +106,167 @@ function getThread(id) {
   return threads.get(id);
 }
 
+function agentName(id) {
+  return agents.find((a) => a.id === id)?.name || id.toUpperCase();
+}
+
+function renderHome() {
+  teardownViews();
+  viewRoot.innerHTML = `
+    <section class="command-hero" aria-label="Steel bull mech hero">
+      <canvas id="command-bull-canvas"></canvas>
+    </section>
+    <section class="panel">
+      <h2>Command Center</h2>
+      <p class="muted small">All Studex surfaces in one tactical hub — StarNet separate rooms, operations KPIs, agents, showtime, brain.</p>
+      <div class="grid-cards">
+        <button type="button" class="card-link card-btn" data-jump="starnet"><strong>StarNet HQ</strong><span>Multi-room pixel office</span></button>
+        <button type="button" class="card-link card-btn" data-jump="ops"><strong>Operations</strong><span>Missions &amp; fleet</span></button>
+        <button type="button" class="card-link card-btn" data-jump="agents"><strong>Agent Network</strong><span>Roster chat</span></button>
+        <button type="button" class="card-link card-btn" data-jump="showtime"><strong>Showtime</strong><span>6-seat Mech Chat</span></button>
+        <button type="button" class="card-link card-btn" data-jump="brain"><strong>Factory Brain</strong><span>Rules &amp; modules</span></button>
+        <button type="button" class="card-link card-btn" data-jump="callcentre"><strong>Call Centre</strong><span>Voice desk links</span></button>
+      </div>
+    </section>`;
+  mountCommandBull();
+  viewRoot.querySelectorAll("[data-jump]").forEach((btn) => {
+    btn.addEventListener("click", () => setView(btn.dataset.jump));
+  });
+}
+
+function renderStarnet() {
+  teardownViews();
+  viewRoot.innerHTML = `
+    <div class="starnet-view">
+      <header class="starnet-top">
+        <h2>STARNET HQ</h2>
+        <div class="starnet-controls strap">
+          <label>Phase <select id="starnet-room"><option>Full floor</option><option>Command &amp; Brain</option><option>Ship &amp; PR Bay</option></select></label>
+          <button type="button" class="btn-ghost" id="zoom-out">−</button>
+          <button type="button" class="btn-ghost" id="zoom-in">+</button>
+          <span class="pill pill-live">Sandbox · running</span>
+          <span class="badge-gold">Action items 3</span>
+          <button type="button" class="btn-ghost" disabled>Boards</button>
+          <button type="button" class="btn-ghost" disabled>PRs</button>
+          <button type="button" class="btn-ghost" disabled>Settings</button>
+        </div>
+      </header>
+      <p class="strap muted small" style="margin:0">Aligned with <code>design/studio-hq/</code> — sample pixel floor (no live Paperclip).</p>
+      <div class="starnet-body">
+        <aside class="starnet-team">
+          <p class="strap" style="margin:0 0 0.5rem">Team</p>
+          <div id="team-list"></div>
+          <p class="strap" style="margin:0.75rem 0 0.35rem">Activity</p>
+          <div class="starnet-activity" id="activity-feed"></div>
+        </aside>
+        <div class="starnet-floor"><canvas id="starnet-canvas" aria-label="Pixel office floor"></canvas></div>
+      </div>
+    </div>`;
+
+  const teamList = viewRoot.querySelector("#team-list");
+  teamList.innerHTML = STARNET_TEAM.map(
+    (m) => `
+    <article class="team-card" data-agent="${m.id}" tabindex="0">
+      <div class="name">${escapeHtml(agentName(m.id))}</div>
+      <div class="task">${escapeHtml(m.task)}</div>
+      <div class="team-meta">
+        <span>${m.status}</span><span>${m.timer}</span>
+        ${m.actions ? `<span class="badge-gold">${m.actions} for you</span>` : ""}
+      </div>
+    </article>`,
+  ).join("");
+
+  viewRoot.querySelector("#activity-feed").innerHTML = SAMPLE_ACTIVITY.map(
+    (e) => `<div><span style="color:var(--accent)">${e.t}</span> ${escapeHtml(e.who)} — ${escapeHtml(e.msg)}</div>`,
+  ).join("");
+
+  teamList.querySelectorAll(".team-card").forEach((card) => {
+    const open = () => openAgentDrawer(card.dataset.agent, agents);
+    card.addEventListener("click", open);
+    card.addEventListener("keydown", (ev) => {
+      if (ev.key === "Enter") open();
+    });
+  });
+
+  let zoom = 1;
+  const canvas = viewRoot.querySelector("#starnet-canvas");
+  starnetOffice = mountPixelOffice(canvas, {
+    zoom,
+    onPick: ({ agentId }) => openAgentDrawer(agentId, agents),
+  });
+  viewRoot.querySelector("#zoom-in").addEventListener("click", () => {
+    zoom = Math.min(1.4, zoom + 0.1);
+    starnetOffice.setZoom(zoom);
+  });
+  viewRoot.querySelector("#zoom-out").addEventListener("click", () => {
+    zoom = Math.max(0.8, zoom - 0.1);
+    starnetOffice.setZoom(zoom);
+  });
+}
+
+async function renderOps() {
+  teardownViews();
+  let fleetOnline = KPI_SAMPLE.fleetOnline;
+  let fleetTag = KPI_SAMPLE.fleetLabel;
+  try {
+    const res = await fetch(FLEET_API);
+    const data = await res.json();
+    fleetOnline = (data.services || []).filter((s) => s.state && s.state !== "unconfigured").length;
+    fleetTag = data.is_sample ? "Sample" : "Live";
+  } catch {
+    /* sample */
+  }
+
+  viewRoot.innerHTML = `
+    <header class="panel" style="margin-bottom:1rem">
+      <h2>Operations Center</h2>
+      <p class="muted small">Tactical ops board. KPI strip uses <span class="sample-tag">Sample Data</span> except fleet count from bridge when available.</p>
+    </header>
+    <div class="kpi-strip">
+      <div class="kpi"><div class="label">Active ops</div><div class="value">${KPI_SAMPLE.activeOps}</div><span class="sample-tag">SAMPLE</span></div>
+      <div class="kpi"><div class="label">Completed</div><div class="value">${KPI_SAMPLE.completed}</div><span class="sample-tag">SAMPLE</span></div>
+      <div class="kpi"><div class="label">Action items</div><div class="value">${KPI_SAMPLE.actionItems}</div><span class="sample-tag">SAMPLE</span></div>
+      <div class="kpi"><div class="label">Fleet online</div><div class="value">${fleetOnline}</div><span class="sample-tag">${escapeHtml(fleetTag.toUpperCase())}</span></div>
+    </div>
+    <section class="panel">
+      <h2>Missions</h2>
+      <div class="mission-grid">
+        ${MISSION_CARDS.map(
+          (m) => `
+          <article class="mission-card">
+            <div style="display:flex;justify-content:space-between;gap:0.5rem;align-items:flex-start">
+              <h3>${escapeHtml(m.title)}</h3>
+              <span class="status-pill ${m.status.toLowerCase()}">${m.status}</span>
+            </div>
+            <p class="muted small">${escapeHtml(m.note)}</p>
+            <p class="strap" style="margin:0.35rem 0">Agents · ${m.agents}</p>
+            <div class="progress-bar"><span style="width:${m.progress}%"></span></div>
+          </article>`,
+        ).join("")}
+      </div>
+    </section>
+    <section class="panel" id="fleet-panel"><h2>Fleet integration</h2><p class="muted small">Loading…</p></section>`;
+
+  try {
+    const res = await fetch(FLEET_API);
+    const data = await res.json();
+    const svc = (data.services || [])
+      .map(
+        (s) =>
+          `<tr><td>${escapeHtml(s.label || s.id)}</td><td>${escapeHtml(s.state)}</td><td>${escapeHtml(s.detail || "")}</td></tr>`,
+      )
+      .join("");
+    document.getElementById("fleet-panel").innerHTML = `
+      <h2>Fleet integration</h2>
+      <p class="strap">${data.is_sample ? "SAMPLE DATA" : "LIVE"} — ${escapeHtml(data.label || "")}</p>
+      <table class="dispatch-table"><thead><tr><th>Service</th><th>State</th><th>Detail</th></tr></thead><tbody>${svc}</tbody></table>`;
+  } catch (e) {
+    document.getElementById("fleet-panel").innerHTML = `<h2>Fleet integration</h2><p>${escapeHtml(e.message)}</p>`;
+  }
+}
+
 function renderAgents() {
+  teardownViews();
   const chips = agents
     .map(
       (a) =>
@@ -109,8 +276,9 @@ function renderAgents() {
   const ag = agents.find((a) => a.id === activeAgent);
   viewRoot.innerHTML = `
     <section class="panel">
-      <h2>Command &amp; agents</h2>
-      <p class="strap" style="margin:0 0 0.75rem">${ag ? `${ag.name} · ${ag.title}` : "Select an agent"}</p>
+      <h2>Agent Network</h2>
+      <p class="strap">${ag ? `${ag.name} · ${ag.title}` : "Select an agent"}</p>
+      <button type="button" class="btn-ghost" id="open-drawer" style="margin-bottom:0.5rem">Open drawer session</button>
       <div class="agent-list" id="agent-chips">${chips}</div>
       <div class="chat-log" id="chat-log" aria-live="polite"></div>
       <form class="chat-form" id="chat-form">
@@ -119,6 +287,7 @@ function renderAgents() {
       </form>
     </section>`;
   paintChat();
+  viewRoot.querySelector("#open-drawer")?.addEventListener("click", () => openAgentDrawer(activeAgent, agents));
   viewRoot.querySelectorAll(".agent-chip").forEach((btn) => {
     btn.addEventListener("click", () => {
       activeAgent = btn.dataset.agent;
@@ -134,12 +303,7 @@ function renderAgents() {
     const thread = getThread(activeAgent);
     thread.push({ role: "user", content: text });
     paintChat();
-    const res = await fetch(`${API_BASE}/chat`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ agentId: activeAgent, messages: thread }),
-    });
-    const data = await res.json();
+    const data = await sendChat(activeAgent, thread);
     thread.push({ role: "assistant", content: data.content, is_sample: data.is_sample });
     paintChat();
   });
@@ -160,229 +324,77 @@ function paintChat() {
   log.scrollTop = log.scrollHeight;
 }
 
-function renderPhathu() {
-  const defaultModel = "qwen3:4b";
+function renderShowtime() {
+  teardownViews();
   viewRoot.innerHTML = `
     <section class="panel">
-      <h2>Phathu talking agent</h2>
-      <p style="font-size:12px;color:var(--muted)">Push-to-talk (Web Speech API) with text fallback. Replies use browser TTS unless muted.</p>
-      <label class="strap">Model
-        <select id="phathu-model" style="margin-left:0.5rem;background:var(--ground);color:var(--ink);border:1px solid var(--line)">
-          <option value="${defaultModel}">${defaultModel}</option>
-          <option value="llama3.2:3b">llama3.2:3b</option>
-          <option value="gemma3:4b">gemma3:4b</option>
-        </select>
-      </label>
-      <div class="phathu-wave" id="phathu-wave">${"<span></span>".repeat(12)}</div>
-      <div class="chat-log" id="phathu-log"></div>
-      <div style="display:flex;gap:0.35rem;flex-wrap:wrap;margin-top:0.5rem">
-        <button type="button" class="btn-ghost" id="ptt">Hold to talk</button>
-        <button type="button" class="btn-ghost" id="phathu-mute">Mute TTS</button>
-        <button type="button" class="btn-ghost" id="phathu-replay">Replay last</button>
-      </div>
-      <form class="chat-form" id="phathu-text" style="margin-top:0.5rem">
-        <input placeholder="Type if mic unavailable…" />
-        <button type="submit">Send</button>
-      </form>
+      <h2>Showtime · 6-seat Mech Chat</h2>
+      <p class="muted small">Embedded stage when served on same host; otherwise open local dev server.</p>
+      <a class="btn-ghost" href="${LINKS.showtime}" target="_blank" rel="noopener" style="display:inline-block;margin-bottom:0.75rem">Open Showtime tab</a>
+      <iframe title="Showtime stage" src="${LINKS.showtime}" style="width:100%;height:min(65vh,640px);border:1px solid var(--line);background:#050503"></iframe>
     </section>`;
-  const wave = document.getElementById("phathu-wave");
-  const log = document.getElementById("phathu-log");
-  let muted = false;
-  let lastUtterance = "";
-  const phathuAgent = {
-    id: "phathu",
-    name: "Phathu",
-    title: "Talking agent",
-    system:
-      "You are Phathu, a concise Studex talking agent. Replies must be short (1-3 sentences) for speech. Label sample mode when applicable.",
-  };
-
-  async function speakReply(text) {
-    lastUtterance = text;
-    log.innerHTML += `<div class="msg"><div class="who">Phathu</div>${escapeHtml(text)}</div>`;
-    if (muted || !window.speechSynthesis) return;
-    const u = new SpeechSynthesisUtterance(text.replace(/\[.*?\]/g, ""));
-    window.speechSynthesis.speak(u);
-  }
-
-  async function sendText(text) {
-    wave.classList.add("active");
-    const res = await fetch(`${API_BASE}/chat`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        agentId: "phathu",
-        model: document.getElementById("phathu-model").value,
-        messages: [
-          { role: "user", content: text },
-        ],
-      }),
-    });
-    const data = await res.json();
-    wave.classList.remove("active");
-    await speakReply(data.content);
-  }
-
-  document.getElementById("phathu-mute").addEventListener("click", () => {
-    muted = !muted;
-  });
-  document.getElementById("phathu-replay").addEventListener("click", () => {
-    if (lastUtterance && window.speechSynthesis) {
-      window.speechSynthesis.speak(new SpeechSynthesisUtterance(lastUtterance));
-    }
-  });
-
-  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-  const ptt = document.getElementById("ptt");
-  if (SpeechRecognition) {
-    const rec = new SpeechRecognition();
-    rec.lang = "en-ZA";
-    rec.interimResults = false;
-    const start = () => {
-      wave.classList.add("active");
-      rec.start();
-    };
-    const stop = () => rec.stop();
-    ptt.addEventListener("mousedown", start);
-    ptt.addEventListener("touchstart", (e) => {
-      e.preventDefault();
-      start();
-    });
-    ptt.addEventListener("mouseup", stop);
-    ptt.addEventListener("touchend", stop);
-    rec.onresult = (ev) => {
-      const text = ev.results[0][0].transcript;
-      sendText(text);
-    };
-    rec.onerror = () => wave.classList.remove("active");
-  } else {
-    ptt.textContent = "Mic not supported — use text";
-    ptt.disabled = true;
-  }
-
-  document.getElementById("phathu-text").addEventListener("submit", (e) => {
-    e.preventDefault();
-    const v = e.target.querySelector("input").value.trim();
-    if (v) sendText(v);
-    e.target.reset();
-  });
 }
 
-async function renderOps() {
-  const rows = [
-    ["sample-deploy-01", "Cindy", "Staging", "Sample data — awaiting live bridge"],
-    ["sample-deploy-02", "Sentinel", "Review", "Security checklist queued"],
-    ["sample-patch-03", "Cindy", "Rollback ready", "Demo row only"],
-  ];
-  let fleetHtml = "<p style='color:var(--muted);font-size:12px'>Loading fleet health…</p>";
+function renderCallCentre() {
+  teardownViews();
   viewRoot.innerHTML = `
     <section class="panel">
-      <h2>Deployments / dispatch</h2>
-      <p style="font-size:12px;color:var(--muted)">Cindy (deployments) + Sentinel (watch). Fleet panel folded from Octopoda integration (PR #14).</p>
-      <table class="dispatch-table">
-        <thead><tr><th>ID</th><th>Owner</th><th>Status</th><th>Notes</th></tr></thead>
-        <tbody>
-          ${rows.map((r) => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join("")}
-        </tbody>
-      </table>
-    </section>
-    <section class="panel" id="fleet-panel">
-      <h2>Fleet integration health</h2>
-      ${fleetHtml}
+      <h2>Call Centre</h2>
+      <p class="muted small">OpenClaw voice desk + team console — sample SSE in call-centre app.</p>
+      <div class="grid-cards">
+        <a class="card-link" href="${LINKS.callClient}" target="_blank" rel="noopener"><strong>Client view</strong><span>POPIA opt-in flow</span></a>
+        <a class="card-link" href="${LINKS.callTeam}" target="_blank" rel="noopener"><strong>Team console</strong><span>Agent monitor</span></a>
+        <button type="button" class="card-link card-btn" data-jump="starnet"><strong>Comms room</strong><span>StarNet HQ floor</span></button>
+      </div>
     </section>`;
-  try {
-    const res = await fetch(FLEET_API);
-    const data = await res.json();
-    const svc = (data.services || [])
-      .map(
-        (s) =>
-          `<tr><td>${escapeHtml(s.label || s.id)}</td><td>${escapeHtml(s.state)}</td><td>${escapeHtml(s.detail || "")}</td></tr>`,
-      )
-      .join("");
-    const smoke = data.smoke_test || data.smoke;
-    document.getElementById("fleet-panel").innerHTML = `
-      <h2>Fleet integration health</h2>
-      <p class="strap" style="margin:0 0 0.5rem">${data.is_sample ? "SAMPLE DATA" : "LIVE"} — ${escapeHtml(data.label || "")}</p>
-      <table class="dispatch-table"><thead><tr><th>Service</th><th>State</th><th>Detail</th></tr></thead><tbody>${svc}</tbody></table>
-      <p style="font-size:11px;color:var(--muted);margin-top:0.75rem">Smoke: ${escapeHtml(smoke?.state || "—")} — ${escapeHtml(smoke?.detail || "")}</p>`;
-  } catch (e) {
-    document.getElementById("fleet-panel").innerHTML = `<h2>Fleet integration health</h2><p>${escapeHtml(e.message)}</p>`;
-  }
+  viewRoot.querySelector("[data-jump]")?.addEventListener("click", () => setView("starnet"));
+}
+
+function renderArcade() {
+  teardownViews();
+  viewRoot.innerHTML = `
+    <section class="panel">
+      <h2>Arcade &amp; Gaming</h2>
+      <p class="muted small">Studex Home arcade slots — public-safe copy only.</p>
+      <div class="grid-cards">
+        <div class="card-link"><strong>Arcade web build</strong><span>SAMPLE · coming soon</span></div>
+        <div class="card-link"><strong>Mech hangar title</strong><span>Local Godot slot</span></div>
+        <a class="card-link" href="https://github.com/TumeloRamaphosa/new-one/blob/cursor/studex-hub-showtime-callcentre-221b/gamer/studio/PLAN.md" target="_blank" rel="noopener"><strong>Studio plan</strong><span>gamer/studio/PLAN.md</span></a>
+        <button type="button" class="card-link card-btn" data-jump="starnet">Open arcade room</button>
+      </div>
+    </section>`;
+  viewRoot.querySelector("[data-jump]")?.addEventListener("click", () => setView("starnet"));
 }
 
 async function renderBrain() {
-  viewRoot.innerHTML = `<section class="panel"><h2>Factory Brain</h2><p style="color:var(--muted)">Loading…</p></section>`;
+  teardownViews();
+  viewRoot.innerHTML = `<section class="panel"><h2>Factory Brain</h2><p class="muted">Loading…</p></section>`;
   try {
     const res = await fetch(BRAIN_API);
     const brain = await res.json();
     const mods = (brain.modules || [])
       .map(
         (m) =>
-          `<li><strong>${escapeHtml(m.id)}</strong> · ${escapeHtml(m.path)}<br><span style="color:var(--muted);font-size:11px">${escapeHtml(m.role)} — ${escapeHtml((m.owners || []).join(", "))}</span></li>`,
+          `<li><strong>${escapeHtml(m.id)}</strong> · ${escapeHtml(m.path)}<br><span class="muted small">${escapeHtml(m.role)}</span></li>`,
       )
       .join("");
     const decisions = (brain.decision_log || [])
       .slice()
       .reverse()
-      .map(
-        (d) =>
-          `<li><span class="strap">${escapeHtml(d.date)}</span> ${escapeHtml(d.decision)}</li>`,
-      )
-      .join("");
-    const rules = (brain.sanitization?.forbidden_in_git || [])
-      .map((r) => `<li>${escapeHtml(r)}</li>`)
+      .map((d) => `<li><span class="strap">${escapeHtml(d.date)}</span> ${escapeHtml(d.decision)}</li>`)
       .join("");
     viewRoot.innerHTML = `
       <section class="panel">
         <h2>Factory Brain</h2>
-        <p style="font-size:12px;color:var(--muted)">Read <code>AGENTS.md</code> + <code>FACTORY_BRAIN.json</code> before coding. PR #${brain.active_work?.pull_request || "12"} on branch <code>${escapeHtml(brain.active_work?.branch || "")}</code>.</p>
-        <p class="strap">${escapeHtml(brain.active_work?.policy || "")}</p>
-        <h3 class="strap" style="color:var(--accent);margin:1rem 0 0.5rem">Active modules</h3>
+        <p class="muted small">PR #${brain.active_work?.pull_request || "12"} · read <code>AGENTS.md</code> before coding.</p>
+        <h3 class="strap" style="color:var(--accent)">Modules</h3>
         <ul style="padding-left:1rem;font-size:12px;line-height:1.5">${mods}</ul>
-        <h3 class="strap" style="color:var(--accent);margin:1rem 0 0.5rem">Sanitization</h3>
-        <ul style="padding-left:1rem;font-size:12px">${rules}</ul>
-        <h3 class="strap" style="color:var(--accent);margin:1rem 0 0.5rem">Decision log</h3>
+        <h3 class="strap" style="color:var(--accent);margin-top:1rem">Decision log</h3>
         <ul style="padding-left:1rem;font-size:12px;line-height:1.5">${decisions}</ul>
       </section>`;
   } catch (e) {
     viewRoot.innerHTML = `<section class="panel"><h2>Factory Brain</h2><p>${escapeHtml(e.message)}</p></section>`;
   }
-}
-
-function renderStudio() {
-  viewRoot.innerHTML = `
-    <section class="panel">
-      <h2>Studio HQ</h2>
-      <p style="font-size:12px;color:var(--muted)">Paperclip + AgentCraft pixel dashboard (design from PR #13). Sample mockup — read <code>AGENTCRAFT.md</code> for SR-71 setup (external clone, no submodule).</p>
-      <a class="btn-ghost" style="display:inline-block;margin-bottom:0.75rem" href="${window.location.origin}/design/studio-hq/mockup.html" target="_blank" rel="noopener">Open full mockup</a>
-      <iframe title="Studio HQ mockup" src="${window.location.origin}/design/studio-hq/mockup.html" style="width:100%;height:min(60vh,520px);border:1px solid var(--line);background:#050503"></iframe>
-    </section>`;
-}
-
-function renderArcade() {
-  viewRoot.innerHTML = `
-    <section class="panel">
-      <h2>Studex Arcade</h2>
-      <p style="font-size:12px;color:var(--muted)">Folded from Studex Home hub + game studio plan. Talk to <a href="#agents" style="color:var(--accent)">Gamer</a> for updates.</p>
-      <div class="grid-cards">
-        <div class="card-link"><strong>Mech hangar title</strong><span>Godot multiplayer — local build slot (private codename not shown in public hub)</span><span class="strap" style="display:block;margin-top:0.5rem">SAMPLE · coming soon</span></div>
-        <div class="card-link"><strong>Studex Arcade web</strong><span>Browser arcade build</span><span class="strap" style="display:block;margin-top:0.5rem">SAMPLE · coming soon</span></div>
-        <a class="card-link" href="https://github.com/TumeloRamaphosa/new-one/blob/cursor/studex-hub-showtime-callcentre-221b/gamer/studio/PLAN.md" target="_blank" rel="noopener"><strong>Studio plan</strong><span>gamer/studio/PLAN.md</span></a>
-      </div>
-    </section>`;
-}
-
-function renderTools() {
-  viewRoot.innerHTML = `
-    <section class="panel">
-      <h2>Connected tools</h2>
-      <div class="grid-cards">
-        <a class="card-link" href="${LINKS.vault}" target="_blank" rel="noopener"><strong>Media vault</strong><span>Public-domain library</span></a>
-        <a class="card-link" href="${LINKS.callClient}" target="_blank" rel="noopener"><strong>Call centre</strong><span>24/7 client view</span></a>
-        <a class="card-link" href="${LINKS.callTeam}" target="_blank" rel="noopener"><strong>Team console</strong><span>Agent call monitor</span></a>
-        <a class="card-link" href="${LINKS.showtime}" target="_blank" rel="noopener"><strong>Showtime</strong><span>Live stage + coding pane</span></a>
-      </div>
-    </section>`;
 }
 
 function escapeHtml(s) {
@@ -394,22 +406,27 @@ function escapeHtml(s) {
 
 const views = {
   home: renderHome,
-  agents: () => loadAgents().then(renderAgents),
-  phathu: renderPhathu,
+  starnet: () => loadAgents().then(renderStarnet),
   ops: () => renderOps(),
-  brain: () => renderBrain(),
-  studio: renderStudio,
+  showtime: renderShowtime,
+  agents: () => loadAgents().then(renderAgents),
+  callcentre: renderCallCentre,
   arcade: renderArcade,
-  tools: renderTools,
+  brain: () => renderBrain(),
+  studio: () => setView("starnet"),
+  phathu: () => openAgentDrawer("phathu", agents),
+  tools: renderShowtime,
 };
 
 function setView(name) {
   const fn = views[name] || views.home;
-  fn();
-  document.querySelectorAll("[data-view]").forEach((el) => {
-    el.classList.toggle("active", el.dataset.view === name);
+  Promise.resolve(fn()).then(() => {
+    document.querySelectorAll("[data-view]").forEach((el) => {
+      el.classList.toggle("active", el.dataset.view === name);
+    });
   });
-  location.hash = name === "home" ? "" : name;
+  const hash = name === "home" ? "" : name;
+  if (location.hash.replace("#", "") !== hash) location.hash = hash;
 }
 
 function initNav() {
@@ -420,7 +437,17 @@ function initNav() {
   setView(views[hash] ? hash : "home");
 }
 
+initAgentDrawer({
+  getAgents: () => agents,
+  getThreads: () => threads,
+  chatApi: {
+    loadAgents,
+    send: sendChat,
+  },
+});
+
 setupIntro();
 refreshHealth();
-loadAgents();
-initNav();
+loadAgents().then(() => {
+  initNav();
+});

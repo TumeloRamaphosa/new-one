@@ -12,8 +12,14 @@
     {
       "id": "dashboard",
       "path": "dashboard/",
-      "role": "Unified mobile-first hub shell",
+      "role": "Tactical ops command hub — sidebar shell, StarNet HQ pixel floor, operations KPIs, agent drawer",
       "owners": ["Cindy", "Robusca"]
+    },
+    {
+      "id": "starnet-hq",
+      "path": "dashboard/src/starnet/",
+      "role": "Multi-room pixel office (Command, Factory, Comms, Showtime, Arcade, Ship bay) synced with design/studio-hq/",
+      "owners": ["Schpielberg", "Robusca"]
     },
     {
       "id": "model-bridge",
@@ -129,6 +135,11 @@
     {
       "date": "2025-12-22",
       "decision": "Upgrade showtime/ to 6-seat Mech Chat / Droid Hub: Studex steel bull host, Cindy/Phathu/Hermes/OpenClaw/Sentinel default rigs, roster swap, Send to Stage via model-bridge, spotlight + grid views.",
+      "by": "Tumelo (via agent)"
+    },
+    {
+      "date": "2025-12-22",
+      "decision": "Fold 'All into one' + 'StarNet separate rooms' into dashboard/: tactical ops sidebar, operations KPI/mission grid, StarNet HQ multi-room canvas floor, agent slide-out drawer with model-bridge chat.",
       "by": "Tumelo (via agent)"
     }
   ]
