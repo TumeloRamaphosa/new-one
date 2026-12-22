@@ -1,0 +1,146 @@
+{
+  "version": 1,
+  "updated": "2025-12-22",
+  "repo": "TumeloRamaphosa/new-one",
+  "active_work": {
+    "branch": "cursor/studex-hub-showtime-callcentre-221b",
+    "pull_request": 12,
+    "title": "Unified Droid Factory dashboard (single app, single PR)",
+    "policy": "Do not open new repos or feature branches for Studex app work; extend this branch/PR unless Tumelo directs otherwise."
+  },
+  "modules": [
+    {
+      "id": "dashboard",
+      "path": "dashboard/",
+      "role": "Tactical ops command hub — sidebar shell, StarNet HQ pixel floor, operations KPIs, agent drawer",
+      "owners": ["Cindy", "Robusca"]
+    },
+    {
+      "id": "starnet-hq",
+      "path": "dashboard/src/starnet/",
+      "role": "Multi-room pixel office (Command, Factory, Comms, Showtime, Arcade, Ship bay) synced with design/studio-hq/",
+      "owners": ["Schpielberg", "Robusca"]
+    },
+    {
+      "id": "model-bridge",
+      "path": "model-bridge/",
+      "role": "Single OS model router (LiteLLM / Ollama)",
+      "owners": ["LLM Engineer", "Hermes"]
+    },
+    {
+      "id": "phathu",
+      "path": "phathu/",
+      "role": "Talking agent module (UI in dashboard)",
+      "owners": ["Schpielberg", "LLM Engineer"]
+    },
+    {
+      "id": "call-centre",
+      "path": "call-centre/",
+      "role": "24/7 agent call centre UI",
+      "owners": ["Cindy", "Hermes"]
+    },
+    {
+      "id": "showtime",
+      "path": "showtime/",
+      "role": "6-seat Mech Chat / Droid Hub stage (steel bull host + five swappable agent rigs)",
+      "owners": ["Schpielberg", "LLM Engineer"]
+    },
+    {
+      "id": "fleet-link",
+      "path": "fleet-link/",
+      "role": "Fleet task board sync (Notion/Obsidian)",
+      "owners": ["Hermes", "Sentinel"]
+    },
+    {
+      "id": "factory",
+      "path": "factory/",
+      "role": "Studex software factory / vault agents",
+      "owners": ["LLM Engineer", "Robusca"]
+    },
+    {
+      "id": "gamer",
+      "path": "gamer/",
+      "role": "Arcade and game studio planning",
+      "owners": ["Gamer"]
+    },
+    {
+      "id": "studio-hq",
+      "path": "design/studio-hq/",
+      "role": "Studio HQ pixel dashboard design",
+      "owners": ["Schpielberg", "Gamer"]
+    },
+    {
+      "id": "octopoda-deck",
+      "path": "apps/octopoda-command-deck/",
+      "role": "Read-only fleet integration health (local operator tool)",
+      "owners": ["Sentinel", "Cindy"]
+    },
+    {
+      "id": "media-vault",
+      "path": "app.py",
+      "role": "Public-domain media vault at repo root",
+      "owners": ["Schpielberg"]
+    }
+  ],
+  "owners": {
+    "Cindy": "Head of Deployments, Droid Factory",
+    "Schpielberg": "Show, media, Studio HQ",
+    "Sentinel": "Verification, QA, fleet health",
+    "Gamer": "Studex Arcade",
+    "LLM Engineer": "Model bridge and inference",
+    "Robusca": "Chief of staff, reliability",
+    "Hermes": "Fleet coordinator"
+  },
+  "ledgers": {
+    "obsidian": {
+      "label": "StudEx Brain vault (private checkout)",
+      "public_reference": "Sync tasks via fleet-link Obsidian mirror — no vault path in git."
+    },
+    "notion": {
+      "label": "Agent Tasks board (private workspace)",
+      "public_reference": "fleet-link Notion data source — configure token outside repo."
+    },
+    "orca": {
+      "label": "Orca fleet work board (operator)",
+      "public_reference": "Studio HQ design references Orca rooms; no live credentials in new-one."
+    }
+  },
+  "sanitization": {
+    "public_repo": true,
+    "forbidden_in_git": [
+      "API keys and tokens",
+      "private IP addresses and machine hostnames",
+      "tailnet hostnames and phone numbers",
+      "personal email addresses",
+      "client-identifying or compliance-restricted party names listed in AGENTS.md"
+    ],
+    "private_game_codenames": "Keep private game production names out of public marketing copy; use generic arcade slots in UI."
+  },
+  "decision_log": [
+    {
+      "date": "2025-12-22",
+      "decision": "Consolidate open feature PRs into PR #12 on one branch; dashboard is the single shell.",
+      "by": "Tumelo (via agent)"
+    },
+    {
+      "date": "2025-12-22",
+      "decision": "All agent chat routes through model-bridge + studex_bridge.py — no duplicate studex_hub/llm router.",
+      "by": "Tumelo (via agent)"
+    },
+    {
+      "date": "2025-12-22",
+      "decision": "Add Factory Brain (FACTORY_BRAIN.json + AGENTS.md) at repo root for coding-agent governance.",
+      "by": "Tumelo (via agent)"
+    },
+    {
+      "date": "2025-12-22",
+      "decision": "Upgrade showtime/ to 6-seat Mech Chat / Droid Hub: Studex steel bull host, Cindy/Phathu/Hermes/OpenClaw/Sentinel default rigs, roster swap, Send to Stage via model-bridge, spotlight + grid views.",
+      "by": "Tumelo (via agent)"
+    },
+    {
+      "date": "2025-12-22",
+      "decision": "Fold 'All into one' + 'StarNet separate rooms' into dashboard/: tactical ops sidebar, operations KPI/mission grid, StarNet HQ multi-room canvas floor, agent slide-out drawer with model-bridge chat.",
+      "by": "Tumelo (via agent)"
+    }
+  ]
+}

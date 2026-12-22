@@ -1,6 +1,7 @@
 __pycache__/
 *.pyc
 .venv/
+.venv-hub-test/
 venv/
 library/
 incoming/
@@ -21,3 +22,12 @@ __pycache__/
 # Jarvis APK downloads (install via install-jarvis.sh)
 android/jarvis-release.apk
 android/jarvis-release.apk.sha256
+
+# Node apps (call-centre, showtime)
+node_modules/
+call-centre/.next/
+showtime/dist/
+dashboard/node_modules/
+
+# dashboard/dist is committed so /hub works with Python-only deploys (rebuild after UI changes)
+call-centre/.env.local

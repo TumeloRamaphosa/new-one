@@ -1,0 +1,8 @@
+{
+  "name": "Phathu · Studex Droid Factory",
+  "short_name": "Phathu",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#050503",
+  "theme_color": "#050503"
+}

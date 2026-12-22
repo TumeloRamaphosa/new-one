@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Studex Platform Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root { --ground:#050503; --ink:#f2ece0; --muted:#9a9488; --accent:#c5a163; --line:rgba(197,161,99,.28); --panel:#0e0e0b; }
+    * { box-sizing: border-box; }
+    body { margin:0; min-height:100dvh; background:var(--ground); color:var(--ink); font-family:"IBM Plex Mono",monospace; padding:2rem 1.25rem; }
+    h1 { font-family:"Archivo Black",sans-serif; color:var(--accent); letter-spacing:.06em; font-size:clamp(1.75rem,5vw,2.5rem); margin:0 0 .35rem; }
+    .strap { font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); margin:0 0 1.5rem; }
+    .grid { display:grid; gap:1rem; max-width:960px; margin:0 auto; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); }
+    .card { background:var(--panel); border:1px solid var(--line); border-radius:4px; padding:1.25rem; }
+    .card h2 { font-family:"Archivo Black",sans-serif; font-size:1rem; color:var(--accent); margin:0 0 .5rem; }
+    .card p { margin:0 0 1rem; color:var(--muted); font-size:13px; line-height:1.5; }
+    a.btn { display:inline-block; padding:.5rem .75rem; background:var(--accent); color:var(--ground); text-decoration:none; font-size:13px; margin-right:.5rem; margin-bottom:.35rem; }
+    a.ghost { background:transparent; color:var(--accent); border:1px solid var(--line); }
+    footer { max-width:960px; margin:2rem auto 0; font-size:12px; color:var(--muted); }
+  </style>
+</head>
+<body>
+  <h1>STUDEX PLATFORM HUB</h1>
+  <p class="strap">Media · calls · showtime — local dev entry points</p>
+  <div class="grid">
+    <article class="card">
+      <h2>Media Vault</h2>
+      <p>Public-domain library, downloads, and streaming at the repo root (this server).</p>
+      <a class="btn" href="/">Open vault UI</a>
+    </article>
+    <article class="card">
+      <h2>Agents Call Centre</h2>
+      <p>Client POPIA consent flow, team console, SSE sample stream, OpenClaw adapter stub.</p>
+      <a class="btn" href="http://localhost:3001/" target="_blank" rel="noopener">Client view</a>
+      <a class="btn ghost" href="http://localhost:3001/team" target="_blank" rel="noopener">Team view</a>
+    </article>
+    <article class="card">
+      <h2>Showtime</h2>
+      <p>Episode 1 stage — transcript, terminal, live coding pane, call panel (sample data).</p>
+      <a class="btn" href="http://localhost:3002/" target="_blank" rel="noopener">Open Showtime</a>
+    </article>
+  </div>
+  <footer>
+    See <a href="https://github.com/TumeloRamaphosa/new-one" style="color:var(--accent)">README</a> for run commands.
+    Software factory module is unchanged; see factory/README.md in the repo.
+  </footer>
+</body>
+</html>
