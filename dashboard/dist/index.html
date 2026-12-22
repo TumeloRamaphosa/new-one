@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#050503" />
+    <title>Studex Droid Factory — Connected Mobile Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <script type="module" crossorigin src="/hub/assets/index-CDiugCUX.js"></script>
+    <link rel="stylesheet" crossorigin href="/hub/assets/index-D2FlOm7V.css">
+  </head>
+  <body>
+    <div id="intro-layer" class="intro-layer" aria-hidden="true">
+      <canvas id="bull-canvas"></canvas>
+      <div class="intro-ui">
+        <button type="button" id="btn-skip-intro" class="btn-ghost">Skip intro</button>
+        <button type="button" id="btn-replay-intro" class="btn-ghost hidden">Replay shot</button>
+      </div>
+    </div>
+
+    <div id="app" class="app">
+      <header class="top-bar">
+        <div class="sample-pill" id="global-mode-pill">Sample data</div>
+        <h1 class="brand">DROID FACTORY</h1>
+        <p class="strap">Studex · connected mobile dashboard</p>
+      </header>
+
+      <main id="view-root" class="view-root" tabindex="-1"></main>
+
+      <nav class="bottom-nav" aria-label="Primary">
+        <button type="button" data-view="home" class="nav-btn active">Home</button>
+        <button type="button" data-view="agents" class="nav-btn">Agents</button>
+        <button type="button" data-view="phathu" class="nav-btn">Phathu</button>
+        <button type="button" data-view="ops" class="nav-btn">Ops</button>
+        <button type="button" data-view="tools" class="nav-btn">Tools</button>
+      </nav>
+
+      <nav class="desktop-nav" aria-label="Desktop">
+        <button type="button" data-view="home">Home</button>
+        <button type="button" data-view="agents">Command &amp; agents</button>
+        <button type="button" data-view="phathu">Phathu</button>
+        <button type="button" data-view="ops">Deployments</button>
+        <button type="button" data-view="tools">Tools</button>
+      </nav>
+    </div>
+
+  </body>
+</html>

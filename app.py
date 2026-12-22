@@ -424,9 +424,35 @@ def index():
     return render_template("index.html")
 
 
+HUB_DIST = os.path.join(APP_DIR, "dashboard", "dist")
+
+
 @app.route("/hub")
-def platform_hub():
+@app.route("/hub/")
+def hub_root():
+    index = os.path.join(HUB_DIST, "index.html")
+    if os.path.isfile(index):
+        return send_file(index)
     return render_template("hub.html")
+
+
+@app.route("/hub/<path:filename>")
+def hub_assets(filename):
+    path = os.path.join(HUB_DIST, filename)
+    if os.path.isfile(path):
+        return send_file(path)
+    index = os.path.join(HUB_DIST, "index.html")
+    if os.path.isfile(index):
+        return send_file(index)
+    abort(404)
+
+
+try:
+    from studex_bridge import register_routes as _register_bridge_routes
+
+    _register_bridge_routes(app)
+except Exception:
+    pass
 
 
 @app.route("/api/health")

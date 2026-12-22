@@ -27,4 +27,7 @@ android/jarvis-release.apk.sha256
 node_modules/
 call-centre/.next/
 showtime/dist/
+dashboard/node_modules/
+
+# dashboard/dist is committed so /hub works with Python-only deploys (rebuild after UI changes)
 call-centre/.env.local
