@@ -36,8 +36,8 @@
     {
       "id": "showtime",
       "path": "showtime/",
-      "role": "Live stage + coding pane",
-      "owners": ["Schpielberg"]
+      "role": "6-seat Mech Chat / Droid Hub stage (steel bull host + five swappable agent rigs)",
+      "owners": ["Schpielberg", "LLM Engineer"]
     },
     {
       "id": "fleet-link",
@@ -124,6 +124,11 @@
     {
       "date": "2025-12-22",
       "decision": "Add Factory Brain (FACTORY_BRAIN.json + AGENTS.md) at repo root for coding-agent governance.",
+      "by": "Tumelo (via agent)"
+    },
+    {
+      "date": "2025-12-22",
+      "decision": "Upgrade showtime/ to 6-seat Mech Chat / Droid Hub: Studex steel bull host, Cindy/Phathu/Hermes/OpenClaw/Sentinel default rigs, roster swap, Send to Stage via model-bridge, spotlight + grid views.",
       "by": "Tumelo (via agent)"
     }
   ]

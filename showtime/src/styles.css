@@ -41,6 +41,7 @@ body::before {
   grid-template-areas:
     "top top"
     "stage stage"
+    "prompt prompt"
     "call transcript"
     "terminal code";
 }
@@ -61,6 +62,10 @@ body::before {
   background: var(--accent);
   padding: 0.25rem 0.65rem;
   margin-bottom: 0.75rem;
+}
+
+.sample-banner.live {
+  background: #58d3b7;
 }
 
 .title {
@@ -97,66 +102,184 @@ body::before {
 .stage {
   grid-area: stage;
   position: relative;
-  min-height: 220px;
   background: var(--panel);
   border: 1px solid var(--line);
   border-radius: 4px;
-  display: grid;
-  grid-template-columns: 1fr 1.2fr 1fr;
-  align-items: end;
-  padding: 1.5rem 1rem 3rem;
-  gap: 1rem;
+  padding: 0.75rem 0.75rem 2.75rem;
+  min-height: 280px;
 }
 
-.spot {
+.stage-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.75rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.stage-views,
+.seat-pickers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  align-items: center;
+}
+
+.stage-btn {
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 0.35rem 0.55rem;
+  background: var(--panel-raised);
+  border: 1px solid var(--line);
+  color: var(--muted);
+  border-radius: 2px;
+  cursor: pointer;
+}
+
+.stage-btn.active,
+.stage-btn:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.seat-pickers label {
+  color: var(--muted);
+  margin-right: 0.25rem;
+}
+
+.seat-pickers select {
+  background: var(--ground);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  font-size: 10px;
+  padding: 0.25rem;
+  max-width: 120px;
+}
+
+.seats-grid {
+  display: grid;
+  gap: 0.75rem;
+  align-items: end;
+  min-height: 200px;
+  transition: grid-template-columns 0.35s ease;
+}
+
+.stage--grid .seats-grid {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.stage--spotlight .seats-grid {
+  grid-template-columns: repeat(6, 1fr);
+}
+
+.seat {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.5rem;
-  opacity: 0.55;
+  gap: 0.35rem;
+  cursor: pointer;
   transition: opacity 0.35s ease, transform 0.35s ease, filter 0.35s ease;
+  opacity: 0.55;
 }
 
-.spot.active {
+.seat.active {
   opacity: 1;
-  transform: scale(1.04);
-  filter: drop-shadow(0 0 18px var(--focus-glow));
+  transform: scale(1.05);
+  filter: drop-shadow(0 0 16px var(--focus-glow));
+  z-index: 2;
 }
 
-.shape {
-  width: 88px;
-  height: 88px;
-  border: 2px solid var(--accent);
-  background: var(--panel-raised);
+.stage--spotlight .seat.dim {
+  opacity: 0.28;
+  transform: scale(0.92);
 }
 
-.shape-host {
-  border-radius: 50%;
-  width: 96px;
-  height: 96px;
+.stage--spotlight .seat.active {
+  grid-column: span 1;
 }
 
-.shape-hermes {
-  clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
-  border-radius: 0;
+.stage--grid .seat {
+  opacity: 0.85;
 }
 
-.shape-openclaw {
-  clip-path: polygon(20% 0%, 80% 0%, 100% 35%, 65% 100%, 35% 100%, 0% 35%);
+.stage--grid .seat.active {
+  opacity: 1;
 }
 
-.spot-label {
-  color: var(--muted);
+.seat-canvas-wrap {
+  width: 100%;
+  max-width: 120px;
+  aspect-ratio: 1;
+  border: 1px solid var(--line);
+  background: radial-gradient(circle at 50% 30%, rgba(197, 161, 99, 0.08), var(--ground));
+  border-radius: 4px;
+  overflow: hidden;
 }
 
-.strap-live {
-  position: absolute;
-  bottom: 0.75rem;
-  left: 50%;
-  transform: translateX(-50%);
+.seat-host .seat-canvas-wrap--bull {
+  max-width: 140px;
+  border-color: rgba(197, 161, 99, 0.55);
+}
+
+.bull-canvas,
+.droid-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.seat-strap {
   margin: 0;
+  color: var(--muted);
+  text-align: center;
+  font-size: 9px;
+  line-height: 1.35;
+}
+
+.lower-third {
+  position: absolute;
+  left: 0.75rem;
+  right: 0.75rem;
+  bottom: 0.65rem;
+  margin: 0;
+  padding: 0.35rem 0.5rem;
+  background: rgba(5, 5, 3, 0.85);
+  border: 1px solid var(--line);
   color: var(--accent);
+  text-align: center;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.stage-prompt {
+  grid-area: prompt;
+}
+
+.stage-form {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.stage-form textarea {
+  background: var(--ground);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  font-family: inherit;
+  padding: 0.5rem;
+  resize: vertical;
+}
+
+.stage-form select {
+  background: var(--ground);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  padding: 0.4rem;
 }
 
 .panel {
@@ -181,7 +304,7 @@ body::before {
 
 .transcript-panel {
   grid-area: transcript;
-  max-height: 280px;
+  max-height: 300px;
   overflow: auto;
 }
 
@@ -230,7 +353,10 @@ body::before {
   color: var(--ground);
   text-decoration: none;
   font-weight: 500;
+  border: none;
   border-radius: 2px;
+  cursor: pointer;
+  font-family: inherit;
 }
 
 .btn-ghost {
@@ -313,29 +439,37 @@ body::before {
   min-height: 120px;
 }
 
+@media (max-width: 900px) {
+  .stage--spotlight .seats-grid,
+  .stage--grid .seats-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
 @media (max-width: 820px) {
   .layout {
     grid-template-columns: 1fr;
     grid-template-areas:
       "top"
       "stage"
+      "prompt"
       "call"
       "transcript"
       "terminal"
       "code";
   }
 
-  .stage {
-    grid-template-columns: 1fr;
-    align-items: center;
-    padding-bottom: 2.5rem;
+  .stage--grid .seats-grid,
+  .stage--spotlight .seats-grid {
+    grid-template-columns: repeat(2, 1fr);
   }
 
-  .strap-live {
-    position: static;
-    transform: none;
-    text-align: center;
-    margin-top: 0.75rem;
+  .stage--spotlight .seat {
+    display: flex;
+  }
+
+  .lower-third {
+    font-size: 9px;
   }
 
   .code-layout {

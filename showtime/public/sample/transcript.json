@@ -1,13 +1,15 @@
 {
   "is_sample": true,
-  "label": "Sample data — scripted replay for Episode 1",
+  "episode": "mech-chat-6-seat",
   "lines": [
-    { "speaker": "host", "name": "Tumelo", "text": "Welcome to Showtime. Sample episode — code while we call.", "ms": 0 },
-    { "speaker": "openclaw", "name": "OpenClaw", "text": "Client line is mock-active. Recording opt-in is true in sample session A.", "ms": 4500 },
-    { "speaker": "hermes", "name": "Hermes", "text": "Dispatch queue shows one escalation. Patching the status helper now.", "ms": 9000 },
-    { "speaker": "host", "name": "Tumelo", "text": "Cut to the coding pane — show the adapter boundary.", "ms": 13500 },
-    { "speaker": "hermes", "name": "Hermes", "text": "Adding parseEnvelope so UI stays unchanged when OPENCLAW_EVENTS_URL is wired.", "ms": 18000 },
-    { "speaker": "openclaw", "name": "OpenClaw", "text": "Client is on hold in sample mode. No external sends.", "ms": 22500 },
-    { "speaker": "host", "name": "Tumelo", "text": "Open the team view in the call centre if you want the full transcript feed.", "ms": 27000 }
+    { "speaker": "host", "name": "Studex", "text": "Welcome to the six-seat Droid Hub. Steel bull host online — we code while the call centre runs in sample mode.", "ms": 0 },
+    { "speaker": "openclaw", "name": "OpenClaw", "text": "Client line is mock-active. Recording opt-in is true in sample session A. I will keep them on hold while the mechs work.", "ms": 4200 },
+    { "speaker": "cindy", "name": "Cindy", "text": "Deployments board is green for this public build. No new repos — everything extends PR twelve on new-one.", "ms": 9000 },
+    { "speaker": "phathu", "name": "Phathu", "text": "Voice lane is sample only here. On SR-71 I would route through Ollama qwen three four b. Never paste keys in git.", "ms": 14500 },
+    { "speaker": "hermes", "name": "Hermes", "text": "Fleet coordinator view: Octopoda deck reads sample fleet status. Wiring parseEnvelope so UI stays stable when gateways connect.", "ms": 20000 },
+    { "speaker": "sentinel", "name": "Sentinel", "text": "Infra check: showtime build must pass npm run build. Factory Brain decision logged. No private hostnames in this repo.", "ms": 25500 },
+    { "speaker": "host", "name": "Studex", "text": "Spotlight on Hermes — lower third should read fleet coordinator on air. Grid view shows all six armoured rigs.", "ms": 31000 },
+    { "speaker": "hermes", "name": "Hermes", "text": "Acknowledged. Send to Stage prompt hits model-bridge chat when port three thousand three is up.", "ms": 36000 },
+    { "speaker": "openclaw", "name": "OpenClaw", "text": "Client asked for a status update. Consent flag is green. No external sends in this build.", "ms": 40500 }
   ]
 }

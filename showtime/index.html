@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Studex Showtime — Episode 1 (sample)</title>
+    <title>Studex Showtime — Mech Chat / Droid Hub (sample)</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -15,9 +15,9 @@
   <body>
     <div id="app" class="layout">
       <header class="top">
-        <div class="sample-banner">Sample data — not a live broadcast</div>
+        <div class="sample-banner" id="mode-banner">Sample data — not a live broadcast</div>
         <h1 class="title">SHOWTIME</h1>
-        <p class="subtitle strap">EPISODE 1 · CODE WHILE WE CALL</p>
+        <p class="subtitle strap">MECH CHAT · 6-SEAT DROID HUB</p>
         <nav class="hub-links strap">
           <a href="http://localhost:3000/hub">Platform hub</a>
           <a href="http://localhost:3001/">Call centre (client)</a>
@@ -25,20 +25,29 @@
         </nav>
       </header>
 
-      <section class="stage" aria-label="Talk show stage">
-        <div class="spot host" data-spot="host" id="spot-host">
-          <div class="shape shape-host" role="img" aria-label="Host position"></div>
-          <span class="spot-label strap">HOST · TUMELO</span>
+      <section class="stage stage--spotlight" id="stage-root" aria-label="Six-seat droid hub stage">
+        <div class="stage-toolbar strap">
+          <div class="stage-views">
+            <button type="button" class="stage-btn active" data-view="spotlight">Spotlight</button>
+            <button type="button" class="stage-btn" data-view="grid">6-seat grid</button>
+          </div>
+          <div class="seat-pickers" id="seat-pickers"></div>
+          <button type="button" class="stage-btn" id="btn-replay-sample">Replay sample scene</button>
         </div>
-        <div class="spot guest" data-spot="hermes" id="spot-hermes">
-          <div class="shape shape-hermes" role="img" aria-label="Hermes agent guest"></div>
-          <span class="spot-label strap">HERMES</span>
-        </div>
-        <div class="spot guest" data-spot="openclaw" id="spot-openclaw">
-          <div class="shape shape-openclaw" role="img" aria-label="OpenClaw agent guest"></div>
-          <span class="spot-label strap">OPENCLAW</span>
-        </div>
-        <p class="strap strap-live" id="live-strap">STANDBY</p>
+        <div class="seats-grid" id="seats-grid"></div>
+        <p class="lower-third strap" id="lower-third">STUDEX // HOST MECH // STANDBY</p>
+      </section>
+
+      <section class="stage-prompt panel">
+        <h2 class="panel-title">Send to stage</h2>
+        <p class="muted small">Routes to <code>model-bridge</code> (<code>/api/chat</code>). Sample replies when bridge is offline.</p>
+        <form id="stage-form" class="stage-form">
+          <label class="strap" for="stage-agent">Active seat agent</label>
+          <select id="stage-agent" aria-label="Agent for stage prompt"></select>
+          <label class="strap" for="stage-prompt">Prompt</label>
+          <textarea id="stage-prompt" rows="2" placeholder="Ask the active mech unit…"></textarea>
+          <button type="submit" class="btn">Send to stage</button>
+        </form>
       </section>
 
       <aside class="panel call-panel">
@@ -47,7 +56,7 @@
         <dl class="call-meta">
           <div><dt>Status</dt><dd id="call-status">mock-active</dd></div>
           <div><dt>Recording</dt><dd id="call-recording">opt-in (sample)</dd></div>
-          <div><dt>Session</dt><dd>sample-session-a</dd></div>
+          <div><dt>Session</dt><dd>mech-chat-sample-a</dd></div>
         </dl>
         <a class="btn" href="http://localhost:3001/" target="_blank" rel="noopener">Open client view</a>
         <a class="btn btn-ghost" href="http://localhost:3001/team" target="_blank" rel="noopener">Open team view</a>

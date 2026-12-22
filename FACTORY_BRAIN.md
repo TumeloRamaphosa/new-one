@@ -16,7 +16,7 @@ Human-readable companion to [`FACTORY_BRAIN.json`](FACTORY_BRAIN.json). This is 
 | OS Model Bridge | `model-bridge/` | LLM Engineer, Hermes |
 | Phathu | `phathu/` (+ dashboard tab) | Schpielberg, LLM Engineer |
 | Call centre | `call-centre/` | Cindy, Hermes |
-| Showtime | `showtime/` | Schpielberg |
+| Showtime (6-seat Mech Chat) | `showtime/` | Schpielberg, LLM Engineer |
 | Fleet link | `fleet-link/` | Hermes, Sentinel |
 | Factory | `factory/` | LLM Engineer, Robusca |
 | Gamer / studio plan | `gamer/` | Gamer |
