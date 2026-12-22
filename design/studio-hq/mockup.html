@@ -18,6 +18,16 @@ h2{font-size:20px;color:var(--amber)}
 .room .ok{color:var(--green)}.room .pend{color:var(--amber)}
 .room .agent{display:flex;gap:8px;align-items:center;margin-top:8px;background:var(--panel2);border:2px solid var(--line);padding:6px;font-size:12px}
 @media (max-width:900px){.rooms{grid-template-columns:1fr}}
+.cmd{grid-column:1/-1;display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px}
+.chat .msgs{height:210px;overflow:auto;background:#120d0b;border:2px solid #3a2a22;padding:6px}
+.chat .m{margin:4px 0;font-size:12px}.chat .m b{font-family:'Bebas Neue',Impact,sans-serif;font-weight:400;font-size:15px;margin-right:6px}
+.chat .you b{color:var(--cyan)}.chat .cl b{color:var(--amber)}.chat .ag b{color:var(--green)}
+.chat form{display:flex;gap:6px;margin-top:6px}.chat input{flex:1;font:inherit;font-size:16px;background:#120d0b;color:var(--text);border:2px solid var(--line);padding:6px}
+.roomtabs{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0}.roomtabs button{font:inherit;font-size:11px;background:var(--panel2);color:var(--dim);border:1px solid var(--line);padding:2px 6px;cursor:pointer}.roomtabs button.sel{color:#140f0d;background:var(--amber)}
+.inview div,.missions div{display:flex;gap:6px;align-items:center;border-top:1px solid var(--line);padding:5px 0;font-size:12px}
+.missions div{display:block}.missions div b{color:var(--amber);font-weight:400;font-family:'Bebas Neue',Impact,sans-serif;font-size:15px;margin-right:6px}
+@media (max-width:900px){.cmd{grid-template-columns:1fr}}
+.bubble{max-width:150px;white-space:normal!important;line-height:1.25}
 .top{display:flex;gap:14px;align-items:center;padding:10px 14px;border-bottom:2px solid var(--line);background:#140f0d;flex-wrap:wrap}
 .top h1{font-size:28px;color:var(--amber)}
 .chip{border:2px solid var(--line);padding:2px 8px;background:var(--panel)}
@@ -38,7 +48,7 @@ h2{font-size:20px;color:var(--amber)}
 .card .tag{font-size:10px;padding:0 4px;margin-right:4px;color:#140f0d}
 .t-pr{background:var(--amber)}.t-is{background:var(--cyan)}.t-ln{background:#9b8cff}.t-jr{background:#4f8fd8}.t-ac{background:var(--green)}
 .card .who{color:var(--dim);font-size:11px;margin-top:3px;display:flex;align-items:center;gap:4px}
-.floor{position:relative;height:230px;background:
+.floor{position:relative;height:270px;background:
  repeating-linear-gradient(0deg,#2a1e18 0 15px,#261b16 15px 16px),repeating-linear-gradient(90deg,transparent 0 15px,#221812 15px 16px);overflow:hidden;image-rendering:pixelated}
 .desk{position:absolute;width:86px;height:58px}
 .desk .top{position:absolute;top:30px;left:0;width:86px;height:14px;background:#6b4a2e;border:2px solid #3a2414;padding:0}
@@ -94,6 +104,7 @@ h2{font-size:20px;color:var(--amber)}
     <div class="node"><span class="lamp stuck"></span>Creator, Marketer · Naledi</div>
     <div class="node"><span class="lamp wait"></span>Operator · Orca</div>
     <div class="node"><span class="lamp off"></span>Sales, Memory · Hermes</div>
+    <div class="node"><span class="lamp on"></span>Pixel builder · Antigravity</div>
     <h2 style="margin-top:10px">Rooms</h2>
     <div class="roomlist"><span><i class="lamp on"></i>Factory</span><span><i class="lamp wait"></i>Call centre</span><span><i class="lamp on"></i>Clients</span><span><i class="lamp on"></i>Security</span><span><i class="lamp on"></i>Ops</span><span><i class="lamp on"></i>Brain</span><span><i class="lamp wait"></i>Fleet</span><span><i class="lamp off"></i>Comms</span></div>
     <h2 style="margin-top:10px">Goals</h2>
@@ -120,6 +131,30 @@ h2{font-size:20px;color:var(--amber)}
       <div><button class="btn primary">Merge</button><button class="btn">Send back</button></div></div>
   </section>
 
+  <div class="cmd">
+    <section class="panel chat" data-tab="Chat"><h2>Chat · you, Claude and the room</h2>
+      <div class="roomtabs" id="roomtabs"></div>
+      <div class="msgs" id="msgs"></div>
+      <form id="chatf"><input id="chatin" placeholder="Message the room" aria-label="Message the room"><button class="btn primary" style="margin:0">Send</button></form>
+    </section>
+    <section class="panel inview" data-tab="Chat"><h2>Agents in view</h2>
+      <div><span class="lamp on"></span>Herdr · Codex terminal · Factory</div>
+      <div><span class="lamp on"></span>Herdr · Orca terminal · Ops</div>
+      <div><span class="lamp wait"></span>Herdr · Claude terminal · Factory</div>
+      <div><span class="lamp on"></span>Obsidian · Brain keeper · Brain</div>
+      <div><span class="lamp on"></span>Obsidian · Daily note writer · Brain</div>
+      <div><span class="lamp on"></span>Antigravity · Pixel builder · Factory</div>
+    </section>
+    <section class="panel missions" data-tab="Missions"><h2>Mission for the day</h2>
+      <div><b>Factory</b>Ship the coffee product page</div>
+      <div><b>Clients</b>Ryde invoice checks and this week's call plans</div>
+      <div><b>Call centre</b>Draft call scripts for approved clients</div>
+      <div><b>Brain</b>Write the daily note and tidy the vault inbox</div>
+      <div><b>Fleet</b>Check which machines are awake</div>
+      <div><b>Comms</b>Draft the Slack status post for your yes</div>
+      <button class="btn" type="button">Set a mission</button>
+    </section>
+  </div>
   <div class="bottom">
     <section class="panel feed" data-tab="Vault"><h2>Vault notes · Obsidian</h2>
       <div><span class="src">Neuromancer/Command Centre</span> · plan for this week updated</div>
@@ -197,21 +232,34 @@ function bot(color,px=3){
   d.style.cssText=`width:${px}px;height:${px}px;box-shadow:${shadows.join(',')}`;return d;
 }
 const floor=document.getElementById('floor');
-const agents=[["Claude","#F0A51E","wait","Question!"],["Codex","#7FB069","wait","Merge?"],["Orca","#5fb3b3","on","npm test"],["Kimi","#9b8cff","on",""],["Naledi","#e0667a","stuck","Stuck"],["Hermes","#6b5f52","off",""]];
+const agents=[["Claude","#F0A51E","wait","Picking up the Wagyu page copy"],["Codex","#7FB069","wait","Starting the cart rounding fix"],["Orca","#5fb3b3","on","Running the tests in my worktree"],["Kimi","#9b8cff","on","Researching coffee suppliers"],["Naledi","#e0667a","stuck","Waiting on a brand photo"],["Hermes","#c9a227","on","Picking up the Ryde invoice check"],["Antigravity","#4f8fd8","on","Building the coffee page layout"],["Robusca","#E8DDBA","on","Handing out the missions for today"]];
 agents.forEach(([n,c,st,say],i)=>{
-  const x=16+(i%3)*150,y=14+Math.floor(i/3)*108;
+  const x=10+(i%4)*165,y=34+Math.floor(i/4)*112;
   const d=document.createElement('div');d.className='desk';d.style.left=x+'px';d.style.top=y+'px';
   d.innerHTML=`<span class="lamp ${st}"></span><div class="mon"><i></i><i style="width:60%"></i><i style="width:40%"></i></div><div class="top"></div><div class="name">${n}</div>`;
   floor.appendChild(d);
   const b=bot(c);b.style.left=(x+92)+'px';b.style.top=(y+14)+'px';floor.appendChild(b);
-  if(say){const s=document.createElement('div');s.className='bubble';s.textContent=say;s.style.left=(x+90)+'px';s.style.top=(y-2)+'px';floor.appendChild(s);}
+  if(say){const s=document.createElement('div');s.className='bubble';s.textContent=say;s.textContent=n+': '+say;s.style.left=(x+4)+'px';s.style.top=(y-30)+'px';floor.appendChild(s);}
 });
+
+// Chat demo
+const rooms=["Factory","Clients","Call centre","Brain","Fleet","Comms"];
+const convo={Factory:[["you","Tumi","Mission today: ship the coffee product page."],["cl","Claude","Got it. Antigravity takes the layout, Codex the cart fix. I'll bring the merge to you."],["ag","Antigravity","Building the coffee page layout now."]],
+Clients:[["you","Tumi","Check the Ryde invoices for this week."],["ag","Hermes","Picking up the Ryde invoice check."],["cl","Claude","Call plans are drafted and wait for your yes."]],
+"Call centre":[["cl","Claude","Scripts are drafted for approved clients only."]],Brain:[["ag","Brain keeper","Daily note started in the vault."]],Fleet:[["ag","Orca","Checking which machines are awake."]],Comms:[["cl","Claude","Slack status post is drafted for your yes."]]};
+let room="Factory";const rt=document.getElementById('roomtabs'),msgs=document.getElementById('msgs');
+const esc=t=>t.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function draw(){rt.innerHTML=rooms.map(r=>`<button type="button" class="${r===room?'sel':''}">${r}</button>`).join('');[...rt.children].forEach((b,i)=>b.onclick=()=>{room=rooms[i];draw();});
+msgs.innerHTML=convo[room].map(([c,w,t])=>`<div class="m ${c}"><b>${esc(w)}</b>${esc(t)}</div>`).join('');msgs.scrollTop=msgs.scrollHeight;}
+draw();
+document.getElementById('chatf').addEventListener('submit',e=>{e.preventDefault();const i=document.getElementById('chatin');const t=i.value.trim();if(!t)return;
+convo[room].push(["you","Tumi",t],["cl","Claude","Demo only: in the real app this goes to the "+room+" agents."]);i.value='';draw();});
 // Phone tabs
 const tabs=document.getElementById('tabs'),parts=[...document.querySelectorAll('[data-tab]')];
-const order=["Wall","Needs you","Org","Clients","Vault","Slack","Terminals"];
+const order=["Chat","Wall","Missions","Needs you","Org","Clients","Vault","Slack","Terminals"];
 order.forEach((t,i)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>show(t);tabs.appendChild(b);});
 function show(t){parts.forEach(p=>p.classList.toggle('show',p.dataset.tab===t));[...tabs.children].forEach(b=>b.classList.toggle('sel',b.textContent===t));}
-show("Wall");
+show("Chat");
 </script>
 </body>
 </html>

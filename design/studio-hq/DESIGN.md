@@ -45,7 +45,7 @@ approval, and that PR is what the Paperclip task points to.
 +---------------------------------+----------------------------------------+
 ```
 
-On a phone the same parts become tabs: Wall, Studio, Needs you, Clients, Vault, Slack, Terminals.
+On a phone the same parts become tabs: Chat, Wall, Missions, Studio, Needs you, Clients, Vault, Slack, Terminals.
 
 ## Where each card comes from
 
@@ -62,6 +62,16 @@ On a phone the same parts become tabs: Wall, Studio, Needs you, Clients, Vault, 
 | Slack | Feed panel: agent status posts and mentions | Read first, posting later on approval | Planned |
 
 Nothing is connected by this PR. No accounts, tickets or settings are changed.
+
+## Chat, rooms and missions
+
+- **Chat:** you and Claude talk in the platform, one conversation per room. The Herdr terminal agents
+  and the Obsidian agents working in that room are in view beside the chat.
+- **Mission for the day:** you set one line per room each morning. Robusca splits it into cards and
+  the room's agents pick them up.
+- **Opening line:** each pixel agent says one short line in a speech bubble before it starts a job,
+  for example "Hermes: picking up the Ryde invoice check".
+- **Antigravity** agents join the roster as pixel builders.
 
 ## Work board, crew and rooms (from the Orca Wolf pod)
 
