@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050503">
+<meta name="referrer" content="no-referrer">
+<title>Phathu · Studex Droid Factory</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="strap" aria-live="polite">
+  <span class="brand">PHATHU</span>
+  <span id="strap-mode" class="pill">connecting…</span>
+  <span id="strap-model" class="mono dim"></span>
+</header>
+
+<div id="sample-banner" class="banner" hidden>
+  <strong>Sample Mode</strong> — no model bridge connected. Replies are samples. See Settings.
+</div>
+
+<main>
+  <!-- TALK -->
+  <section id="view-talk" class="view" aria-label="Talk to Phathu">
+    <div class="hero">
+      <h1>Talk to Phathu</h1>
+      <p class="mono dim" id="talk-hint">Hold the mic to talk, or switch on hands-free.</p>
+      <div class="wave" id="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    </div>
+    <ol class="log" id="talk-log" aria-live="polite"></ol>
+    <div class="controls">
+      <button class="ctl" id="btn-mute" type="button" aria-pressed="false" title="Mute voice">🔊</button>
+      <button class="mic" id="btn-ptt" type="button" title="Hold to talk">HOLD TO TALK</button>
+      <button class="ctl" id="btn-replay" type="button" title="Replay last reply">↻</button>
+    </div>
+    <div class="row">
+      <label class="toggle mono"><input type="checkbox" id="hands-free"> Hands-free</label>
+      <select id="talk-model" class="mono" aria-label="Model"></select>
+    </div>
+    <form class="compose" id="talk-form">
+      <input id="talk-input" autocomplete="off" placeholder="Or type to Phathu…" aria-label="Message to Phathu">
+      <button type="submit">Send</button>
+    </form>
+  </section>
+
+  <!-- AGENTS -->
+  <section id="view-agents" class="view" hidden aria-label="Agents">
+    <h2>Agents</h2>
+    <p class="mono dim">Each agent has its own brief and its own thread.</p>
+    <ul class="agents" id="agent-list"></ul>
+  </section>
+
+  <!-- ONE AGENT THREAD -->
+  <section id="view-thread" class="view" hidden aria-label="Agent thread">
+    <div class="thread-head">
+      <button class="back" id="btn-back" type="button">← Agents</button>
+      <div><h2 id="thread-name"></h2><p class="mono dim" id="thread-role"></p></div>
+      <span class="badge" id="thread-badge"></span>
+    </div>
+    <ol class="log" id="thread-log" aria-live="polite"></ol>
+    <form class="compose" id="thread-form">
+      <button type="button" class="ctl small" id="thread-mic" title="Hold to talk">🎙</button>
+      <input id="thread-input" autocomplete="off" placeholder="Message…" aria-label="Message">
+      <button type="submit">Send</button>
+    </form>
+  </section>
+
+  <!-- SETTINGS -->
+  <section id="view-settings" class="view" hidden aria-label="Settings">
+    <h2>Settings</h2>
+    <div class="card">
+      <h3>Model bridge</h3>
+      <p class="mono" id="set-status">—</p>
+      <button type="button" id="btn-recheck">Check again</button>
+    </div>
+    <div class="card">
+      <h3>Default model</h3>
+      <select id="set-model" class="mono" aria-label="Default model"></select>
+    </div>
+    <div class="card">
+      <h3>Voice</h3>
+      <select id="set-voice" class="mono" aria-label="Voice"></select>
+      <label class="mono">Speed <input type="range" id="set-rate" min="0.7" max="1.4" step="0.05"></label>
+      <button type="button" id="btn-test-voice">Test voice</button>
+    </div>
+    <div class="card" id="token-card" hidden>
+      <h3>Access token</h3>
+      <p class="mono dim">This bridge asks for a token. It is kept only on this device.</p>
+      <input id="set-token" type="password" autocomplete="off" aria-label="Access token">
+      <button type="button" id="btn-save-token">Save token</button>
+    </div>
+    <div class="card">
+      <h3>History</h3>
+      <p class="mono dim" id="hist-count"></p>
+      <button type="button" id="btn-clear" class="danger">Clear all chat history</button>
+    </div>
+  </section>
+</main>
+
+<nav class="tabs" aria-label="Main">
+  <button type="button" data-tab="talk" class="on">Talk</button>
+  <button type="button" data-tab="agents">Agents</button>
+  <button type="button" data-tab="settings">Settings</button>
+</nav>
+
+<script src="app.js"></script>
+</body>
+</html>
