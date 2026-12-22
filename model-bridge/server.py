@@ -20,7 +20,9 @@ Binds 127.0.0.1; publish it with Tailscale Serve rather than on a LAN or public 
 from __future__ import annotations
 
 import argparse
+import hmac
 import json
+import re
 import mimetypes
 import os
 import sys
@@ -61,7 +63,25 @@ class Config:
         self.bridge_model = e.get("MODEL_BRIDGE_MODEL", "studex-routine")
         self.ollama_url = e.get("OLLAMA_BASE_URL", "").rstrip("/")
         self.ollama_model = e.get("OLLAMA_MODEL", "qwen3:4b")
+        # Thinking models (qwen3, deepseek-r1) write hidden reasoning before every answer.
+        # That is what makes a talking agent feel slow, so it is off unless asked for.
+        self.ollama_think = e.get("OLLAMA_THINK", "false").lower() in ("1", "true", "yes")
+        self.max_reply_tokens = int(e.get("MODEL_MAX_REPLY_TOKENS", "300") or 300)
         self.ui_token = e.get("MODEL_BRIDGE_UI_TOKEN", "")
+        # The agent on the Talk screen. Client deployments use stud-bot.
+        self.talk_agent = e.get("TALK_AGENT", "phathu")
+        # Branding per deployment. DEMO_MODE lets the presenter type the client's name in the app.
+        self.brand_title = e.get("BRAND_TITLE", "Droid Factory")
+        self.client_name = e.get("CLIENT_NAME", "Studex")
+        self.demo = e.get("DEMO_MODE", "false").lower() in ("1", "true", "yes")
+        # Every exchange is appended here as JSON lines (one file per day per session). Empty = off.
+        store = e.get("CONVERSATIONS_DIR", "data/conversations").strip()
+        if store and not Path(store).is_absolute():
+            store = str(Path(__file__).resolve().parent / store)
+        self.store_dir = store
+        self.admin_token = e.get("MODEL_BRIDGE_ADMIN_TOKEN", "")
+        # Client deployments hide the internal crew and show only the talking agent.
+        self.show_crew = e.get("SHOW_CREW", "true").lower() in ("1", "true", "yes")
 
     @property
     def mode(self) -> str:
@@ -81,6 +101,9 @@ def http_json(url: str, body: dict | None = None, headers: dict | None = None, t
     req = urllib.request.Request(url, data=data, headers={"Content-Type": "application/json", **(headers or {})})
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return json.loads(r.read() or b"{}")
+
+
+THINKING_FAMILIES = re.compile(r"^(qwen3|deepseek-r1|magistral)", re.I)
 
 
 class Router:
@@ -149,8 +172,11 @@ class Router:
                 status = "thinking"
             else:
                 status = "online"
-            out.append({"id": aid, "name": a["name"], "role": a["role"], "status": status,
-                        "last": act.get("last", 0), "lastModel": act.get("model", "")})
+            item = {"id": aid, "name": a["name"], "role": a["role"], "status": status,
+                    "last": act.get("last", 0), "lastModel": act.get("model", "")}
+            if a.get("image"):
+                item["image"] = a["image"]
+            out.append(item)
         return out
 
     def _set(self, aid: str, **kw) -> None:
@@ -158,7 +184,7 @@ class Router:
             self.activity.setdefault(aid, {}).update(kw)
 
     # ---- chat
-    def chat(self, aid: str, messages: list[dict], model: str | None = None) -> dict:
+    def chat(self, aid: str, messages: list[dict], model: str | None = None, client: str = "") -> dict:
         if aid not in self.agents:
             raise KeyError(aid)
         clean = []
@@ -170,18 +196,26 @@ class Router:
         if not clean or clean[-1]["role"] != "user":
             raise ValueError("the last message must be from the user")
         agent = self.agents[aid]
-        msgs = [{"role": "system", "content": agent["system"]}] + clean
+        system = agent["system"]
+        name = re.sub(r"[^\w .'&-]", "", str(client or ""))[:60].strip()
+        if name:
+            system += f" You are talking with {name}. Use their name now and then."
+        msgs = [{"role": "system", "content": system}] + clean
         c = self.cfg
         use = (model or "").strip() or c.default_model
         self._set(aid, busy=True)
         try:
             if c.mode == "bridge":
                 d = self.fetch(c.bridge_url + "/chat/completions", headers=self._auth(),
-                               body={"model": use, "messages": msgs, "user": f"studex:{aid}"})
+                               body={"model": use, "messages": msgs, "user": f"studex:{aid}",
+                                     "max_tokens": c.max_reply_tokens})
                 reply = ((d.get("choices") or [{}])[0].get("message") or {}).get("content", "")
             elif c.mode == "ollama":
-                d = self.fetch(c.ollama_url + "/api/chat",
-                               body={"model": use, "messages": msgs, "stream": False})
+                body = {"model": use, "messages": msgs, "stream": False,
+                        "options": {"num_predict": c.max_reply_tokens}}
+                if THINKING_FAMILIES.match(use):
+                    body["think"] = c.ollama_think
+                d = self.fetch(c.ollama_url + "/api/chat", body=body)
                 reply = (d.get("message") or {}).get("content", "")
             else:
                 use = "sample"
@@ -208,8 +242,65 @@ def sample_reply(agent: dict, said: str) -> str:
             "Set MODEL_BRIDGE_URL or OLLAMA_BASE_URL in model-bridge/.env and restart to talk to a real model.")
 
 
+SAFE_ID = re.compile(r"[^A-Za-z0-9_-]")
+
+
+class ConversationStore:
+    """Append-only JSON-lines log of every exchange: <dir>/<YYYY-MM-DD>/<session>.jsonl.
+
+    Each line holds the time, client name, agent, model, the user's last message and the reply.
+    Nothing is sent anywhere; the files stay on the machine that runs the bridge.
+    """
+
+    def __init__(self, root: str) -> None:
+        self.root = Path(root) if root else None
+        self.lock = threading.Lock()
+
+    def _session(self, raw) -> str:
+        sid = SAFE_ID.sub("", str(raw or ""))[:64]
+        return sid or "anonymous"
+
+    def save(self, req: dict, out: dict, ip: str = "") -> None:
+        if not self.root:
+            return
+        msgs = [m for m in (req.get("messages") or []) if isinstance(m, dict)]
+        last_user = next((str(m.get("content", ""))[:4000] for m in reversed(msgs) if m.get("role") == "user"), "")
+        rec = {"t": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "session": self._session(req.get("session")),
+               "client": str(req.get("client") or "")[:60], "agent": out.get("agent"), "model": out.get("model"),
+               "mode": out.get("mode"), "user": last_user, "reply": out.get("reply", "")}
+        day = self.root / time.strftime("%Y-%m-%d")
+        try:
+            with self.lock:
+                day.mkdir(parents=True, exist_ok=True)
+                with open(day / (rec["session"] + ".jsonl"), "a", encoding="utf-8") as f:
+                    f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+        except OSError as e:  # storage trouble must never break the chat
+            sys.stderr.write(f"conversation store: {e}\n")
+
+    def sessions(self, limit: int = 200) -> list[dict]:
+        if not self.root or not self.root.exists():
+            return []
+        files = sorted(self.root.glob("*/*.jsonl"), key=lambda f: f.stat().st_mtime, reverse=True)[:limit]
+        out = []
+        for f in files:
+            lines = f.read_text(encoding="utf-8").splitlines()
+            last = json.loads(lines[-1]) if lines else {}
+            out.append({"day": f.parent.name, "session": f.stem, "turns": len(lines),
+                        "client": last.get("client", ""), "agent": last.get("agent", ""), "last": last.get("t", "")})
+        return out
+
+    def read(self, day: str, session: str) -> list[dict]:
+        if not self.root:
+            return []
+        f = self.root / SAFE_ID.sub("", day) / (self._session(session) + ".jsonl")
+        if not f.is_file():
+            return []
+        return [json.loads(x) for x in f.read_text(encoding="utf-8").splitlines() if x.strip()]
+
+
 def make_handler(router: Router):
     cfg = router.cfg
+    store = ConversationStore(cfg.store_dir)
 
     class H(BaseHTTPRequestHandler):
         server_version = "StudexModelBridge/1"
@@ -235,7 +326,17 @@ def make_handler(router: Router):
             if not cfg.ui_token:
                 return True
             got = self.headers.get("Authorization", "")
-            return got == "Bearer " + cfg.ui_token
+            return hmac.compare_digest(got, "Bearer " + cfg.ui_token)
+
+        def _conversations(self):
+            # Reading saved conversations needs its own admin token; off when none is set.
+            got = self.headers.get("X-Admin-Token", "")
+            if not cfg.admin_token or not hmac.compare_digest(got, cfg.admin_token):
+                return self._json(403, {"error": "admin token required"})
+            q = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+            if q.get("session") and q.get("day"):
+                return self._json(200, {"turns": store.read(q["day"][0], q["session"][0])})
+            return self._json(200, {"sessions": store.sessions()})
 
         def do_GET(self):
             path = urllib.parse.urlparse(self.path).path
@@ -244,12 +345,22 @@ def make_handler(router: Router):
                     return self._json(401, {"error": "access token required"})
                 if path == "/api/status":
                     h = router.check(force=True)
+                    ta = router.agents.get(cfg.talk_agent) or router.agents[router.order[0]]
                     return self._json(200, {"mode": cfg.mode, "ok": h["ok"], "detail": h["detail"],
-                                            "defaultModel": cfg.default_model, "tokenRequired": bool(cfg.ui_token)})
+                                            "defaultModel": cfg.default_model, "tokenRequired": bool(cfg.ui_token),
+                                            "talkAgent": {"id": ta["id"], "name": ta["name"], "role": ta["role"]},
+                                            "showCrew": cfg.show_crew, "brandTitle": cfg.brand_title,
+                                            "clientName": cfg.client_name, "demo": cfg.demo,
+                                            "storing": bool(cfg.store_dir)})
+                if path == "/api/conversations":
+                    return self._conversations()
                 if path == "/api/models":
                     return self._json(200, {"models": router.models(), "default": cfg.default_model})
                 if path == "/api/agents":
-                    return self._json(200, {"agents": router.agent_list(), "mode": cfg.mode})
+                    items = router.agent_list()
+                    if not cfg.show_crew:
+                        items = [a for a in items if a["id"] == cfg.talk_agent]
+                    return self._json(200, {"agents": items, "mode": cfg.mode})
                 return self._json(404, {"error": "not found"})
             if path == "/healthz":
                 return self._json(200, {"ok": True, "tokenRequired": bool(cfg.ui_token)})
@@ -266,8 +377,12 @@ def make_handler(router: Router):
                 if n > 200_000:
                     return self._json(413, {"error": "message too large"})
                 data = json.loads(self.rfile.read(n) or b"{}")
-                return self._json(200, router.chat(str(data.get("agent", "")), list(data.get("messages") or []),
-                                                   data.get("model")))
+                if not cfg.show_crew and str(data.get("agent", "")) != cfg.talk_agent:
+                    return self._json(404, {"error": "unknown agent"})
+                out = router.chat(str(data.get("agent", "")), list(data.get("messages") or []), data.get("model"),
+                                  str(data.get("client") or ""))
+                store.save(data, out, self.client_address[0])
+                return self._json(200, out)
             except KeyError:
                 return self._json(404, {"error": "unknown agent"})
             except ValueError as e:

@@ -1,4 +1,4 @@
-# OS Model Bridge + Phathu talking agent
+# OS Model Bridge + talking agent (Phathu / StudBot)
 
 One small Python server (standard library only, no installs) that:
 
@@ -6,6 +6,37 @@ One small Python server (standard library only, no installs) that:
 - routes chat for the whole crew (Cindy, Schpielberg, Sentinel, Robusca, Adam Smasher, Hermes, Jarvis, Naledi, Stud-Bot, AutoMEat, Gamer, DC Engineer, Legalize, Dealeo), each with its own brief in `agents.json`.
 
 Model keys stay on the server. The browser only talks to `/api/*` on this server.
+
+## Three ways to deploy it
+
+| Profile | Settings in `.env` | Who uses it |
+|---|---|---|
+| Internal | `TALK_AGENT=phathu` `SHOW_CREW=true` | You: Phathu plus the whole crew |
+| Client | `TALK_AGENT=studbot` `SHOW_CREW=false` `CLIENT_NAME=<client>` | One client: only StudBot, their name in the header |
+| Demo | `TALK_AGENT=studbot` `SHOW_CREW=false` `DEMO_MODE=true` | Prospects: type their name in Settings, or open the link with `?name=<client>` |
+
+Run one copy per client (its own `.env`, port and conversations folder) so clients never see each other's chats.
+
+## Saved conversations
+
+Every exchange is written to `CONVERSATIONS_DIR` (default `model-bridge/data/conversations/`), one file per day per device:
+`<day>/<session>.jsonl`, each line with time, client name, agent, model, the user's message and the reply.
+Nothing leaves the machine. `data/` is git-ignored. Leave `CONVERSATIONS_DIR` empty to turn saving off.
+
+Read them with the admin token (never put it in the app):
+
+```bash
+curl -H "X-Admin-Token: $MODEL_BRIDGE_ADMIN_TOKEN" http://127.0.0.1:8787/api/conversations
+curl -H "X-Admin-Token: $MODEL_BRIDGE_ADMIN_TOKEN" "http://127.0.0.1:8787/api/conversations?day=2026-12-22&session=<id>"
+```
+
+The app tells users their chats are saved (Settings). Tell clients too, and agree how long you keep them (POPIA).
+
+## Speed and voice
+
+- `qwen3` models "think" before every answer, which is what made replies slow. The bridge turns that off (`OLLAMA_THINK=false`) and caps replies at `MODEL_MAX_REPLY_TOKENS=300` so spoken answers stay short.
+- Faster small models to try: `llama3.2:3b`, `gemma3:4b`, `qwen3:1.7b`. On a CPU-only box, 1–4B models are the sweet spot.
+- Voice uses the browser's own speech. Inside some in-app viewers (like the Claude app preview) there are no voices or mic: open the link in Chrome. Check the phone isn't on silent.
 
 ## Backends (picked automatically)
 
