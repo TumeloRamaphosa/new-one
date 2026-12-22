@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Studio HQ mockup (demo data)</title>
+<style>
+:root{--bg:#1A1411;--panel:#241a16;--panel2:#2e211b;--line:#55222e;--text:#E8DDBA;--dim:#a8997a;--amber:#F0A51E;--red:#A0182E;--green:#7FB069;--grey:#6b5f52;--cyan:#5fb3b3}
+*{box-sizing:border-box;border-radius:0!important}
+body{margin:0;background:var(--bg);color:var(--text);font:13px/1.5 'Space Mono',ui-monospace,Menlo,Consolas,monospace}
+h1,h2,h3,.big{font-family:'Bebas Neue',Impact,'Arial Narrow',sans-serif;font-weight:400;letter-spacing:1px;margin:0}
+h2{font-size:20px;color:var(--amber)}
+.top{display:flex;gap:14px;align-items:center;padding:10px 14px;border-bottom:2px solid var(--line);background:#140f0d;flex-wrap:wrap}
+.top h1{font-size:28px;color:var(--amber)}
+.chip{border:2px solid var(--line);padding:2px 8px;background:var(--panel)}
+.chip b{color:var(--amber)}
+.ring{width:34px;height:34px;background:conic-gradient(var(--amber) 0 62%,var(--panel2) 0);display:grid;place-items:center}
+.ring span{width:24px;height:24px;background:#140f0d;display:grid;place-items:center;font-size:10px}
+.grid{display:grid;grid-template-columns:210px 1fr 300px;grid-template-rows:auto auto auto;gap:10px;padding:10px}
+.panel{background:var(--panel);border:2px solid var(--line);padding:10px;min-width:0}
+.org .node{border-left:2px solid var(--line);margin-left:8px;padding:4px 0 4px 10px;display:flex;gap:8px;align-items:center}
+.org .node.root{border:none;margin:0;padding-left:0}
+.lamp{width:8px;height:8px;display:inline-block;flex:none}
+.on{background:var(--green)}.wait{background:var(--amber)}.stuck{background:var(--red)}.off{background:var(--grey)}
+.wall{display:grid;grid-template-columns:repeat(5,minmax(120px,1fr));gap:8px;overflow-x:auto}
+.col{background:var(--panel2);border:2px solid var(--line);padding:6px;min-height:150px}
+.col h3{font-size:16px;color:var(--dim);display:flex;justify-content:space-between}
+.card{background:#1d1512;border:2px solid #3a2a22;padding:6px;margin-top:6px;font-size:12px}
+.card .tag{font-size:10px;padding:0 4px;margin-right:4px;color:#140f0d}
+.t-pr{background:var(--amber)}.t-is{background:var(--cyan)}.t-ln{background:#9b8cff}.t-jr{background:#4f8fd8}.t-ac{background:var(--green)}
+.card .who{color:var(--dim);font-size:11px;margin-top:3px;display:flex;align-items:center;gap:4px}
+.floor{position:relative;height:230px;background:
+ repeating-linear-gradient(0deg,#2a1e18 0 15px,#261b16 15px 16px),repeating-linear-gradient(90deg,transparent 0 15px,#221812 15px 16px);overflow:hidden;image-rendering:pixelated}
+.desk{position:absolute;width:86px;height:58px}
+.desk .top{position:absolute;top:30px;left:0;width:86px;height:14px;background:#6b4a2e;border:2px solid #3a2414;padding:0}
+.desk .mon{position:absolute;top:6px;left:28px;width:30px;height:22px;background:#0e1a14;border:2px solid #3a3a3a}
+.desk .mon i{display:block;height:2px;margin:3px 2px 0;background:var(--green);opacity:.8}
+.desk .name{position:absolute;top:46px;left:0;width:86px;text-align:center;font-size:10px;color:var(--text)}
+.desk .lamp{position:absolute;top:0;left:70px}
+.bot{position:absolute;image-rendering:pixelated}
+.bubble{position:absolute;background:var(--text);color:#140f0d;font-size:10px;padding:1px 4px;white-space:nowrap}
+.podium .item{border:2px solid var(--line);background:var(--panel2);padding:8px;margin-top:8px}
+.podium .item .k{font-family:'Bebas Neue',Impact,sans-serif;font-size:15px;color:var(--amber)}
+.btn{font:inherit;font-size:12px;background:#140f0d;color:var(--text);border:2px solid var(--amber);padding:3px 10px;cursor:pointer;margin:6px 6px 0 0}
+.btn.primary{background:var(--amber);color:#140f0d}
+.diff{font-size:11px;background:#120d0b;border:2px solid #3a2a22;padding:4px;margin-top:6px;white-space:pre;overflow-x:auto}
+.add{color:var(--green)}.del{color:#e0667a}
+.bottom{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.feed div{border-top:1px solid var(--line);padding:5px 0;font-size:12px}
+.feed .src{color:var(--amber)}
+.term{background:#0d0a09;border:2px solid #3a2a22;padding:6px;font-size:11px;height:150px;overflow:auto;color:#cfe8cf}
+.term .p{color:var(--amber)}
+.tabs{display:none}
+.note{padding:0 14px 14px;color:var(--dim);font-size:11px}
+@media (max-width:900px){
+ .grid{grid-template-columns:1fr}.bottom{grid-template-columns:1fr}
+ .tabs{display:flex;position:sticky;top:0;z-index:2;background:#140f0d;border-bottom:2px solid var(--line);overflow-x:auto}
+ .tabs button{font:inherit;background:none;border:none;color:var(--dim);padding:8px 10px;cursor:pointer;white-space:nowrap}
+ .tabs button.sel{color:var(--amber);box-shadow:inset 0 -3px var(--amber)}
+ [data-tab]{display:none}[data-tab].show{display:block}
+ .bottom [data-tab].show{display:block}
+}
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>STUDEX // STUDIO HQ</h1>
+  <span class="chip">Company <b id="co">Studex Meat ▾</b></span>
+  <span class="ring" title="Goal progress"><span>62%</span></span>
+  <span class="chip">Goal: <b>Braai season store live</b></span>
+  <span class="chip">Needs you <b>3</b></span>
+  <span class="chip">Spend today <b>$4.20</b></span>
+  <span class="chip">Demo data</span>
+</div>
+<nav class="tabs" id="tabs"></nav>
+
+<div class="grid">
+  <section class="panel org" data-tab="Org">
+    <h2>Org chart</h2>
+    <div class="node root"><span class="lamp on"></span>CEO · Robusca</div>
+    <div class="node"><span class="lamp on"></span>Lead · Claude Code</div>
+    <div class="node"><span class="lamp on"></span>Builder · Codex</div>
+    <div class="node"><span class="lamp wait"></span>Builder · Bolt</div>
+    <div class="node"><span class="lamp on"></span>Research · Kimi Operator</div>
+    <div class="node"><span class="lamp stuck"></span>Content · Naledi</div>
+    <div class="node"><span class="lamp off"></span>Sales · Hermes</div>
+    <h2 style="margin-top:10px">Goals</h2>
+    <div class="card">Braai season store live <div class="who">62% · 8 of 13 tasks</div></div>
+    <div class="card">Coffee on the store <div class="who">20% · 2 of 10 tasks</div></div>
+  </section>
+
+  <section class="panel" data-tab="Wall">
+    <h2>Task wall</h2>
+    <div class="wall" id="wall"></div>
+    <h2 style="margin-top:12px">Studio floor</h2>
+    <div class="floor" id="floor"></div>
+  </section>
+
+  <section class="panel podium" data-tab="Needs you">
+    <h2>Needs you</h2>
+    <div class="item"><div class="k">Question · Claude Code</div>Which product photo goes first on the Wagyu page: the braai shot or the pack shot?
+      <div><button class="btn">Braai shot</button><button class="btn">Pack shot</button></div></div>
+    <div class="item"><div class="k">Permission · Codex</div>Run <code>npm install</code> in its worktree (network access).
+      <div><button class="btn primary">Allow once</button><button class="btn">Deny</button></div></div>
+    <div class="item"><div class="k">Merge review · Bolt</div>Task: fix price rounding on the cart page. Tests pass. Lead review: looks good.
+<div class="diff"><span class="del">- return Math.round(total)</span>
+<span class="add">+ return Math.round(total * 100) / 100</span></div>
+      <div><button class="btn primary">Merge</button><button class="btn">Send back</button></div></div>
+  </section>
+
+  <div class="bottom">
+    <section class="panel feed" data-tab="Vault"><h2>Vault notes · Obsidian</h2>
+      <div><span class="src">Neuromancer/Command Centre</span> · plan for this week updated</div>
+      <div><span class="src">Neuromancer/Agent Board</span> · 3 agents checked in</div>
+      <div><span class="src">Skol/Kubernetes</span> · lesson 7 notes</div>
+    </section>
+    <section class="panel feed" data-tab="Slack"><h2>Slack feed</h2>
+      <div><span class="src">#agents-status</span> · Codex: started cart rounding fix</div>
+      <div><span class="src">#agents-status</span> · Kimi Operator: supplier list ready for review</div>
+      <div><span class="src">mention</span> · Naledi is waiting on a brand photo</div>
+    </section>
+    <section class="panel" data-tab="Terminals"><h2>Terminal chats · Herdr</h2>
+      <div class="term">
+<div><span class="p">codex@worktree-bolt $</span> npm test</div>
+<div>✓ cart rounding (12 ms)</div>
+<div>✓ checkout total (8 ms)</div>
+<div><span class="p">claude@lead $</span> review agentcraft/bolt/cart-rounding</div>
+<div>Lead: change is small and covered by tests. Ready for your merge.</div>
+      </div>
+    </section>
+  </div>
+</div>
+<p class="note">Mockup only. Paperclip is the engine (companies, org chart, goals, budgets). AgentCraft supplies the task wall, studio floor, questions and merge review. Card tags: PR and Issue from GitHub, Linear, Jira (planned), AgentCraft. Original pixel bots; no real data.</p>
+
+<script>
+// Task wall
+const cols={Inbox:[["is","Issue","Add Halaal badge to product cards","Hermes","off"],["jr","Jira","Supplier onboarding form (planned)","—","off"]],
+Ready:[["ln","Linear","DEV: coffee product import","Kimi Operator","on"]],
+Doing:[["ac","AgentCraft","Cart price rounding","Bolt","on"],["ac","AgentCraft","Wagyu page copy","Claude Code","wait"]],
+Review:[["pr","PR","Draft PR: Studio HQ design","Claude Code","wait"]],
+Done:[["pr","PR","Store homepage cleanup","Codex","on"]]};
+const tagc={pr:"t-pr",is:"t-is",ln:"t-ln",jr:"t-jr",ac:"t-ac"};
+const wall=document.getElementById('wall');
+for(const [name,cards] of Object.entries(cols)){
+  const c=document.createElement('div');c.className='col';
+  c.innerHTML=`<h3><span>${name}</span><span>${cards.length}</span></h3>`+cards.map(([t,l,txt,who,st])=>
+   `<div class="card"><span class="tag ${tagc[t]}">${l}</span>${txt}<div class="who"><span class="lamp ${st}"></span>${who}</div></div>`).join('');
+  wall.appendChild(c);
+}
+// Original pixel bot: 10x12 grid. . empty, A antenna, H head, V visor, B body, L legs
+const BOT=["....AA....","....AA....","..HHHHHH..",".HHHHHHHH.",".HVVVVVVH.",".HVVVVVVH.",".HHHHHHHH.","..BBBBBB..",".BBBBBBBB.",".BBBBBBBB.","..LL..LL..","..LL..LL.."];
+function bot(color,px=3){
+  const shadows=[];BOT.forEach((row,y)=>[...row].forEach((ch,x)=>{
+    const col={A:'#E8DDBA',H:color,V:'#0e1a14',B:color,L:'#3a2a22'}[ch];
+    if(col) shadows.push(`${x*px}px ${y*px}px 0 ${col}`);}));
+  const d=document.createElement('div');d.className='bot';
+  d.style.cssText=`width:${px}px;height:${px}px;box-shadow:${shadows.join(',')}`;return d;
+}
+const floor=document.getElementById('floor');
+const agents=[["Claude Code","#F0A51E","wait","Question!"],["Codex","#7FB069","on","npm test"],["Bolt","#5fb3b3","wait","Merge?"],["Kimi Operator","#9b8cff","on",""],["Naledi","#e0667a","stuck","Stuck"],["Hermes","#6b5f52","off",""]];
+agents.forEach(([n,c,st,say],i)=>{
+  const x=16+(i%3)*150,y=14+Math.floor(i/3)*108;
+  const d=document.createElement('div');d.className='desk';d.style.left=x+'px';d.style.top=y+'px';
+  d.innerHTML=`<span class="lamp ${st}"></span><div class="mon"><i></i><i style="width:60%"></i><i style="width:40%"></i></div><div class="top"></div><div class="name">${n}</div>`;
+  floor.appendChild(d);
+  const b=bot(c);b.style.left=(x+92)+'px';b.style.top=(y+14)+'px';floor.appendChild(b);
+  if(say){const s=document.createElement('div');s.className='bubble';s.textContent=say;s.style.left=(x+90)+'px';s.style.top=(y-2)+'px';floor.appendChild(s);}
+});
+// Phone tabs
+const tabs=document.getElementById('tabs'),parts=[...document.querySelectorAll('[data-tab]')];
+const order=["Wall","Needs you","Org","Vault","Slack","Terminals"];
+order.forEach((t,i)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>show(t);tabs.appendChild(b);});
+function show(t){parts.forEach(p=>p.classList.toggle('show',p.dataset.tab===t));[...tabs.children].forEach(b=>b.classList.toggle('sel',b.textContent===t));}
+show("Wall");
+</script>
+</body>
+</html>
