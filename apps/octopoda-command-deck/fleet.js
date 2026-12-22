@@ -7,6 +7,8 @@ let fleetSnapshot=readLocal(fleetStore,{nodes:[],sessions:[]}), operatorEndpoint
 let fleetNotice="", operatorNotice="";
 const workspaces=[
  {id:"openrig",name:"OpenRig Studio",kind:"Teams & agent chats",icon:"OR",docs:"https://github.com/mvschwarz/openrig",hint:"Use the private Studio web URL from your rig host. Studio itself does not provide sign-in; keep it behind authenticated private access."},
+ {id:"paperclip",name:"Paperclip",kind:"Company and ticket orchestration",icon:"PC",docs:"https://github.com/paperclipai/paperclip",hint:"Open the authenticated private Paperclip instance. The health panel checks reachability only; ticket synchronization requires a verified adapter."},
+ {id:"starnet",name:"StarNet",kind:"Live station and scoped agent runs",icon:"SN",docs:"https://github.com/androoAGI/starnet",hint:"Open your approved private station endpoint. Do not share pairing links or API keys; station state is verified separately."},
  {id:"herdr",name:"Herdr terminals",kind:"Persistent panes & sessions",icon:"HD",docs:"https://herdr.dev/",hint:"Herdr runs on the machine. An authenticated SSH or web-terminal gateway is required for browser access."},
  {id:"obsidian",name:"Obsidian memory",kind:"Vault & knowledge",icon:"OB",docs:"https://obsidian.md/",hint:"Open your own authorized vault viewer or a private notes gateway. Do not expose an entire vault."},
  {id:"orgo",name:"Orgo / ORCA workspace",kind:"Cloud computer & chats",icon:"OC",docs:"https://www.orgo.ai/",hint:"Confirm whether this is your Orgo.ai cloud computer or a separate ORCA service. Save your actual private workspace URL."},
