@@ -12,6 +12,12 @@ h1,h2,h3,.big{font-family:'Bebas Neue',Impact,'Arial Narrow',sans-serif;font-wei
 h2{font-size:20px;color:var(--amber)}
 .hero{background:#000;border-bottom:2px solid var(--line);text-align:center}
 .hero img{display:block;width:100%;max-width:1240px;height:clamp(150px,26vw,320px);object-fit:cover;margin:0 auto}
+.rooms{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.room h2 small{font:11px 'Space Mono',monospace;color:var(--dim);margin-left:6px}
+.room .row{display:flex;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding:5px 0;font-size:12px}
+.room .ok{color:var(--green)}.room .pend{color:var(--amber)}
+.room .agent{display:flex;gap:8px;align-items:center;margin-top:8px;background:var(--panel2);border:2px solid var(--line);padding:6px;font-size:12px}
+@media (max-width:900px){.rooms{grid-template-columns:1fr}}
 .top{display:flex;gap:14px;align-items:center;padding:10px 14px;border-bottom:2px solid var(--line);background:#140f0d;flex-wrap:wrap}
 .top h1{font-size:28px;color:var(--amber)}
 .chip{border:2px solid var(--line);padding:2px 8px;background:var(--panel)}
@@ -132,6 +138,20 @@ h2{font-size:20px;color:var(--amber)}
       </div>
     </section>
   </div>
+  <div class="rooms">
+    <section class="panel room" data-tab="Clients"><h2>Client room · Ryde VIP<small>client portal view</small></h2>
+      <div class="row"><span>Airport pickup, VIP sedan</span><span class="ok">Booked</span></div>
+      <div class="row"><span>City transfer, 3 hours</span><span class="pend">Awaiting payment</span></div>
+      <div class="row"><span>SOL payment check</span><span class="ok">Confirmed on chain</span></div>
+      <div class="agent"><span class="lamp on"></span>StudBot is live · "Your driver is confirmed for the pickup."</div>
+    </section>
+    <section class="panel room" data-tab="Clients"><h2>Partner room · Crypto payments<small>devnet test</small></h2>
+      <div class="row"><span>Create test payment request</span><span class="ok">Done</span></div>
+      <div class="row"><span>Pay from devnet wallet</span><span class="ok">Done</span></div>
+      <div class="row"><span>Page confirms payment by itself</span><span class="pend">Testing</span></div>
+      <div class="agent"><span class="lamp on"></span>Hermes agent in the room · "Devnet payment seen, checking the receipt."</div>
+    </section>
+  </div>
 </div>
 <p class="note">Mockup only. Paperclip is the engine (companies, org chart, goals, budgets). AgentCraft supplies the task wall, studio floor, questions and merge review. Card tags: PR and Issue from GitHub, Linear, Jira (planned), AgentCraft. Original pixel bots; no real data.</p>
 
@@ -171,7 +191,7 @@ agents.forEach(([n,c,st,say],i)=>{
 });
 // Phone tabs
 const tabs=document.getElementById('tabs'),parts=[...document.querySelectorAll('[data-tab]')];
-const order=["Wall","Needs you","Org","Vault","Slack","Terminals"];
+const order=["Wall","Needs you","Org","Clients","Vault","Slack","Terminals"];
 order.forEach((t,i)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>show(t);tabs.appendChild(b);});
 function show(t){parts.forEach(p=>p.classList.toggle('show',p.dataset.tab===t));[...tabs.children].forEach(b=>b.classList.toggle('sel',b.textContent===t));}
 show("Wall");

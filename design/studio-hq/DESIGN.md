@@ -45,7 +45,7 @@ approval, and that PR is what the Paperclip task points to.
 +---------------------------------+----------------------------------------+
 ```
 
-On a phone the same parts become tabs: Wall, Studio, Needs you, Vault, Slack, Terminals.
+On a phone the same parts become tabs: Wall, Studio, Needs you, Clients, Vault, Slack, Terminals.
 
 ## Where each card comes from
 
@@ -62,6 +62,17 @@ On a phone the same parts become tabs: Wall, Studio, Needs you, Vault, Slack, Te
 | Slack | Feed panel: agent status posts and mentions | Read first, posting later on approval | Planned |
 
 Nothing is connected by this PR. No accounts, tickets or settings are changed.
+
+## Client rooms
+
+Each client or partner gets a room, like a client portal, that shows only their own work.
+
+- **Ryde VIP client room:** their Ryde bookings, the status of each SOL payment (the page confirms
+  the payment by itself), and their StudBot live in the room.
+- **Crypto payments partner room:** the partner tests the payment flow on Solana devnet, with their
+  Hermes agent in the room.
+
+Real names, wallets and amounts never go in this public repo. Rooms in the mockup use demo data.
 
 ## Pixel reskin
 
