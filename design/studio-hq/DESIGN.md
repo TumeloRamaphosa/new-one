@@ -29,6 +29,8 @@ approval, and that PR is what the Paperclip task points to.
 
 ```
 +--------------------------------------------------------------------------+
+|        STUDBOT BANNER  +  STUDEX GLOBAL MARKETS LOGO (full width)          |
++--------------------------------------------------------------------------+
 | COMPANY ▾  | Goal ring  | Needs you (3) | Spend today | Search  | You     |
 +------------+-------------------------------------------+----------------+
 | ORG CHART  | TASK WALL                                 | NEEDS YOU      |
@@ -62,6 +64,10 @@ On a phone the same parts become tabs: Wall, Studio, Needs you, Vault, Slack, Te
 Nothing is connected by this PR. No accounts, tickets or settings are changed.
 
 ## Pixel reskin
+
+The top of the dashboard carries the big StudBot banner with the Studex Global Markets logo
+(`images/studbot-official.jpg`, the existing StudBot art, not a new logo).
+
 
 The look follows the Droid Factory dashboard on the `droid-dashboard` branch:
 

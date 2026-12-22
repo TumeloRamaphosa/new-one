@@ -10,6 +10,8 @@
 body{margin:0;background:var(--bg);color:var(--text);font:13px/1.5 'Space Mono',ui-monospace,Menlo,Consolas,monospace}
 h1,h2,h3,.big{font-family:'Bebas Neue',Impact,'Arial Narrow',sans-serif;font-weight:400;letter-spacing:1px;margin:0}
 h2{font-size:20px;color:var(--amber)}
+.hero{background:#000;border-bottom:2px solid var(--line);text-align:center}
+.hero img{display:block;width:100%;max-width:1240px;height:clamp(150px,26vw,320px);object-fit:cover;margin:0 auto}
 .top{display:flex;gap:14px;align-items:center;padding:10px 14px;border-bottom:2px solid var(--line);background:#140f0d;flex-wrap:wrap}
 .top h1{font-size:28px;color:var(--amber)}
 .chip{border:2px solid var(--line);padding:2px 8px;background:var(--panel)}
@@ -63,6 +65,7 @@ h2{font-size:20px;color:var(--amber)}
 </style>
 </head>
 <body>
+<header class="hero"><img src="images/studbot-official.jpg" alt="StudBot and the Studex Global Markets logo"></header>
 <div class="top">
   <h1>STUDEX // STUDIO HQ</h1>
   <span class="chip">Company <b id="co">Studex Meat ▾</b></span>
