@@ -30,6 +30,7 @@ h2{font-size:20px;color:var(--amber)}
 .org .node.root{border:none;margin:0;padding-left:0}
 .lamp{width:8px;height:8px;display:inline-block;flex:none}
 .on{background:var(--green)}.wait{background:var(--amber)}.stuck{background:var(--red)}.off{background:var(--grey)}
+.roomlist{display:grid;grid-template-columns:1fr 1fr;gap:4px;font-size:11px}.roomlist span{display:flex;gap:5px;align-items:center;background:var(--panel2);border:1px solid var(--line);padding:2px 5px}
 .wall{display:grid;grid-template-columns:repeat(5,minmax(120px,1fr));gap:8px;overflow-x:auto}
 .col{background:var(--panel2);border:2px solid var(--line);padding:6px;min-height:150px}
 .col h3{font-size:16px;color:var(--dim);display:flex;justify-content:space-between}
@@ -86,13 +87,15 @@ h2{font-size:20px;color:var(--amber)}
 <div class="grid">
   <section class="panel org" data-tab="Org">
     <h2>Org chart</h2>
-    <div class="node root"><span class="lamp on"></span>CEO · Robusca</div>
-    <div class="node"><span class="lamp on"></span>Lead · Claude Code</div>
+    <div class="node root"><span class="lamp on"></span>Chief of staff · Robusca</div>
+    <div class="node"><span class="lamp on"></span>Architect, Critic · Claude</div>
     <div class="node"><span class="lamp on"></span>Builder · Codex</div>
-    <div class="node"><span class="lamp wait"></span>Builder · Bolt</div>
-    <div class="node"><span class="lamp on"></span>Research · Kimi Operator</div>
-    <div class="node"><span class="lamp stuck"></span>Content · Naledi</div>
-    <div class="node"><span class="lamp off"></span>Sales · Hermes</div>
+    <div class="node"><span class="lamp on"></span>Researcher · Kimi</div>
+    <div class="node"><span class="lamp stuck"></span>Creator, Marketer · Naledi</div>
+    <div class="node"><span class="lamp wait"></span>Operator · Orca</div>
+    <div class="node"><span class="lamp off"></span>Sales, Memory · Hermes</div>
+    <h2 style="margin-top:10px">Rooms</h2>
+    <div class="roomlist"><span><i class="lamp on"></i>Factory</span><span><i class="lamp wait"></i>Call centre</span><span><i class="lamp on"></i>Clients</span><span><i class="lamp on"></i>Security</span><span><i class="lamp on"></i>Ops</span><span><i class="lamp on"></i>Brain</span><span><i class="lamp wait"></i>Fleet</span><span><i class="lamp off"></i>Comms</span></div>
     <h2 style="margin-top:10px">Goals</h2>
     <div class="card">Braai season store live <div class="who">62% · 8 of 13 tasks</div></div>
     <div class="card">Coffee on the store <div class="who">20% · 2 of 10 tasks</div></div>
@@ -107,11 +110,11 @@ h2{font-size:20px;color:var(--amber)}
 
   <section class="panel podium" data-tab="Needs you">
     <h2>Needs you</h2>
-    <div class="item"><div class="k">Question · Claude Code</div>Which product photo goes first on the Wagyu page: the braai shot or the pack shot?
+    <div class="item"><div class="k">Question · Claude</div>Which product photo goes first on the Wagyu page: the braai shot or the pack shot?
       <div><button class="btn">Braai shot</button><button class="btn">Pack shot</button></div></div>
     <div class="item"><div class="k">Permission · Codex</div>Run <code>npm install</code> in its worktree (network access).
       <div><button class="btn primary">Allow once</button><button class="btn">Deny</button></div></div>
-    <div class="item"><div class="k">Merge review · Bolt</div>Task: fix price rounding on the cart page. Tests pass. Lead review: looks good.
+    <div class="item"><div class="k">Merge review · Codex</div>Task: fix price rounding on the cart page. Tests pass. Lead review: looks good.
 <div class="diff"><span class="del">- return Math.round(total)</span>
 <span class="add">+ return Math.round(total * 100) / 100</span></div>
       <div><button class="btn primary">Merge</button><button class="btn">Send back</button></div></div>
@@ -125,15 +128,15 @@ h2{font-size:20px;color:var(--amber)}
     </section>
     <section class="panel feed" data-tab="Slack"><h2>Slack feed</h2>
       <div><span class="src">#agents-status</span> · Codex: started cart rounding fix</div>
-      <div><span class="src">#agents-status</span> · Kimi Operator: supplier list ready for review</div>
+      <div><span class="src">#agents-status</span> · Kimi: supplier list ready for review</div>
       <div><span class="src">mention</span> · Naledi is waiting on a brand photo</div>
     </section>
     <section class="panel" data-tab="Terminals"><h2>Terminal chats · Herdr</h2>
       <div class="term">
-<div><span class="p">codex@worktree-bolt $</span> npm test</div>
+<div><span class="p">codex@worktree-cart $</span> npm test</div>
 <div>✓ cart rounding (12 ms)</div>
 <div>✓ checkout total (8 ms)</div>
-<div><span class="p">claude@lead $</span> review agentcraft/bolt/cart-rounding</div>
+<div><span class="p">claude@lead $</span> review agentcraft/codex/cart-rounding</div>
 <div>Lead: change is small and covered by tests. Ready for your merge.</div>
       </div>
     </section>
@@ -143,13 +146,27 @@ h2{font-size:20px;color:var(--amber)}
       <div class="row"><span>Airport pickup, VIP sedan</span><span class="ok">Booked</span></div>
       <div class="row"><span>City transfer, 3 hours</span><span class="pend">Awaiting payment</span></div>
       <div class="row"><span>SOL payment check</span><span class="ok">Confirmed on chain</span></div>
+      <div class="row"><span>Monthly plan (SOL, new reference each month)</span><span class="ok">Paid this month</span></div>
       <div class="agent"><span class="lamp on"></span>StudBot is live · "Your driver is confirmed for the pickup."</div>
     </section>
     <section class="panel room" data-tab="Clients"><h2>Partner room · Crypto payments<small>devnet test</small></h2>
       <div class="row"><span>Create test payment request</span><span class="ok">Done</span></div>
       <div class="row"><span>Pay from devnet wallet</span><span class="ok">Done</span></div>
       <div class="row"><span>Page confirms payment by itself</span><span class="pend">Testing</span></div>
+      <div class="row"><span>Monthly plan request (devnet)</span><span class="pend">Next test</span></div>
       <div class="agent"><span class="lamp on"></span>Hermes agent in the room · "Devnet payment seen, checking the receipt."</div>
+    </section>
+    <section class="panel room" data-tab="Clients"><h2>Client call list<small>read live from Notion</small></h2>
+      <div class="row"><span>Demo client A · Ryde VIP</span><span class="pend">Call plan needs Tumi</span></div>
+      <div class="row"><span>Demo client B · Coffee</span><span class="ok">Approved this week</span></div>
+      <div class="row"><span>Demo client C · Global Markets</span><span>Not this week</span></div>
+      <div class="agent"><span class="lamp wait"></span>No agent calls or messages a client until the week's list is approved.</div>
+    </section>
+    <section class="panel room" data-tab="Clients"><h2>Subscriptions<small>monthly plans</small></h2>
+      <div class="row"><span>Card clients · Shopify Subscriptions</span><span class="ok">3 active</span></div>
+      <div class="row"><span>Crypto clients · monthly SOL request</span><span class="ok">1 paid</span><span class="pend">1 due</span></div>
+      <div class="row"><span>Billing engine · Lago</span><span>Planned</span></div>
+      <div class="agent"><span class="lamp on"></span>Each client room shows its own plan status.</div>
     </section>
   </div>
 </div>
@@ -158,10 +175,10 @@ h2{font-size:20px;color:var(--amber)}
 <script>
 // Task wall
 const cols={Inbox:[["is","Issue","Add Halaal badge to product cards","Hermes","off"],["jr","Jira","Supplier onboarding form (planned)","—","off"]],
-Ready:[["ln","Linear","DEV: coffee product import","Kimi Operator","on"]],
-Doing:[["ac","AgentCraft","Cart price rounding","Bolt","on"],["ac","AgentCraft","Wagyu page copy","Claude Code","wait"]],
-Review:[["pr","PR","Draft PR: Studio HQ design","Claude Code","wait"]],
-Done:[["pr","PR","Store homepage cleanup","Codex","on"]]};
+Ready:[["ln","Linear","DEV: coffee product import","Kimi","on"]],
+Doing:[["ac","AgentCraft","Wagyu page copy","Claude","on"],["ln","Linear","DEV: monthly SOL request","Codex","on"]],
+"Needs Tumi":[["pr","PR","Draft PR: Studio HQ design","Claude","wait"],["ac","AgentCraft","Merge: cart price rounding","Codex","wait"]],
+Done:[["pr","PR","Store homepage cleanup","Codex","on"],["ac","AgentCraft","Cart price rounding","Codex","on"]]};
 const tagc={pr:"t-pr",is:"t-is",ln:"t-ln",jr:"t-jr",ac:"t-ac"};
 const wall=document.getElementById('wall');
 for(const [name,cards] of Object.entries(cols)){
@@ -180,7 +197,7 @@ function bot(color,px=3){
   d.style.cssText=`width:${px}px;height:${px}px;box-shadow:${shadows.join(',')}`;return d;
 }
 const floor=document.getElementById('floor');
-const agents=[["Claude Code","#F0A51E","wait","Question!"],["Codex","#7FB069","on","npm test"],["Bolt","#5fb3b3","wait","Merge?"],["Kimi Operator","#9b8cff","on",""],["Naledi","#e0667a","stuck","Stuck"],["Hermes","#6b5f52","off",""]];
+const agents=[["Claude","#F0A51E","wait","Question!"],["Codex","#7FB069","wait","Merge?"],["Orca","#5fb3b3","on","npm test"],["Kimi","#9b8cff","on",""],["Naledi","#e0667a","stuck","Stuck"],["Hermes","#6b5f52","off",""]];
 agents.forEach(([n,c,st,say],i)=>{
   const x=16+(i%3)*150,y=14+Math.floor(i/3)*108;
   const d=document.createElement('div');d.className='desk';d.style.left=x+'px';d.style.top=y+'px';

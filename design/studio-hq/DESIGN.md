@@ -34,7 +34,7 @@ approval, and that PR is what the Paperclip task points to.
 | COMPANY ▾  | Goal ring  | Needs you (3) | Spend today | Search  | You     |
 +------------+-------------------------------------------+----------------+
 | ORG CHART  | TASK WALL                                 | NEEDS YOU      |
-| CEO        | Inbox | Ready | Doing | Review | Done     | Questions      |
+| CEO        | Inbox | Ready | Doing | Needs Tumi | Done | Questions      |
 |  ├ Lead    |  cards tagged: PR, Issue, Linear, Jira    | Permissions    |
 |  ├ Builder |                                           | Merge review   |
 |  └ ...     +-------------------------------------------+  (diff)        |
@@ -51,7 +51,7 @@ On a phone the same parts become tabs: Wall, Studio, Needs you, Clients, Vault, 
 
 | Source | Shows as | Direction | Status |
 |---|---|---|---|
-| `new-one` pull requests | Task in Review, links to the PR | GitHub to Paperclip | Planned |
+| `new-one` pull requests | Task in Needs Tumi, links to the PR | GitHub to Paperclip | Planned |
 | `new-one` issues | Task in Inbox | GitHub to Paperclip | Planned |
 | AgentCraft tasks | Cards on the Task Wall, agent at a desk | Foreman to Paperclip | Planned |
 | AgentCraft decisions | Needs you: question, permission, merge | Foreman to Paperclip | Planned |
@@ -62,6 +62,34 @@ On a phone the same parts become tabs: Wall, Studio, Needs you, Clients, Vault, 
 | Slack | Feed panel: agent status posts and mentions | Read first, posting later on approval | Planned |
 
 Nothing is connected by this PR. No accounts, tickets or settings are changed.
+
+## Work board, crew and rooms (from the Orca Wolf pod)
+
+- **Board flow:** Inbox → Ready → Doing → Needs Tumi → Done. Nothing in Needs Tumi runs until
+  Tumi approves it: anything that spends money, deploys, or contacts a client. AgentCraft merges
+  and new-one PRs land in Needs Tumi.
+- **Crew:** Robusca is chief of staff and splits each objective into at most 6 tasks. Architect and
+  Critic = Claude, Builder = Codex, Researcher = Kimi, Creator and Marketer = Naledi,
+  Operator = Orca, Sales and Memory = Hermes.
+- **Rooms:** Factory, Call centre, Clients, Security, Ops, Brain, Fleet, Comms. Agents pick up Ready
+  cards in their own room and post progress on the card.
+
+## Client call list
+
+The dashboard reads the Client Call List live from Notion at runtime, through a Notion connector
+with read-only access. No client names or numbers are stored in this repo; the mockup shows demo
+rows only. No agent calls or messages a client until the week's list is approved.
+
+## Subscriptions (monthly plans)
+
+| Clients | How they pay monthly | Cost |
+|---|---|---|
+| Card | Shopify's Subscriptions app | Free (Recharge is the paid option) |
+| Crypto | Our own monthly SOL request: a fresh Solana Pay reference each month, checked by the same payment confirmer as the Ryde page | Free |
+| Billing engine | [Lago](https://github.com/getlago/lago), open source, tracks plans and invoices for both | Free self-hosted |
+
+Each client room shows its own plan status (paid, due, failed). Design only: no store or billing
+system is changed by this PR.
 
 ## Client rooms
 
@@ -102,6 +130,7 @@ The agents in the mockup are original pixel bots. AgentCraft's own characters ar
 4. Pixel theme fork of Paperclip's UI.
 5. Linear DEV sync, then Jira once its connector works.
 6. Vault notes, Slack feed and Herdr terminal panels, read only.
+7. Client call list read live from Notion, then subscriptions (Shopify Subscriptions, monthly SOL request, Lago).
 
 ## Open questions
 
