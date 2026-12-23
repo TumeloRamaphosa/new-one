@@ -1,4 +1,4 @@
-// Crew views: a live space-hangar room, the company org chart, a Herdr-style terminal, and hangar sound.
+// Crew views: an isometric ops-floor room, the company org chart, a Herdr-style terminal, and hangar sound.
 // Everything here is drawn and synthesised in the browser: no images, no sound files.
 (() => {
   "use strict";
@@ -127,125 +127,230 @@
     },
   };
 
-  // ------------------------------------------------------------------ the room: an active space hangar
-  const W = 240, HT = 150, FLOOR = 74;
-  const ROOM = { cv: null, off: null, oc: null, bots: [], stars: [], t: 0, raf: 0, shake: 0, sparks: [], ship: null, crane: 40, craneDir: 1 };
-  const DESKS = [
-    { x: 40, y: 96 }, { x: 96, y: 92 }, { x: 150, y: 96 }, { x: 204, y: 92 }, { x: 70, y: 126 }, { x: 128, y: 130 }, { x: 186, y: 126 },
+  // ------------------------------------------------------------------ the room: isometric ops floor (data-centre style)
+  // Night ops floor: back walls with big displays (one shows the live mech hangar feed), server racks with teal
+  // screens, amber cable runs with data pulses, department desks with monitors, agents at work or walking the floor.
+  const GW = 16, GH = 12, WALL = 4.2;
+  const ROOM = { cv: null, ctx: null, st: null, bots: [], t: 0, raf: 0, shake: 0, g: null, img: {}, pulses: [], cables: [], desks: [] };
+  const MECH_SRC = (window.PHATHU_MECHS || ["img/hangar-mech.jpg"]);
+  const ZONES = [
+    { gx: 1.0, gy: 1.3 }, { gx: 12.3, gy: 1.2 }, { gx: 12.3, gy: 7.6 }, { gx: 1.0, gy: 5.2 }, { gx: 4.4, gy: 9.4 }, { gx: 8.4, gy: 9.6 }, { gx: 1.0, gy: 9.4 },
   ];
-  const SPOTS = [{ x: 22, y: 86, label: "mech bay" }, { x: 222, y: 86, label: "mech bay" }, { x: 120, y: 80, label: "briefing" }, { x: 226, y: 138, label: "coffee" }];
+  const RACKS = [[6.0, 3.2], [7.05, 3.2], [8.1, 3.2], [9.15, 3.2], [10.2, 3.2], [7.0, 5.4], [8.05, 5.4], [9.1, 5.4]];
   function rnd(a, b) { return a + Math.random() * (b - a); }
+  function geom() {
+    const cw = ROOM.cv.width, TW = (2 * cw / (GW + GH)) * 0.96, TH = TW / 2;
+    const ox = (cw - (GW + GH) * TW / 2) / 2 + GH * TW / 2, oy = WALL * TH + TH * 0.8;
+    return { TW, TH, ox, oy, h: oy + (GW + GH) * TH / 2 + TH * 0.6 };
+  }
+  function P(gx, gy, z = 0) { const g = ROOM.g; return [g.ox + (gx - gy) * g.TW / 2, g.oy + (gx + gy) * g.TH / 2 - z * g.TH]; }
+  function poly(c, pts, fill, stroke) { c.beginPath(); pts.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.closePath(); if (fill) { c.fillStyle = fill; c.fill(); } if (stroke) { c.strokeStyle = stroke; c.stroke(); } }
+  // Map a unit square onto a plane given by origin p0 and edge points pu (u=1) and pv (v=1); draw in w×h units.
+  function plane(c, p0, pu, pv, w, h, draw) {
+    c.save(); c.setTransform((pu[0] - p0[0]) / w, (pu[1] - p0[1]) / w, (pv[0] - p0[0]) / h, (pv[1] - p0[1]) / h, p0[0], p0[1]);
+    draw(c); c.restore();
+  }
+  function box(c, gx, gy, w, d, h, top, left, right, edge) {
+    poly(c, [P(gx, gy + d), P(gx + w, gy + d), P(gx + w, gy + d, h), P(gx, gy + d, h)], left, edge);
+    poly(c, [P(gx + w, gy), P(gx + w, gy + d), P(gx + w, gy + d, h), P(gx + w, gy, h)], right, edge);
+    poly(c, [P(gx, gy, h), P(gx + w, gy, h), P(gx + w, gy + d, h), P(gx, gy + d, h)], top, edge);
+  }
+  // front face (the gy+d face) of a box as a drawable plane, inset by m
+  const front = (gx, gy, w, d, z0, z1, m = 0.08) => [P(gx + m, gy + d, z1 - m), P(gx + w - m, gy + d, z1 - m), P(gx + m, gy + d, z0 + m)];
+  const backWallX = (a, b, z0, z1) => [P(a, 0, z1), P(b, 0, z1), P(a, 0, z0)];    // wall along gy=0
+  const backWallY = (a, b, z0, z1) => [P(0, a, z1), P(0, b, z1), P(0, a, z0)];    // wall along gx=0
+
+  function screenFx(c, w, h, seed, t, kind) {
+    // teal monitor content: graph lines, bars and text rows; drawn in w×h plane units
+    c.fillStyle = "#06222a"; c.fillRect(0, 0, w, h);
+    c.strokeStyle = "rgba(79,224,192,.85)"; c.lineWidth = h / 70; c.beginPath();
+    for (let i = 0; i <= 40; i++) { const x = i / 40 * w, y = h * (0.62 - 0.22 * Math.sin(i * 0.5 + seed + t * 0.04) * Math.cos(i * 0.17 + seed)); i ? c.lineTo(x, y) : c.moveTo(x, y); }
+    c.stroke();
+    c.fillStyle = "rgba(79,224,192,.55)";
+    for (let i = 0; i < 10; i++) { const bh = h * 0.18 * (0.3 + Math.abs(Math.sin(seed * 3 + i + t * 0.03))); c.fillRect(w * (0.05 + i * 0.09), h * 0.95 - bh, w * 0.05, bh); }
+    c.fillStyle = "rgba(240,165,30,.8)";
+    for (let i = 0; i < 4; i++) c.fillRect(w * 0.05, h * (0.08 + i * 0.07), w * (0.2 + 0.25 * ((seed * 7 + i * 13) % 10) / 10), h * 0.025);
+    if (kind) { c.fillStyle = "rgba(255,42,18,.9)"; c.fillRect(w * 0.88, h * 0.06, w * 0.06, h * 0.06); }
+  }
+  function mechFeed(c, w, h, t, label) {
+    const im = ROOM.img.mech;
+    c.fillStyle = "#050505"; c.fillRect(0, 0, w, h);
+    if (im && im.complete && im.naturalWidth) {
+      const ar = im.naturalWidth / im.naturalHeight, dw = w, dh = w / ar, pan = (Math.sin(t * 0.004) * 0.5 + 0.5) * Math.max(0, dh - h);
+      c.globalAlpha = 0.9; c.drawImage(im, 0, -pan, dw, dh); c.globalAlpha = 1;
+    }
+    c.fillStyle = "rgba(0,0,0,.25)"; for (let y = 0; y < h; y += h / 60) c.fillRect(0, y, w, h / 200);
+    c.fillStyle = "#4FE0C0"; c.font = `700 ${h * 0.07}px "Space Mono", monospace`; c.textAlign = "left";
+    c.fillText(label, w * 0.03, h * 0.1); c.textAlign = "right";
+    c.fillText("ARMOUR 92%  POWER 88%  LASERS 100%", w * 0.97, h * 0.94);
+    if ((t >> 5) % 2) { c.fillStyle = "#FF2A12"; c.beginPath(); c.arc(w * 0.96, h * 0.07, h * 0.025, 0, 7); c.fill(); }
+  }
+
   function buildBots() {
-    const deps = departments(); const bots = [];
+    const deps = departments(); const bots = []; ROOM.desks = [];
     deps.forEach((d, i) => {
-      const desk = DESKS[i % DESKS.length];
-      [d.lead, ...d.people].filter(Boolean).forEach((a, j) => {
-        const home = { x: desk.x + (j - 1) * 13, y: desk.y + 6 + (j % 2) * 4 };
-        bots.push({ a, color: d.color, lift: j % 2, x: home.x, y: home.y, home, tx: home.x, ty: home.y, wait: rnd(0, 4), step: 0, face: 1 });
+      const z = ZONES[i % ZONES.length], people = [d.lead, ...d.people].filter(Boolean);
+      people.forEach((a, j) => {
+        const desk = { gx: z.gx + (j % 2) * 1.6, gy: z.gy + Math.floor(j / 2) * 1.25, color: d.color, dept: j === 0 ? d.dept : "" };
+        ROOM.desks.push(desk);
+        const seat = { gx: desk.gx + 0.6, gy: desk.gy + 1.0 };
+        bots.push({ a, color: d.color, gx: seat.gx, gy: seat.gy, seat, tx: seat.gx, ty: seat.gy, wait: rnd(2, 9), walking: false, step: 0 });
       });
     });
     ROOM.bots = bots;
+    // cables: from the rack row to each zone along the grid (L-shaped), plus a trunk along the racks
+    ROOM.cables = [[[5.6, 4.7], [11.2, 4.7]], [[8.6, 4.7], [8.6, 8.6], [12.0, 8.6]]];
+    deps.forEach((d, i) => { const z = ZONES[i % ZONES.length]; const sx = z.gx < 8 ? 5.6 : 11.2; ROOM.cables.push([[sx, 4.7], [sx, z.gy - 0.3], [z.gx + 0.7, z.gy - 0.3]]); });
+    ROOM.pulses = ROOM.cables.flatMap((p, i) => [0, 0.5].map((o) => ({ p: i, s: o + Math.random() * 0.2, v: rnd(0.002, 0.005) })));
+    drawStatic();
+  }
+  function cableLen(path) { let L = 0; for (let i = 1; i < path.length; i++) L += Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]); return L; }
+  function along(path, s) {
+    let L = cableLen(path) * s;
+    for (let i = 1; i < path.length; i++) { const [ax, ay] = path[i - 1], [bx, by] = path[i], l = Math.hypot(bx - ax, by - ay); if (L <= l) return [ax + (bx - ax) * L / l, ay + (by - ay) * L / l]; L -= l; }
+    return path[path.length - 1];
+  }
+  function drawStatic() {
+    const cv = ROOM.cv; if (!cv) return;
+    const st = ROOM.st || (ROOM.st = document.createElement("canvas")); st.width = cv.width; st.height = cv.height;
+    const c = st.getContext("2d"), g = ROOM.g;
+    c.fillStyle = "#07090b"; c.fillRect(0, 0, st.width, st.height);
+    // walls
+    poly(c, [P(0, 0), P(GW, 0), P(GW, 0, WALL), P(0, 0, WALL)], "#121519");
+    poly(c, [P(0, 0), P(0, GH), P(0, GH, WALL), P(0, 0, WALL)], "#0d1013");
+    c.strokeStyle = "rgba(255,255,255,.04)"; c.lineWidth = 1;
+    for (let x = 1; x < GW; x++) { c.beginPath(); c.moveTo(...P(x, 0)); c.lineTo(...P(x, 0, WALL)); c.stroke(); }
+    for (let y = 1; y < GH; y++) { c.beginPath(); c.moveTo(...P(0, y)); c.lineTo(...P(0, y, WALL)); c.stroke(); }
+    // floor
+    poly(c, [P(0, 0), P(GW, 0), P(GW, GH), P(0, GH)], "#15181c");
+    c.strokeStyle = "rgba(255,255,255,.035)";
+    for (let x = 0; x <= GW; x++) { c.beginPath(); c.moveTo(...P(x, 0)); c.lineTo(...P(x, GH)); c.stroke(); }
+    for (let y = 0; y <= GH; y++) { c.beginPath(); c.moveTo(...P(0, y)); c.lineTo(...P(GW, y)); c.stroke(); }
+    // floor edges (cutaway slab)
+    poly(c, [P(0, GH), P(GW, GH), P(GW, GH, -0.5), P(0, GH, -0.5)], "#0b0d10");
+    poly(c, [P(GW, 0), P(GW, GH), P(GW, GH, -0.5), P(GW, 0, -0.5)], "#090b0d");
+    // amber cable runs, glowing
+    c.save(); c.lineCap = "round"; c.lineJoin = "round";
+    for (const pass of [[g.TW * 0.16, "rgba(240,165,30,.12)", 14], [g.TW * 0.05, "#F0A51E", 8]]) {
+      c.lineWidth = pass[0]; c.strokeStyle = pass[1]; c.shadowColor = "rgba(255,170,40,.9)"; c.shadowBlur = pass[2];
+      for (const path of ROOM.cables) { c.beginPath(); path.forEach(([x, y], i) => i ? c.lineTo(...P(x, y, 0.01)) : c.moveTo(...P(x, y, 0.01))); c.stroke(); }
+    }
+    c.restore();
+    // objects sorted back to front: racks, desks, big screen
+    const items = [];
+    RACKS.forEach(([x, y], i) => items.push({ k: x + y + 1.2, draw: () => {
+      box(c, x, y, 0.95, 1.1, 2.6, "#2a2e33", "#1c2024", "#15181b", "rgba(0,0,0,.6)");
+      if (i === 3) { c.save(); c.shadowColor = "#FF7a1a"; c.shadowBlur = 20; poly(c, [P(x + 0.3, y + 1.1, 2.75), P(x + 0.65, y + 1.1, 2.75), P(x + 0.65, y + 1.1, 2.6), P(x + 0.3, y + 1.1, 2.6)], "#FF8a2a"); c.restore(); }
+    } }));
+    ROOM.desks.forEach((d) => items.push({ k: d.gx + d.gy + 1, draw: () => {
+      box(c, d.gx, d.gy, 1.3, 0.6, 0.45, "#3a3f45", "#23272c", "#1b1e22", "rgba(0,0,0,.5)");
+      box(c, d.gx + 0.25, d.gy + 0.1, 0.8, 0.06, 0.95, "#111", "#0a0c0e", "#0a0c0e");     // monitor
+      box(c, d.gx + 0.45, d.gy + 1.05, 0.4, 0.35, 0.3, "#2b2f34", "#1e2125", "#16191c");  // chair
+    } }));
+    items.push({ k: 7.4 + 8.2 + 1, draw: () => box(c, 7.4, 8.0, 2.4, 0.18, 1.9, "#1b1f23", "#0e1114", "#0e1114") });
+    items.sort((a, b) => a.k - b.k).forEach((it) => it.draw());
+  }
+  function drawLive() {
+    const c = ROOM.ctx, t = ROOM.t, g = ROOM.g;
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    if (ROOM.shake > 0) { c.translate(rnd(-1, 1) * ROOM.shake, rnd(-1, 1) * ROOM.shake); ROOM.shake *= 0.85; if (ROOM.shake < 0.3) ROOM.shake = 0; }
+    c.drawImage(ROOM.st, 0, 0);
+    // wall displays: the big one is the live mech hangar feed
+    plane(c, ...backWallX(4.6, 11.4, 1.0, 3.8), 320, 130, (k) => mechFeed(k, 320, 130, t, "LIVE · MECH HANGAR · " + (H.clientName() || "STUDEX").toUpperCase()));
+    plane(c, ...backWallX(0.6, 4.0, 1.2, 3.4), 200, 130, (k) => screenFx(k, 200, 130, 1, t, true));
+    plane(c, ...backWallX(12.0, 15.4, 1.2, 3.4), 200, 130, (k) => screenFx(k, 200, 130, 4, t));
+    plane(c, ...backWallY(1.0, 4.6, 1.2, 3.4), 200, 130, (k) => screenFx(k, 200, 130, 7, t));
+    plane(c, ...backWallY(6.0, 11.0, 1.2, 3.6), 260, 130, (k) => screenFx(k, 260, 130, 9, t, true));
+    // rack screens and desk monitors
+    RACKS.forEach(([x, y], i) => plane(c, ...front(x, y, 0.95, 1.1, 0.4, 2.4), 60, 120, (k) => {
+      k.fillStyle = "#062a33"; k.fillRect(0, 0, 60, 120);
+      for (let r = 0; r < 12; r++) { k.fillStyle = ((r * 7 + i * 3 + (t >> 3)) % 9) < 6 ? "rgba(79,224,192,.75)" : "rgba(79,224,192,.2)"; k.fillRect(6, 6 + r * 9.5, 48, 5); }
+      if ((t + i * 11) % 50 < 25) { k.fillStyle = "#9fffe9"; k.fillRect(48, 4, 6, 3); }
+    }));
+    ROOM.desks.forEach((d, i) => plane(c, ...front(d.gx + 0.25, d.gy + 0.1, 0.8, 0.06, 0.45, 0.95, 0.04), 80, 50, (k) => {
+      k.fillStyle = "#0a2a24"; k.fillRect(0, 0, 80, 50); k.fillStyle = d.color; k.globalAlpha = 0.85;
+      for (let r = 0; r < 4; r++) k.fillRect(6, 7 + r * 10, 20 + ((r * 17 + i * 5 + (t >> 4)) % 50), 4); k.globalAlpha = 1;
+    }));
+    // standing display: the room's own status board
+    plane(c, ...front(7.4, 8.0, 2.4, 0.18, 0.2, 1.9, 0.06), 300, 200, (k) => {
+      k.fillStyle = "#061a1f"; k.fillRect(0, 0, 300, 200);
+      k.fillStyle = "#FFD23F"; k.font = '400 34px "Bebas Neue", Impact, sans-serif'; k.textAlign = "left";
+      k.fillText("ROOM · " + (H.clientName() || "STUDEX").toUpperCase(), 14, 40);
+      k.fillStyle = "#4FE0C0"; k.font = '700 15px "Space Mono", monospace';
+      const busy = ROOM.bots.filter((b) => b.walking).length;
+      k.fillText("CREW " + ROOM.bots.length + "   ON THE MOVE " + busy, 14, 74);
+      k.fillText("MODE " + String(H.mode() || "sample").toUpperCase(), 14, 98);
+      k.fillStyle = "#F0A51E"; for (let i = 0; i < 20; i++) { const bh = 40 * Math.abs(Math.sin(i * 0.7 + t * 0.03)); k.fillRect(14 + i * 14, 186 - bh, 9, bh); }
+    });
+    // data pulses running along the cables
+    for (const p of ROOM.pulses) {
+      if (!reduced()) p.s = (p.s + p.v) % 1;
+      const [x, y] = P(...along(ROOM.cables[p.p], p.s), 0.02), r = g.TW * 0.09;
+      const grd = c.createRadialGradient(x, y, 0, x, y, r * 2.4); grd.addColorStop(0, "rgba(255,230,160,1)"); grd.addColorStop(0.3, "rgba(255,170,40,.7)"); grd.addColorStop(1, "rgba(255,170,40,0)");
+      c.fillStyle = grd; c.beginPath(); c.arc(x, y, r * 2.4, 0, 7); c.fill();
+    }
+    // agents
+    const spots = [[8.6, 4.9], [11.0, 6.9], [5.4, 7.4], [8.6, 7.6], [3.2, 4.6]];
+    for (const b of ROOM.bots.slice().sort((p, q) => (p.gx + p.gy) - (q.gx + q.gy))) {
+      if (!reduced()) {
+        const dx = b.tx - b.gx, dy = b.ty - b.gy, dist = Math.hypot(dx, dy);
+        if (dist > 0.03) { b.gx += dx / dist * 0.022; b.gy += dy / dist * 0.022; b.step += 0.2; b.walking = true; }
+        else { b.walking = false; if ((b.wait -= 1 / 60) <= 0) {
+          if (b.gx === b.seat.gx && b.gy === b.seat.gy && Math.random() < 0.35) { const s = spots[(Math.random() * spots.length) | 0]; b.tx = s[0] + rnd(-0.4, 0.4); b.ty = s[1] + rnd(-0.3, 0.3); b.wait = rnd(2, 5); }
+          else { b.tx = b.seat.gx; b.ty = b.seat.gy; b.wait = rnd(6, 16); }
+        } }
+        if (!b.walking && Math.hypot(b.seat.gx - b.gx, b.seat.gy - b.gy) < 0.05) { b.gx = b.seat.gx; b.gy = b.seat.gy; }
+      }
+      drawBot(c, b, t);
+    }
+    // name tags + department labels
+    c.textAlign = "center";
+    for (const d of ROOM.desks) if (d.dept) {
+      const [x, y] = P(d.gx + 1.45, d.gy + 0.35, 1.05); c.font = `400 ${Math.round(g.TW * 0.28)}px "Bebas Neue", Impact, sans-serif`;
+      const w = c.measureText(d.dept.toUpperCase()).width + 12; c.fillStyle = "rgba(0,0,0,.7)"; c.fillRect(x - w / 2, y - g.TW * 0.3, w, g.TW * 0.38);
+      c.fillStyle = d.color; c.fillText(d.dept.toUpperCase(), x, y);
+    }
+    c.font = `700 ${Math.max(9, Math.round(g.TW * 0.16))}px "Space Mono", monospace`;
+    for (const b of ROOM.bots) {
+      const [x, y] = P(b.gx, b.gy, 1.45), label = b.a.name.toUpperCase(), w = c.measureText(label).width + 8;
+      c.fillStyle = "rgba(0,0,0,.6)"; c.fillRect(x - w / 2, y - g.TW * 0.2, w, g.TW * 0.27); c.fillStyle = b.color; c.fillText(label, x, y);
+    }
+  }
+  function drawBot(c, b, t) {
+    const g = ROOM.g, [x, y] = P(b.gx, b.gy), s = g.TW * 0.34, seated = !b.walking && b.gx === b.seat.gx;
+    const bob = b.walking ? Math.sin(b.step) * s * 0.06 : 0, sit = seated ? s * 0.25 : 0;
+    c.fillStyle = "rgba(0,0,0,.45)"; c.beginPath(); c.ellipse(x, y, s * 0.5, s * 0.22, 0, 0, 7); c.fill();
+    if (!seated) { const lg = Math.sin(b.step) * s * 0.12; c.fillStyle = "#16181b"; c.fillRect(x - s * 0.22, y - s * 0.5 + lg, s * 0.16, s * 0.5 - lg); c.fillRect(x + s * 0.06, y - s * 0.5 - lg, s * 0.16, s * 0.5 + lg); }
+    const by = y - s * 1.25 + sit + bob;
+    c.fillStyle = b.color; c.fillRect(x - s * 0.32, by + s * 0.45, s * 0.64, s * 0.4);                 // torso
+    c.fillStyle = "#1a1c1f"; c.fillRect(x - s * 0.34, by, s * 0.68, s * 0.48);                         // head
+    c.fillStyle = "#C5A163"; c.fillRect(x - s * 0.34, by, s * 0.68, s * 0.09);                         // gold band
+    c.fillStyle = "#FF2A12"; c.shadowColor = "#FF2A12"; c.shadowBlur = 6;
+    c.fillRect(x - s * 0.2, by + s * 0.2, s * 0.1, s * 0.08); c.fillRect(x + s * 0.1, by + s * 0.2, s * 0.1, s * 0.08); c.shadowBlur = 0;
+    c.fillStyle = "#8a7146"; c.fillRect(x - s * 0.02, by - s * 0.2, s * 0.04, s * 0.2);
+    if ((t >> 4) % 2) { c.fillStyle = "#FF2A12"; c.fillRect(x - s * 0.04, by - s * 0.26, s * 0.08, s * 0.08); }
   }
   function initRoom() {
-    ROOM.cv = $("room"); if (!ROOM.cv) return;
-    ROOM.off = document.createElement("canvas"); ROOM.off.width = W; ROOM.off.height = HT; ROOM.oc = ROOM.off.getContext("2d");
-    ROOM.stars = Array.from({ length: 70 }, () => ({ x: rnd(0, W), y: rnd(6, 54), s: Math.random() < 0.15 ? 2 : 1, v: rnd(0.05, 0.25) }));
+    ROOM.cv = $("room"); if (!ROOM.cv) return; ROOM.ctx = ROOM.cv.getContext("2d");
+    const im = new Image(); im.src = MECH_SRC[0]; im.onload = () => {}; ROOM.img.mech = im;
     ROOM.cv.addEventListener("click", (e) => {
-      const r = ROOM.cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W, y = (e.clientY - r.top) / r.height * HT;
-      let best = null, bd = 14 * 14;
-      for (const b of ROOM.bots) { const d = (b.x - x) ** 2 + (b.y - 6 - y) ** 2; if (d < bd) { bd = d; best = b; } }
+      const r = ROOM.cv.getBoundingClientRect(), sx = ROOM.cv.width / r.width, x = (e.clientX - r.left) * sx, y = (e.clientY - r.top) * sx;
+      let best = null, bd = (ROOM.g.TW * 0.7) ** 2;
+      for (const b of ROOM.bots) { const [bx, by] = P(b.gx, b.gy, 0.6); const d = (bx - x) ** 2 + (by - y) ** 2; if (d < bd) { bd = d; best = b; } }
       if (best) { SFX.beep(880); H.open(best.a.id); }
     });
-    window.addEventListener("resize", sizeRoom);
+    window.addEventListener("resize", () => { sizeRoom(); drawStatic(); });
   }
-  function sizeRoom() { if (!ROOM.cv) return; const w = ROOM.cv.parentElement.clientWidth, dpr = Math.min(2, devicePixelRatio || 1); ROOM.cv.width = w * dpr; ROOM.cv.height = Math.round(w * HT / W) * dpr; ROOM.cv.style.height = Math.round(w * HT / W) + "px"; }
-  function px(c, x, y, w, h, col) { c.fillStyle = col; c.fillRect(x | 0, y | 0, w, h); }
-  function drawMech(c, x, flip, glow) {
-    // a docked bull mech silhouette, 34 px tall
-    const s = flip ? -1 : 1, X = (dx) => flip ? x - dx : x + dx;
-    const col = "#2a2420", edge = "#4d3e35";
-    px(c, X(0) - (flip ? 22 : 0), 40, 22, 16, col); px(c, X(2) - (flip ? 18 : 0), 38, 18, 2, edge);           // torso
-    px(c, X(18) - (flip ? 10 : 0), 34, 10, 8, col); px(c, X(26) - (flip ? 4 : 0), 32, 4, 3, "#8a7146");      // head + horn
-    px(c, X(-2) - (flip ? 2 : 0), 32, 2, 3, "#8a7146");
-    px(c, X(22) - (flip ? 3 : 0), 37, 3, 2, glow); px(c, X(26) - (flip ? 2 : 0), 37, 2, 2, glow);            // eyes
-    px(c, X(2) - (flip ? 6 : 0), 56, 6, 18, col); px(c, X(14) - (flip ? 6 : 0), 56, 6, 18, col);              // legs
-    px(c, X(0) - (flip ? 9 : 0), 72, 9, 3, edge); px(c, X(12) - (flip ? 9 : 0), 72, 9, 3, edge);
-  }
-  function drawRoom() {
-    const c = ROOM.oc, t = ROOM.t;
-    // back wall + window to space
-    px(c, 0, 0, W, FLOOR, "#150c09");
-    for (let x = 0; x < W; x += 20) px(c, x, 0, 1, FLOOR, "#22160f");
-    px(c, 12, 5, W - 24, 52, "#03020a");
-    for (const s of ROOM.stars) { s.x -= reduced() ? 0 : s.v; if (s.x < 12) s.x = W - 13; px(c, s.x, s.y, s.s, s.s, s.s > 1 ? "#FFE9DA" : "#8f8174"); }
-    c.fillStyle = "#3b1d16"; c.beginPath(); c.arc(190, 90, 52, Math.PI * 1.08, Math.PI * 1.62); c.lineTo(190, 90); c.fill();      // planet limb
-    c.fillStyle = "#A8650F"; c.fillRect(150, 44, 70, 1);
-    // passing ship
-    if (!ROOM.ship && Math.random() < 0.004 && !reduced()) ROOM.ship = { x: W, y: rnd(14, 40), v: rnd(0.4, 0.9) };
-    if (ROOM.ship) { const sh = ROOM.ship; px(c, sh.x, sh.y, 9, 2, "#A8978A"); px(c, sh.x + 2, sh.y - 1, 4, 1, "#A8978A"); px(c, sh.x + 9, sh.y, 3, 2, "#FF2A12"); sh.x -= sh.v; if (sh.x < 4) ROOM.ship = null; }
-    px(c, 12, 5, W - 24, 1, "#4d3e35"); px(c, 12, 56, W - 24, 2, "#4d3e35");
-    for (let x = 12; x < W - 12; x += 38) px(c, x, 5, 2, 52, "#4d3e35");                                   // window struts
-    // gantry crane
-    if (!reduced()) { ROOM.crane += 0.25 * ROOM.craneDir; if (ROOM.crane > 200 || ROOM.crane < 40) ROOM.craneDir *= -1; }
-    px(c, 0, 0, W, 4, "#2B221E"); px(c, ROOM.crane - 8, 2, 16, 4, "#F0A51E"); px(c, ROOM.crane, 6, 1, 18, "#8a7146"); px(c, ROOM.crane - 3, 24, 7, 3, "#FFD23F");
-    // docked mechs either side, one being welded
-    drawMech(c, 6, false, t % 90 < 45 ? "#FF2A12" : "#801010");
-    drawMech(c, W - 6, true, "#FF2A12");
-    if (!reduced() && Math.random() < 0.5) ROOM.sparks.push({ x: 30, y: 50, vx: rnd(-0.8, 0.8), vy: rnd(-1.2, -0.2), l: 18 });
-    ROOM.sparks = ROOM.sparks.filter((s) => (s.l -= 1) > 0);
-    for (const s of ROOM.sparks) { s.x += s.vx; s.y += s.vy; s.vy += 0.08; px(c, s.x, s.y, 1, 1, s.l > 10 ? "#FFD23F" : "#FF6a1a"); }
-    if (Math.random() < 0.3) px(c, 29, 49, 3, 3, "#fff6d0");
-    // floor
-    px(c, 0, FLOOR, W, HT - FLOOR, "#1d1410");
-    for (let y = FLOOR; y < HT; y += 10) px(c, 0, y, W, 1, "#2a1d17");
-    for (let x = 0; x < W; x += 16) px(c, x, FLOOR, 1, HT - FLOOR, "#241914");
-    for (let x = 0; x < W; x += 8) px(c, x, FLOOR, 4, 2, (x / 8) % 2 ? "#FFD23F" : "#1a1a1a");             // hazard stripe
-    // beacons
-    const on = Math.floor(t / 12) % 2; px(c, 4, FLOOR - 6, 3, 3, on ? "#F0A51E" : "#5a3a10"); px(c, W - 7, FLOOR - 6, 3, 3, on ? "#5a3a10" : "#F0A51E");
-    // department consoles
-    departments().forEach((d, i) => {
-      const k = DESKS[i % DESKS.length];
-      px(c, k.x - 14, k.y - 4, 28, 6, "#2B221E"); px(c, k.x - 14, k.y - 4, 28, 1, d.color);
-      px(c, k.x - 10, k.y - 10, 8, 6, "#050503"); px(c, k.x + 2, k.y - 10, 8, 6, "#050503");
-      if ((t + i * 7) % 40 < 30) { px(c, k.x - 9, k.y - 9, 6, 1, d.color); px(c, k.x + 3, k.y - 8, 5, 1, d.color); }
-    });
-    px(c, 220, 130, 10, 12, "#2B221E"); px(c, 222, 132, 6, 3, "#4FE0C0");                                     // coffee machine
-    // bots
-    for (const b of ROOM.bots.slice().sort((p, q) => p.y - q.y)) {
-      if (!reduced()) {
-        const dx = b.tx - b.x, dy = b.ty - b.y, dist = Math.hypot(dx, dy);
-        if (dist > 0.6) { b.x += dx / dist * 0.35; b.y += dy / dist * 0.35; b.step += 0.25; b.face = dx < 0 ? -1 : 1; }
-        else if ((b.wait -= 1 / 60) <= 0) {
-          const go = Math.random(); const sp = SPOTS[(Math.random() * SPOTS.length) | 0];
-          if (go < 0.55) { b.tx = b.home.x; b.ty = b.home.y; } else { b.tx = sp.x + rnd(-6, 6); b.ty = sp.y + rnd(-3, 3); }
-          b.wait = rnd(2, 7);
-        }
-      }
-      const leg = Math.floor(b.step) % 2, x = b.x | 0, y = b.y | 0;
-      px(c, x - 3, y + 1, 7, 1, "rgba(0,0,0,.5)");
-      px(c, x - 2, y - 3, 2, 4 - leg, "#1f1c16"); px(c, x + 1, y - 3, 2, 3 + leg, "#1f1c16");                 // legs
-      px(c, x - 3, y - 9, 7, 6, b.color); px(c, x - 2, y - 8, 5, 1, "#050503");                                  // body
-      px(c, x - 3, y - 15, 7, 6, "#1a1813"); px(c, x - 3, y - 15, 7, 1, "#C5A163");                            // head
-      px(c, x - 2 + (b.face > 0 ? 1 : 0), y - 12, 1, 1, "#FF2A12"); px(c, x + 1 + (b.face > 0 ? 1 : 0), y - 12, 1, 1, "#FF2A12");
-      px(c, x, y - 18, 1, 3, "#8a7146"); if ((t >> 4) % 2) px(c, x, y - 19, 1, 1, "#FF2A12");
-    }
+  function sizeRoom() {
+    if (!ROOM.cv) return; const w = ROOM.cv.parentElement.clientWidth, dpr = Math.min(2, devicePixelRatio || 1);
+    ROOM.cv.width = Math.round(w * dpr); ROOM.g = geom(); ROOM.cv.height = Math.round(ROOM.g.h); ROOM.cv.style.height = Math.round(ROOM.g.h / dpr) + "px";
   }
   function frame() {
     const cv = ROOM.cv; if (!cv || !cv.offsetParent) { ROOM.raf = 0; return; }
-    ROOM.t++; drawRoom();
-    const c = cv.getContext("2d"), sx = cv.width / W, sy = cv.height / HT;
-    c.imageSmoothingEnabled = false; c.save();
-    if (ROOM.shake > 0) { c.translate(rnd(-1, 1) * ROOM.shake * 0.3, rnd(-1, 1) * ROOM.shake * 0.3); ROOM.shake *= 0.85; if (ROOM.shake < 0.3) ROOM.shake = 0; }
-    c.drawImage(ROOM.off, 0, 0, cv.width, cv.height); c.restore();
-    c.font = `700 ${Math.max(9, Math.round(sx * 2.9))}px "Space Mono", monospace`; c.textAlign = "center";
-    for (const b of ROOM.bots) {
-      const lx = b.x * sx, ly = (b.y - 21 - b.lift * 5) * sy; const label = b.a.name.toUpperCase();
-      c.fillStyle = "rgba(0,0,0,.65)"; const w = c.measureText(label).width + 8; c.fillRect(lx - w / 2, ly - sx * 3.6, w, sx * 4.4);
-      c.fillStyle = b.color; c.fillText(label, lx, ly);
-    }
-    if (!reduced()) ROOM.raf = requestAnimationFrame(frame); else ROOM.raf = 0;
+    ROOM.t++; drawLive();
+    ROOM.raf = reduced() ? 0 : requestAnimationFrame(frame);
   }
-  function startRoom() { if (!ROOM.cv) initRoom(); buildBots(); sizeRoom(); if (!ROOM.raf) ROOM.raf = requestAnimationFrame(frame); }
+  function startRoom() { if (!ROOM.cv) initRoom(); sizeRoom(); buildBots(); if (!ROOM.raf) ROOM.raf = requestAnimationFrame(frame); }
 
   // ------------------------------------------------------------------ terminal (Herdr-style panes)
   const TERM = { cur: null, feed: 0, busy: false };
