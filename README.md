@@ -91,6 +91,8 @@ Logs: `journalctl -u studex-media-vault -f`
 | Env var | Default | Purpose |
 |---|---|---|
 | `PORT` | `3000` | HTTP port |
+| `VAULT_LIBRARY` | `./library` | Library folder, e.g. an SD card at `/media/studex-sd/Movies`. Must already exist, so an unplugged card stops the vault instead of filling the main disk |
+| `VAULT_DB` | `./vault.json` | Where the metadata file is kept |
 
 Library lives in `./library`, downloads land in `./incoming`, metadata in `./vault.json`.
 
@@ -158,3 +160,7 @@ Talking agents wired to the StudEx Brain Obsidian vault, with Agent Reach resear
 ## Jarvis on Android
 
 Install the StudEx Jarvis APK (voice assistant build) from a Mac with `adb`, or sideload from [GitHub Releases](https://github.com/TumeloRamaphosa/TumeloRamaphosa/releases/tag/jarvis-v1.1.0). Steps: [`android/README.md`](android/README.md) · `./android/install-jarvis.sh`.
+
+## Home network
+
+One Home Assistant hub for the TVs, Apple Home, Apple TV, PS5, Bluetooth speakers and computers, with movies saved to an SD card and played through Jellyfin. Plan: [`home-network/PLAN.md`](home-network/PLAN.md).
