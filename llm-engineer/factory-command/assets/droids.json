@@ -1,0 +1,118 @@
+{
+  "scale": 4,
+  "cols": 8,
+  "droids": [
+    {
+      "id": "robusca",
+      "name": "Robusca",
+      "kind": "clipboard",
+      "w": 64,
+      "h": 80
+    },
+    {
+      "id": "llm",
+      "name": "LLM ENGINEER",
+      "kind": "visor",
+      "w": 64,
+      "h": 80
+    },
+    {
+      "id": "gamer",
+      "name": "Gamer",
+      "kind": "headset",
+      "w": 64,
+      "h": 80
+    },
+    {
+      "id": "dealeo",
+      "name": "Dealeo",
+      "kind": "case",
+      "w": 64,
+      "h": 80
+    },
+    {
+      "id": "nozi",
+      "name": "Nozi",
+      "kind": "cup",
+      "w": 64,
+      "h": 80
+    },
+    {
+      "id": "sentinel",
+      "name": "Sentinel",
+      "kind": "antenna",
+      "w": 64,
+      "h": 80
+    },
+    {
+      "id": "adam",
+      "name": "Adam Smasher",
+      "kind": "wrench",
+      "w": 64,
+      "h": 80
+    },
+    {
+      "id": "hermes",
+      "name": "Hermes",
+      "kind": "hat-tall",
+      "w": 64,
+      "h": 80
+    },
+    {
+      "id": "herdr",
+      "name": "Herdr",
+      "kind": "scroll",
+      "w": 64,
+      "h": 80
+    },
+    {
+      "id": "openclaw",
+      "name": "OpenClaw",
+      "kind": "claw",
+      "w": 64,
+      "h": 80
+    },
+    {
+      "id": "forge",
+      "name": "Forge",
+      "kind": "wrench",
+      "w": 64,
+      "h": 80
+    },
+    {
+      "id": "meaty",
+      "name": "Meaty",
+      "kind": "apron",
+      "w": 64,
+      "h": 80
+    },
+    {
+      "id": "os",
+      "name": "Operating System",
+      "kind": "chip",
+      "w": 64,
+      "h": 80
+    },
+    {
+      "id": "dceng",
+      "name": "DC Engineer",
+      "kind": "pack",
+      "w": 64,
+      "h": 80
+    },
+    {
+      "id": "content",
+      "name": "Content Chief",
+      "kind": "cam",
+      "w": 64,
+      "h": 80
+    },
+    {
+      "id": "studbot",
+      "name": "Stud-Bot",
+      "kind": "badge",
+      "w": 64,
+      "h": 80
+    }
+  ]
+}

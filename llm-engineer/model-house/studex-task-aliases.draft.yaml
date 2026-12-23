@@ -1,0 +1,36 @@
+# DRAFT, not applied. Studex task aliases mirrored from the Naledi router (Schpielberg, 12 Nov 2026).
+# Target: Model House (LiteLLM) on Robuska's house, 127.0.0.1:4001, or the cloud VM once approved.
+# Merge into config/model-house.yaml only after Agent Chief Lord's yes (needs a Model House restart).
+model_list:
+  - model_name: studex-local
+    litellm_params: &mh_local
+      model: ollama_chat/llama3.2:3b      # swap to qwen3.5:9b once the Mac is freed up / Razer is live
+      api_base: http://127.0.0.1:11434
+      timeout: 300
+  - { model_name: default,         litellm_params: *mh_local }
+  - { model_name: studex-draft,    litellm_params: *mh_local }
+  - { model_name: studex-caption,  litellm_params: *mh_local }
+  - { model_name: studex-summary,  litellm_params: *mh_local }
+  - { model_name: studex-longform, litellm_params: *mh_local }   # STAND-IN until cloud spend approved
+  - { model_name: studex-client,   litellm_params: *mh_local }   # STAND-IN; scrub internal context first
+  # cloud (Gemini), DISABLED until spend yes; key only via env STUDEX_CLOUD_API_KEY, never in YAML/git
+
+  # LLM Engineer, 12 Nov 2026. DRAFT, not applied. Local-only vision for Droid gesture cross-check.
+  # No cloud, no studex-client, no fallbacks. Frames must never leave the local machine.
+  # FORBIDDEN for studex-vision: any cloud provider, any Gemini / paid route,
+  # any fallback (including to studex-client or studex-longform), and any
+  # api_base that is not the local Ollama loopback. Do not add this alias
+  # to router_settings.fallbacks.
+  - model_name: studex-vision
+    litellm_params:
+      model: ollama_chat/qwen3-vl:8b
+      api_base: http://127.0.0.1:11434
+      timeout: 4
+router_settings:
+  num_retries: 0
+  fallbacks:
+    - studex-longform: [studex-local]
+    - studex-client:   [studex-local]
+  # studex-vision has no fallbacks. Never add a cloud or studex-client fallback for it.
+litellm_settings: { telemetry: false, drop_params: true, request_timeout: 300 }
+general_settings: { disable_spend_logs: true }   # master key stays in env; required before any remote access

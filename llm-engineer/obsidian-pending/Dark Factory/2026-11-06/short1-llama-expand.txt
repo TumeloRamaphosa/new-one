@@ -1,0 +1,9 @@
+Hey there, tech enthusiasts! Today, I want to share some exciting updates on the latest AI advancements. Recently, a paper was published on ByteDance Axion 1.0, where an AI agent was trained on about eighteen thousand examples. This is a significant milestone, and we're eager to see where it takes us.
+
+The training process involved two light supervised stages, followed by reinforcement learning. What's unique about this approach is that it doesn't involve any mid-training or distillation. The recipe for this process is actually open, so researchers can experiment and build upon this work.
+
+One of the biggest challenges in training AI models is power consumption. According to the makers, their biggest run required about one thousand GPU-hours. That's a significant amount of computing power!
+
+We're also excited about the potential of smaller AI models. A recent computer-use model has about five point six GB of quantized storage, making it possible to fit on a laptop. And, believe it or not, a tool calling system has about one point three billion active parameters.
+
+The agent race is moving to your laptop. Numbers are the makers' own. Stay tuned for more updates on these exciting developments!
