@@ -1,0 +1,67 @@
+@import "tailwindcss";
+
+:root {
+  --ground: #050503;
+  --ink: #f2ece0;
+  --muted: #9a9488;
+  --accent: #c5a163;
+  --accent-ink: #1a1408;
+  --line: rgba(197, 161, 99, 0.28);
+  --panel: #0e0e0b;
+  --panel-raised: #141411;
+  --danger: #d4a090;
+}
+
+@theme inline {
+  --color-ground: var(--ground);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-line: var(--line);
+  --color-panel: var(--panel);
+  --color-panel-raised: var(--panel-raised);
+  --color-danger: var(--danger);
+  --font-headline: var(--font-archivo);
+  --font-label: var(--font-plex-mono);
+  --font-body: var(--font-plex-mono);
+}
+
+body {
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 15px;
+  line-height: 1.5;
+  min-height: 100dvh;
+}
+
+body::before {
+  content: "";
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(900px 480px at 5% -8%, rgba(197, 161, 99, 0.12), transparent 60%),
+    radial-gradient(600px 360px at 95% 0%, rgba(197, 161, 99, 0.06), transparent 55%);
+  z-index: -1;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-archivo), system-ui, sans-serif;
+  letter-spacing: 0.02em;
+}
+
+@utility font-headline {
+  font-family: var(--font-archivo), system-ui, sans-serif;
+}
+
+@utility font-label {
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+}
+
+@utility font-body {
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+}

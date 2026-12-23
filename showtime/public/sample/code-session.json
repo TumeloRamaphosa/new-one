@@ -1,0 +1,37 @@
+{
+  "is_sample": true,
+  "label": "Sample data — simulated agent edits",
+  "files": [
+    {
+      "path": "src/bridge.ts",
+      "language": "typescript",
+      "chunks": [
+        "// SAMPLE — Studex Showtime ↔ Call Centre bridge\n",
+        "export type Speaker = \"host\" | \"hermes\" | \"openclaw\" | \"client\";\n\n",
+        "export interface TranscriptLine {\n  speaker: Speaker;\n  text: string;\n  ts: number;\n}\n\n",
+        "export function parseEnvelope(raw: string): unknown {\n  return JSON.parse(raw);\n}\n",
+        "\n// TODO(sample): map gateway fields → TranscriptLine\nexport function toTranscript(env: { type: string; data: Record<string, unknown> }): TranscriptLine | null {\n  if (env.type !== \"transcript\") return null;\n  const d = env.data;\n  return {\n    speaker: String(d.speaker ?? \"client\") as Speaker,\n    text: String(d.text ?? \"\"),\n    ts: Number(d.ts ?? Date.now()),\n  };\n}\n"
+      ]
+    },
+    {
+      "path": "src/live-log.txt",
+      "language": "text",
+      "chunks": [
+        "[sample] showtime session boot\n",
+        "[sample] call-centre link → http://localhost:3001\n",
+        "[sample] hermes: editing src/bridge.ts\n",
+        "[sample] parseEnvelope() ok\n",
+        "[sample] toTranscript() returns row\n",
+        "[sample] no network I/O in this build\n"
+      ]
+    },
+    {
+      "path": "README.md",
+      "language": "markdown",
+      "chunks": [
+        "# Sample workspace\n\n",
+        "All paths are demo-only. Wire OPENCLAW_EVENTS_URL in call-centre when the private gateway is ready.\n"
+      ]
+    }
+  ]
+}

@@ -408,7 +408,10 @@ def make_handler(router: Router):
 
 
 def load_agents() -> list[dict]:
-    return json.loads(AGENTS_FILE.read_text())["agents"]
+    """agents.json is shared with the Node bridge: a list (or {"agents": [...]}) of id, name, title/role, system."""
+    raw = json.loads(AGENTS_FILE.read_text())
+    items = raw["agents"] if isinstance(raw, dict) else raw
+    return [{**a, "role": a.get("role") or a.get("title", "")} for a in items]
 
 
 def main(argv=None) -> int:

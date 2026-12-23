@@ -1,13 +1,29 @@
-# OS Model Bridge + talking agent (Phathu / StudBot)
+# OS Model Bridge
 
-One small Python server (standard library only, no installs) that:
+Env-configured connector for **OpenAI-compatible** gateways (`MODEL_BRIDGE_URL`, `MODEL_BRIDGE_API_KEY`, optional `MODEL_BRIDGE_MODEL`) and **Ollama** (`OLLAMA_BASE_URL`, `OLLAMA_MODEL`). Powers per-agent chat in the Studex Droid Factory dashboard.
+
+```bash
+cd model-bridge
+cp .env.example .env   # optional — never commit secrets
+npm install
+npm start                # http://127.0.0.1:3003
+npm test
+```
+
+When no live endpoint is reachable, replies are clearly labelled **sample/demo mode**.
+
+Agent personas live in `agents.json`. The unified UI is served from [`dashboard/`](../dashboard/) at `/hub` (after `npm run build:hub` in `dashboard/`).
+
+## Talking-agent server (Python): Phathu and StudBot
+
+`server.py` is a second, install-free server (Python standard library only) for the talking agent. It reads the same `agents.json` and the same `MODEL_BRIDGE_*` / `OLLAMA_*` settings as the Node bridge above, and it:
 
 - serves **Phathu**, a mobile-first talking agent (`../phathu/`), and
 - routes chat for the whole crew (Cindy, Schpielberg, Sentinel, Robusca, Adam Smasher, Hermes, Jarvis, Naledi, Stud-Bot, AutoMEat, Gamer, DC Engineer, Legalize, Dealeo), each with its own brief in `agents.json`.
 
 Model keys stay on the server. The browser only talks to `/api/*` on this server.
 
-## Three ways to deploy it
+### Three ways to deploy it
 
 | Profile | Settings in `.env` | Who uses it |
 |---|---|---|
@@ -17,7 +33,7 @@ Model keys stay on the server. The browser only talks to `/api/*` on this server
 
 Run one copy per client (its own `.env`, port and conversations folder) so clients never see each other's chats.
 
-## Saved conversations
+### Saved conversations
 
 Every exchange is written to `CONVERSATIONS_DIR` (default `model-bridge/data/conversations/`), one file per day per device:
 `<day>/<session>.jsonl`, each line with time, client name, agent, model, the user's message and the reply.
@@ -32,13 +48,13 @@ curl -H "X-Admin-Token: $MODEL_BRIDGE_ADMIN_TOKEN" "http://127.0.0.1:8787/api/co
 
 The app tells users their chats are saved (Settings). Tell clients too, and agree how long you keep them (POPIA).
 
-## Speed and voice
+### Speed and voice
 
 - `qwen3` models "think" before every answer, which is what made replies slow. The bridge turns that off (`OLLAMA_THINK=false`) and caps replies at `MODEL_MAX_REPLY_TOKENS=300` so spoken answers stay short.
 - Faster small models to try: `llama3.2:3b`, `gemma3:4b`, `qwen3:1.7b`. On a CPU-only box, 1–4B models are the sweet spot.
 - Voice uses the browser's own speech. Inside some in-app viewers (like the Claude app preview) there are no voices or mic: open the link in Chrome. Check the phone isn't on silent.
 
-## Backends (picked automatically)
+### Backends (picked automatically)
 
 | Order | Set this | Talks to |
 |---|---|---|
@@ -46,7 +62,7 @@ The app tells users their chats are saved (Settings). Tell clients too, and agre
 | 2 | `OLLAMA_BASE_URL` (+ `OLLAMA_MODEL`, default `qwen3:4b`) | Ollama directly (`/api/chat`) |
 | 3 | nothing | **Sample Mode**: canned replies, clearly labelled in the UI |
 
-## Run it
+### Run it
 
 ```bash
 cp model-bridge/.env.example model-bridge/.env   # fill in on this machine only, never commit
@@ -88,7 +104,7 @@ Open the `ts.net` link on the phone, go to **Settings → Access token**, paste 
 
 The server refuses to listen on anything but localhost unless `MODEL_BRIDGE_UI_TOKEN` is set. Don't use `tailscale funnel` (that makes it public).
 
-## API
+### API
 
 | Method | Path | Body / result |
 |---|---|---|
@@ -100,13 +116,13 @@ The server refuses to listen on anything but localhost unless `MODEL_BRIDGE_UI_T
 
 Add or change an agent by editing `agents.json` (id, name, role, system prompt).
 
-## Tests
+### Tests
 
 ```bash
 python3 -m unittest discover -s model-bridge/tests
 ```
 
-## Verification checklist
+### Verification checklist
 
 **Desktop (Chrome or Edge)**
 - [ ] With no `.env`, the strap says SAMPLE MODE and the yellow banner shows. Replies start with `[Sample Mode]`.

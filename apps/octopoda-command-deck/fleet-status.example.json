@@ -1,0 +1,10 @@
+{
+  "model_bridge": {"url": "", "mode": "models", "expected_model": "studex-routine", "token_env": "OCTOPODA_MODEL_READ_KEY"},
+  "paperclip": {"url": "", "mode": "http"},
+  "starnet": {"url": "", "mode": "http"},
+  "orca": {"url": "", "mode": "http"},
+  "herdr": {"url": "", "mode": "http"},
+  "openrig": {"url": "", "mode": "http"},
+  "ryoku": {"url": "", "mode": "http"},
+  "mesh": {"url": "", "mode": "http"}
+}

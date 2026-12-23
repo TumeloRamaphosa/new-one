@@ -17,7 +17,7 @@ AGENTS = server.load_agents()
 class RosterTest(unittest.TestCase):
     def test_all_agents_present_with_briefs(self):
         names = {a["name"] for a in AGENTS}
-        for n in ["Phathu", "StudBot", "Cindy", "Schpielberg", "Sentinel", "Robusca", "Adam Smasher", "Hermes", "Jarvis",
+        for n in ["Phathu", "StudBot", "OpenClaw", "Cindy", "Schpielberg", "Sentinel", "Robusca", "Adam Smasher", "Hermes", "Jarvis",
                   "Naledi", "Stud-Bot", "AutoMEat", "Gamer", "DC Engineer", "Legalize", "Dealeo"]:
             self.assertIn(n, names)
         for a in AGENTS:
@@ -104,7 +104,7 @@ class HttpTest(unittest.TestCase):
         self.assertEqual(self.get(base + "/api/agents")[0], 401)
         code, body = self.get(base + "/api/agents", "t0k")
         self.assertEqual(code, 200)
-        self.assertEqual(len(json.loads(body)["agents"]), 16)
+        self.assertEqual(len(json.loads(body)["agents"]), 17)
         code, body = self.get(base + "/api/chat", "t0k", {"agent": "phathu", "messages": [{"role": "user", "content": "hi"}]})
         self.assertEqual((code, json.loads(body)["mode"]), (200, "sample"))
         self.assertEqual(self.get(base + "/")[0], 200)

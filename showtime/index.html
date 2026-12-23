@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Studex Showtime — Mech Chat / Droid Hub (sample)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body>
+    <div id="app" class="layout">
+      <header class="top">
+        <div class="sample-banner" id="mode-banner">Sample data — not a live broadcast</div>
+        <h1 class="title">SHOWTIME</h1>
+        <p class="subtitle strap">MECH CHAT · 6-SEAT DROID HUB</p>
+        <nav class="hub-links strap">
+          <a href="http://localhost:3000/hub">Platform hub</a>
+          <a href="http://localhost:3001/">Call centre (client)</a>
+          <a href="http://localhost:3001/team">Call centre (team)</a>
+        </nav>
+      </header>
+
+      <section class="stage stage--spotlight" id="stage-root" aria-label="Six-seat droid hub stage">
+        <div class="stage-toolbar strap">
+          <div class="stage-views">
+            <button type="button" class="stage-btn active" data-view="spotlight">Spotlight</button>
+            <button type="button" class="stage-btn" data-view="grid">6-seat grid</button>
+          </div>
+          <div class="seat-pickers" id="seat-pickers"></div>
+          <button type="button" class="stage-btn" id="btn-replay-sample">Replay sample scene</button>
+        </div>
+        <div class="seats-grid" id="seats-grid"></div>
+        <p class="lower-third strap" id="lower-third">STUDEX // HOST MECH // STANDBY</p>
+      </section>
+
+      <section class="stage-prompt panel">
+        <h2 class="panel-title">Send to stage</h2>
+        <p class="muted small">Routes to <code>model-bridge</code> (<code>/api/chat</code>). Sample replies when bridge is offline.</p>
+        <form id="stage-form" class="stage-form">
+          <label class="strap" for="stage-agent">Active seat agent</label>
+          <select id="stage-agent" aria-label="Agent for stage prompt"></select>
+          <label class="strap" for="stage-prompt">Prompt</label>
+          <textarea id="stage-prompt" rows="2" placeholder="Ask the active mech unit…"></textarea>
+          <button type="submit" class="btn">Send to stage</button>
+        </form>
+      </section>
+
+      <aside class="panel call-panel">
+        <h2 class="panel-title">Call</h2>
+        <p class="muted small">Sample session — links to local call centre UI.</p>
+        <dl class="call-meta">
+          <div><dt>Status</dt><dd id="call-status">mock-active</dd></div>
+          <div><dt>Recording</dt><dd id="call-recording">opt-in (sample)</dd></div>
+          <div><dt>Session</dt><dd>mech-chat-sample-a</dd></div>
+        </dl>
+        <a class="btn" href="http://localhost:3001/" target="_blank" rel="noopener">Open client view</a>
+        <a class="btn btn-ghost" href="http://localhost:3001/team" target="_blank" rel="noopener">Open team view</a>
+      </aside>
+
+      <section class="panel transcript-panel">
+        <h2 class="panel-title">Live transcript</h2>
+        <ul id="transcript" class="transcript"></ul>
+      </section>
+
+      <section class="panel terminal-panel">
+        <h2 class="panel-title">Agent terminal</h2>
+        <pre id="terminal" class="terminal" aria-live="polite"></pre>
+      </section>
+
+      <section class="panel code-panel">
+        <h2 class="panel-title">Live coding</h2>
+        <p class="muted small">Shared view — sample agent edits during the call.</p>
+        <div class="code-layout">
+          <ul id="file-list" class="file-list"></ul>
+          <pre id="editor" class="editor"></pre>
+          <pre id="code-log" class="code-log"></pre>
+        </div>
+      </section>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

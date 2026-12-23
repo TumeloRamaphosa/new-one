@@ -1,0 +1,29 @@
+# On-air straps (IBM Plex Mono — sample text)
+
+```
+SAMPLE DATA — NOT LIVE
+```
+
+```
+SHOWTIME · EPISODE 1 · CODE WHILE WE CALL
+```
+
+```
+HOST · TUMELO
+```
+
+```
+GUEST · HERMES · DISPATCH
+```
+
+```
+GUEST · OPENCLAW · VOICE DESK
+```
+
+```
+CALL CENTRE · POPIA CONSENT ON FILE (SAMPLE)
+```
+
+```
+LIVE CODING · ADAPTER STUB
+```
