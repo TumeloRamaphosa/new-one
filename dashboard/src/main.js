@@ -1,3 +1,5 @@
+import { mountStudio } from "./studio/view.js";
+let closeStudio;
 import { createBullIntro } from "./hero/bull-scene.js";
 import { STARNET_TEAM, SAMPLE_ACTIVITY, MISSION_CARDS, KPI_SAMPLE } from "./starnet/data.js";
 import { mountPixelOffice } from "./starnet/pixel-office.js";
@@ -405,6 +407,7 @@ function escapeHtml(s) {
 }
 
 const views = {
+  studio: () => { teardownViews(); closeStudio = mountStudio(viewRoot, sendChat, BRAIN_API, LINKS.vault); },
   home: renderHome,
   starnet: () => loadAgents().then(renderStarnet),
   ops: () => renderOps(),
@@ -419,6 +422,7 @@ const views = {
 };
 
 function setView(name) {
+  closeStudio?.(); closeStudio = null;
   const fn = views[name] || views.home;
   Promise.resolve(fn()).then(() => {
     document.querySelectorAll("[data-view]").forEach((el) => {

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2025-12-22",
+  "updated": "2026-12-24",
   "repo": "TumeloRamaphosa/new-one",
   "active_work": {
     "branch": "cursor/studex-hub-showtime-callcentre-221b",
@@ -13,73 +13,117 @@
       "id": "dashboard",
       "path": "dashboard/",
       "role": "Tactical ops command hub — sidebar shell, StarNet HQ pixel floor, operations KPIs, agent drawer",
-      "owners": ["Cindy", "Robusca"]
+      "owners": [
+        "Cindy",
+        "Robusca"
+      ]
     },
     {
       "id": "starnet-hq",
       "path": "dashboard/src/starnet/",
       "role": "Multi-room pixel office (Command, Factory, Comms, Showtime, Arcade, Ship bay) synced with design/studio-hq/",
-      "owners": ["Schpielberg", "Robusca"]
+      "owners": [
+        "Schpielberg",
+        "Robusca"
+      ]
     },
     {
       "id": "model-bridge",
       "path": "model-bridge/",
       "role": "Single OS model router (LiteLLM / Ollama)",
-      "owners": ["LLM Engineer", "Hermes"]
+      "owners": [
+        "LLM Engineer",
+        "Hermes"
+      ]
     },
     {
       "id": "phathu",
       "path": "phathu/",
       "role": "Talking agent module (UI in dashboard)",
-      "owners": ["Schpielberg", "LLM Engineer"]
+      "owners": [
+        "Schpielberg",
+        "LLM Engineer"
+      ]
     },
     {
       "id": "call-centre",
       "path": "call-centre/",
       "role": "24/7 agent call centre UI",
-      "owners": ["Cindy", "Hermes"]
+      "owners": [
+        "Cindy",
+        "Hermes"
+      ]
     },
     {
       "id": "showtime",
       "path": "showtime/",
       "role": "6-seat Mech Chat / Droid Hub stage (steel bull host + five swappable agent rigs)",
-      "owners": ["Schpielberg", "LLM Engineer"]
+      "owners": [
+        "Schpielberg",
+        "LLM Engineer"
+      ]
     },
     {
       "id": "fleet-link",
       "path": "fleet-link/",
       "role": "Fleet task board sync (Notion/Obsidian)",
-      "owners": ["Hermes", "Sentinel"]
+      "owners": [
+        "Hermes",
+        "Sentinel"
+      ]
     },
     {
       "id": "factory",
       "path": "factory/",
       "role": "Studex software factory / vault agents",
-      "owners": ["LLM Engineer", "Robusca"]
+      "owners": [
+        "LLM Engineer",
+        "Robusca"
+      ]
     },
     {
       "id": "gamer",
       "path": "gamer/",
       "role": "Arcade and game studio planning",
-      "owners": ["Gamer"]
+      "owners": [
+        "Gamer"
+      ]
     },
     {
       "id": "studio-hq",
       "path": "design/studio-hq/",
       "role": "Studio HQ pixel dashboard design",
-      "owners": ["Schpielberg", "Gamer"]
+      "owners": [
+        "Schpielberg",
+        "Gamer"
+      ]
     },
     {
       "id": "octopoda-deck",
       "path": "apps/octopoda-command-deck/",
       "role": "Read-only fleet integration health (local operator tool)",
-      "owners": ["Sentinel", "Cindy"]
+      "owners": [
+        "Sentinel",
+        "Cindy"
+      ]
     },
     {
       "id": "media-vault",
       "path": "app.py",
       "role": "Public-domain media vault at repo root",
-      "owners": ["Schpielberg"]
+      "owners": [
+        "Schpielberg"
+      ]
+    },
+    {
+      "id": "director-desk",
+      "path": "dashboard/src/studio/",
+      "role": "Voice briefs, local footage markers, three linked shot drafts and agent review via existing bridge",
+      "owners": [
+        "Schpielberg",
+        "Hermes",
+        "Sentinel"
+      ]
     }
   ],
   "owners": {
@@ -141,6 +185,11 @@
       "date": "2025-12-22",
       "decision": "Fold 'All into one' + 'StarNet separate rooms' into dashboard/: tactical ops sidebar, operations KPI/mission grid, StarNet HQ multi-room canvas floor, agent slide-out drawer with model-bridge chat.",
       "by": "Tumelo (via agent)"
+    },
+    {
+      "date": "2026-12-24",
+      "decision": "Extend dashboard #studio with draft-only production. Local clips stay on device. Markdown handoff, no automatic publishing or terminal execution.",
+      "by": "Codex"
     }
   ]
 }

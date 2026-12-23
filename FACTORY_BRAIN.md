@@ -13,6 +13,7 @@ Human-readable companion to [`FACTORY_BRAIN.json`](FACTORY_BRAIN.json). This is 
 | Module | Path | Owners |
 |--------|------|--------|
 | Dashboard · tactical ops hub | `dashboard/` | Cindy, Robusca |
+| Director’s desk | `dashboard/src/studio/` | Schpielberg, Hermes, Sentinel |
 | StarNet HQ (in-dashboard) | `dashboard/src/starnet/` | Schpielberg, Robusca |
 | OS Model Bridge | `model-bridge/` | LLM Engineer, Hermes |
 | Phathu | `phathu/` (+ dashboard tab) | Schpielberg, LLM Engineer |

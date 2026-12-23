@@ -1,0 +1,15 @@
+.film {color:#eee9dc;background:#101212;overflow-wrap:anywhere}
+.film header,.film .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.film small,.film header,.film a{font:12px monospace;color:#f0be69;letter-spacing:.08em}
+.film h2{font-size:clamp(26px,4vw,50px);margin:18px 0}
+.film .desk{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:24px}
+.film .desk>div{min-width:0}
+.film label{display:block;margin:12px 0;color:#e9c68c;font:13px monospace}
+.film textarea,.film select,.film input{box-sizing:border-box;display:block;width:100%;margin-top:6px;padding:10px;background:#191c1c;color:white;border:1px solid #444;font:15px/1.45 system-ui}
+.film button{border:1px solid #795f3c;border-radius:6px;color:#ffda90;background:#29241b;padding:12px;cursor:pointer}
+.film #run{background:#ffbd57;color:#181409;font-weight:bold}
+.film button:disabled{opacity:.45}
+.film video{width:100%;aspect-ratio:16/9;background:#040505}
+.film p{font:13px/1.45 system-ui;color:#bcbebd}
+.film pre{background:#080c0a;color:#a6e0c6;white-space:pre-wrap;min-height:65px;max-height:320px;overflow:auto;padding:14px;font:13px/1.5 monospace}
+.film pre:empty:before{content:"Awaiting brief…"}
