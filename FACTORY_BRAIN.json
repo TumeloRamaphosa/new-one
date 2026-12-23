@@ -190,6 +190,11 @@
       "date": "2026-12-24",
       "decision": "Extend dashboard #studio with draft-only production. Local clips stay on device. Markdown handoff, no automatic publishing or terminal execution.",
       "by": "Codex"
+    },
+    {
+      "date": "2026-12-24",
+      "decision": "Director distribution pilot uses disabled n8n intake and offline draft rows. No publisher credentials, schedules or releases.",
+      "by": "Codex"
     }
   ]
 }

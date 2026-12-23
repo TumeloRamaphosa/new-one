@@ -1,0 +1,103 @@
+{
+  "name": "Studex | Channel drafts only",
+  "active": false,
+  "nodes": [
+    {
+      "id": "1",
+      "name": "Test campaign",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "2",
+      "name": "Example only",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "jsCode": "return [{json:{\"company\":\"Studex Arcade\",\"episode\":\"EP001\",\"revision\":1,\"channels\":[\"instagram\",\"linkedin\",\"youtube\"],\"caption\":\"Sample | A little robot presses a switch. A factory wakes up.\",\"assetId\":\"SAMPLE_ONLY\"}}];"
+      }
+    },
+    {
+      "id": "3",
+      "name": "Private intake",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        240,
+        220
+      ],
+      "webhookId": "4d98a619-025f-4204-b27b-b279a5966629",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "studex-creative-drafts",
+        "authentication": "headerAuth",
+        "responseMode": "lastNode",
+        "responseData": "allEntries",
+        "options": {}
+      }
+    },
+    {
+      "id": "4",
+      "name": "Prepare review queue",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        520,
+        100
+      ],
+      "parameters": {
+        "jsCode": "function prepare(input,allowed) {\n  const lanes = {\n    instagram:['9:16','Reel','Save this episode.'],\n    facebook:['4:5','Feed video','What should we explore next?'],\n    linkedin:['4:5','Founder update','How is your team approaching this?'],\n    tiktok:['9:16','Short','Which detail did you notice?'],\n    youtube:['9:16','Short','Follow the series.'],\n    x:['16:9','Clip','Watch the next chapter.'],\n    threads:['9:16','Clip','Join the conversation.'],\n    website:['16:9','Article','Explore the story.'],\n    whatsapp:['9:16','Opt-in update','Reply for more details.'],\n    telegram:['16:9','Channel post','Follow the next episode.'],\n    discord:['16:9','Community preview','Share your feedback.'],\n    slack:['16:9','Internal review','Review the cut.']\n  };\n  const {company,episode,revision,channels,caption,assetId}=input;\n  if(!allowed.includes(company)||![episode,assetId].every(x=>typeof x==='string'&&/^[A-Za-z0-9_-]{1,100}$/.test(x))||\n    !Number.isSafeInteger(revision)||revision<1||typeof caption!=='string'||!caption.trim()||caption.length>5000||\n    !Array.isArray(channels)||!channels.length||channels.length>12||\n    channels.some(c=>typeof c!=='string'||!Object.prototype.hasOwnProperty.call(lanes,c))) throw Error('Invalid campaign');\n  return [...new Set(channels)].map(channel=>{\n    const [frame,format,cta]=lanes[channel];\n    return {json:{key:[company,episode,revision,channel].join('/'),company,episode,revision,channel,frame,format,assetId,\n      copy:caption.trim()+'\\n\\n'+cta,state:'NEEDS_REVIEW',publish:false,\n      checks:['source rights','destination account','format and length','consent','founder approval']}};\n  });\n}\nconst item=$input.first().json; return prepare(item.body ?? item,[\"Studex Group\",\"Studex Meat\",\"Robo Noir\",\"Global Markets\",\"Agentic Rise\",\"Studex Arcade\"]);"
+      }
+    }
+  ],
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "saveManualExecutions": false
+  },
+  "connections": {
+    "Test campaign": {
+      "main": [
+        [
+          {
+            "node": "Example only",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Example only": {
+      "main": [
+        [
+          {
+            "node": "Prepare review queue",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Private intake": {
+      "main": [
+        [
+          {
+            "node": "Prepare review queue",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}
