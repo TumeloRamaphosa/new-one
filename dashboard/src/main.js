@@ -1,7 +1,8 @@
+import { rosterFor, reportingLine } from "./starnet/divisions.js";
 import { mountStudio } from "./studio/view.js";
 let closeStudio;
 import { createBullIntro } from "./hero/bull-scene.js";
-import { STARNET_TEAM, SAMPLE_ACTIVITY, MISSION_CARDS, KPI_SAMPLE } from "./starnet/data.js";
+import { STARNET_ROOMS, STARNET_TEAM, SAMPLE_ACTIVITY, MISSION_CARDS, KPI_SAMPLE } from "./starnet/data.js";
 import { mountPixelOffice } from "./starnet/pixel-office.js";
 import { initAgentDrawer, openAgentDrawer } from "./ui/agent-drawer.js";
 
@@ -143,17 +144,15 @@ function renderStarnet() {
       <header class="starnet-top">
         <h2>STARNET HQ</h2>
         <div class="starnet-controls strap">
-          <label>Phase <select id="starnet-room"><option>Full floor</option><option>Command &amp; Brain</option><option>Ship &amp; PR Bay</option></select></label>
+          <label>Division <select id="starnet-room"><option value="">Full floor</option></select></label>
           <button type="button" class="btn-ghost" id="zoom-out">−</button>
           <button type="button" class="btn-ghost" id="zoom-in">+</button>
-          <span class="pill pill-live">Sandbox · running</span>
-          <span class="badge-gold">Action items 3</span>
-          <button type="button" class="btn-ghost" disabled>Boards</button>
-          <button type="button" class="btn-ghost" disabled>PRs</button>
-          <button type="button" class="btn-ghost" disabled>Settings</button>
+          <button class="btn-ghost" id="direct">Showtime / Director’s desk</button>
+          <button class="btn-ghost" id="services">Fleet status</button>
+          <button class="btn-ghost" id="knowledge">Factory Brain</button>
         </div>
       </header>
-      <p class="strap muted small" style="margin:0">Aligned with <code>design/studio-hq/</code> — sample pixel floor (no live Paperclip).</p>
+      <p class="strap muted small" style="margin:0"><span id="division-status"></span><br>Paperclip · Oh My Hermes · Herdr — external sessions unverified</p>
       <div class="starnet-body">
         <aside class="starnet-team">
           <p class="strap" style="margin:0 0 0.5rem">Team</p>
@@ -166,35 +165,45 @@ function renderStarnet() {
     </div>`;
 
   const teamList = viewRoot.querySelector("#team-list");
-  teamList.innerHTML = STARNET_TEAM.map(
-    (m) => `
-    <article class="team-card" data-agent="${m.id}" tabindex="0">
-      <div class="name">${escapeHtml(agentName(m.id))}</div>
-      <div class="task">${escapeHtml(m.task)}</div>
-      <div class="team-meta">
-        <span>${m.status}</span><span>${m.timer}</span>
-        ${m.actions ? `<span class="badge-gold">${m.actions} for you</span>` : ""}
-      </div>
-    </article>`,
-  ).join("");
-
-  viewRoot.querySelector("#activity-feed").innerHTML = SAMPLE_ACTIVITY.map(
-    (e) => `<div><span style="color:var(--accent)">${e.t}</span> ${escapeHtml(e.who)} — ${escapeHtml(e.msg)}</div>`,
-  ).join("");
-
-  teamList.querySelectorAll(".team-card").forEach((card) => {
-    const open = () => openAgentDrawer(card.dataset.agent, agents);
-    card.addEventListener("click", open);
-    card.addEventListener("keydown", (ev) => {
-      if (ev.key === "Enter") open();
-    });
-  });
-
+  const picker=viewRoot.querySelector('#starnet-room');
+  for(const room of STARNET_ROOMS) picker.add(new Option(room.name,room.id));
+  const roster=agents.length?agents:STARNET_TEAM;
+  function selectRoom(roomId) {
+    picker.value=roomId;
+    const members=rosterFor(roomId,roster);
+    teamList.replaceChildren();
+    for(const member of members){
+      const card=document.createElement('button');
+      card.type='button';
+      card.className='team-card';
+      card.style.cssText='text-align:left;width:100%;color:inherit;cursor:pointer';
+      const title=document.createElement('div');
+      title.className='name';
+      title.textContent=agentName(member.id);
+      const detail=document.createElement('div');
+      detail.className='task';
+      detail.textContent=(member.title||'Sample')+' · Reports to '+reportingLine(member.id);
+      card.append(title,detail);
+      card.disabled=!agents.length;
+      card.onclick=()=>openAgentDrawer(member.id,agents);
+      teamList.append(card);
+    }
+    viewRoot.querySelector('#division-status').textContent=members.length+' '+(agents.length?'bridge profiles':'sample profiles')+' · Proposed reporting lines · Floor activity is sample data';
+    viewRoot.querySelector('#direct').hidden=!!roomId&&roomId!=='showtime';
+  }
+  picker.onchange=()=>selectRoom(picker.value);
+  selectRoom('');
+  viewRoot.querySelector('#direct').onclick=()=>setView('studio');
+  viewRoot.querySelector('#services').onclick=()=>setView('ops');
+  viewRoot.querySelector('#knowledge').onclick=()=>setView('brain');
+  viewRoot.querySelector('#activity-feed').innerHTML=SAMPLE_ACTIVITY.map(
+    e=>`<div>Sample · ${escapeHtml(e.who)} — ${escapeHtml(e.msg)}</div>`
+  ).join('');
   let zoom = 1;
   const canvas = viewRoot.querySelector("#starnet-canvas");
   starnetOffice = mountPixelOffice(canvas, {
     zoom,
-    onPick: ({ agentId }) => openAgentDrawer(agentId, agents),
+    onPick: ({ room }) => selectRoom(room.id),
   });
   viewRoot.querySelector("#zoom-in").addEventListener("click", () => {
     zoom = Math.min(1.4, zoom + 0.1);
@@ -409,7 +418,7 @@ function escapeHtml(s) {
 const views = {
   studio: () => { teardownViews(); closeStudio = mountStudio(viewRoot, sendChat, BRAIN_API, LINKS.vault); },
   home: renderHome,
-  starnet: () => loadAgents().then(renderStarnet),
+  starnet: renderStarnet,
   ops: () => renderOps(),
   showtime: renderShowtime,
   agents: () => loadAgents().then(renderAgents),
@@ -429,7 +438,7 @@ function setView(name) {
       el.classList.toggle("active", el.dataset.view === name);
     });
   });
-  const hash = name === "home" ? "" : name;
+  const hash = name === "starnet" ? "" : name;
   if (location.hash.replace("#", "") !== hash) location.hash = hash;
 }
 
@@ -438,7 +447,7 @@ function initNav() {
     btn.addEventListener("click", () => setView(btn.dataset.view));
   });
   const hash = location.hash.replace("#", "") || "home";
-  setView(views[hash] ? hash : "home");
+  setView(views[hash] ? hash : "starnet");
 }
 
 initAgentDrawer({

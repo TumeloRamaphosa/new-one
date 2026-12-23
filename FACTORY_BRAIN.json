@@ -195,6 +195,11 @@
       "date": "2026-12-24",
       "decision": "Director distribution pilot uses disabled n8n intake and offline draft rows. No publisher credentials, schedules or releases.",
       "by": "Codex"
+    },
+    {
+      "date": "2026-12-24",
+      "decision": "StarNet HQ opens by default. Room selection filters the bridge roster. Proposed reporting lines do not imply live Paperclip or terminal sessions.",
+      "by": "Codex"
     }
   ]
 }
