@@ -39,7 +39,7 @@
     const rest = ags.filter((a) => !used.has(a.id) && !a.extra);
     if (rest.length) out.push({ dept: "Crew", color: "#F0A51E", lead: null, people: rest });
     const extra = ags.filter((a) => a.extra);
-    if (extra.length) out.push({ dept: "Hermes board", color: "#FF8A3D", lead: null, people: extra });
+    if (extra.length) out.push({ dept: "Hermes board", color: "#FFB52E", lead: null, people: extra });
     return out;
   }
   const colorOf = (id) => { for (const d of departments()) if ((d.lead && d.lead.id === id) || d.people.some((p) => p.id === id)) return d.color; return "#F0A51E"; };
@@ -339,7 +339,7 @@
       const blocked = lv.status === "blocked";
       const txt = blocked ? "NEEDS YOU" : (lv.status === "talking" ? "talking…" : (lv.task || lv.status)).slice(0, 26);
       const [x, y] = P(b.gx, b.gy, 2.05); const w = c.measureText(txt).width + 12, hh = g.TW * 0.3;
-      c.fillStyle = blocked ? ((t >> 4) % 2 ? "#FF2A12" : "#8a1408") : "rgba(255,240,210,.95)";
+      c.fillStyle = blocked ? ((t >> 4) % 2 ? "#FF2A12" : "#8a1408") : "#F4E9C8";
       c.fillRect(x - w / 2, y - hh * 0.8, w, hh); c.beginPath(); c.moveTo(x - 4, y + hh * 0.2); c.lineTo(x + 4, y + hh * 0.2); c.lineTo(x, y + hh * 0.5); c.fill();
       c.fillStyle = blocked ? "#FFF3C0" : "#1a0f08"; c.fillText(txt, x, y);
     }
@@ -366,7 +366,7 @@
       let best = null, bd = (ROOM.g.TW * 0.7) ** 2;
       for (const b of ROOM.bots) { const [bx, by] = P(b.gx, b.gy, 0.6); const d = (bx - x) ** 2 + (by - y) ** 2; if (d < bd) { bd = d; best = b; } }
       if (best && best.a.extra) { SFX.beep(660); showCrew("term"); const lv = liveOf(best.a.id) || {};
-        tline("info", best.a.name.toUpperCase(), "Hermes board profile · " + (lv.status || "idle") + (lv.task ? " · " + lv.task : ""), "#FF8A3D"); return; }
+        tline("info", best.a.name.toUpperCase(), "Hermes board profile · " + (lv.status || "idle") + (lv.task ? " · " + lv.task : ""), "#FFB52E"); return; }
       if (best) { SFX.beep(880); H.open(best.a.id); }
     });
     window.addEventListener("resize", () => { sizeRoom(); drawStatic(); });
