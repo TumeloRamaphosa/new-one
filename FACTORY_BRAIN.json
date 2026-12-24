@@ -24,7 +24,7 @@
     {
       "id": "model-bridge",
       "path": "model-bridge/",
-      "role": "Single OS model router (LiteLLM / Ollama)",
+      "role": "Single OS model router (LiteLLM / Ollama) + Studex Link: AG-UI crew stream, Hermes board connector, work receipts, A2A",
       "owners": ["LLM Engineer", "Hermes"]
     },
     {
@@ -140,6 +140,11 @@
     {
       "date": "2025-12-22",
       "decision": "Fold 'All into one' + 'StarNet separate rooms' into dashboard/: tactical ops sidebar, operations KPI/mission grid, StarNet HQ multi-room canvas floor, agent slide-out drawer with model-bridge chat.",
+      "by": "Tumelo (via agent)"
+    },
+    {
+      "date": "2026-12-24",
+      "decision": "Studex Link added to model-bridge/server.py (no new server or repo): AG-UI SSE stream for live crew state, read-only Hermes kanban connector with replay, hash-chained HMAC-signed work receipts, and A2A v0.3 agent cards + JSON-RPC (off by default, bearer token). Crew view shows live bubbles, Hermes board desks and NEEDS YOU cards. Blockchain anchoring and agent NFTs deferred to Q1.",
       "by": "Tumelo (via agent)"
     }
   ]

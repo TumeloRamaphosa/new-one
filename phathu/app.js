@@ -18,7 +18,7 @@
   const hist = (id) => store.get("phathu.chat." + id, []);
   const saveHist = (id, h) => store.set("phathu.chat." + id, h.slice(-MAX_KEEP));
 
-  let TALK = "phathu", TALK_NAME = "Phathu", agents = [], current = null, status = { mode: "sample" }, busy = false;
+  let TALK = "phathu", TALK_NAME = "Phathu", allAgents = [], agents = [], current = null, status = { mode: "sample" }, busy = false;
 
   // ---------------------------------------------------------------- API
   async function api(path, body) {
@@ -258,7 +258,7 @@
       const d = await api("/api/agents");
       const me = d.agents.find((a) => a.id === TALK);
       if (me && me.image) document.querySelector(".hero").style.setProperty("--hero", `url("${me.image}")`);
-      agents = d.agents.filter((a) => a.id !== TALK);
+      allAgents = d.agents; agents = d.agents.filter((a) => a.id !== TALK);
       const list = $("agent-list");
       list.replaceChildren(...agents.map((a) => {
         const li = document.createElement("li"), b = document.createElement("button");
@@ -269,10 +269,12 @@
         const s = document.createElement("span"); s.className = "badge " + a.status; s.textContent = a.status;
         b.append(n, s, r); b.addEventListener("click", () => openThread(a.id)); li.append(b); return li;
       }));
+      if (window.CrewViews) window.CrewViews.agentsChanged();
       if (current) { const a = agents.find((x) => x.id === current); if (a) { $("thread-badge").className = "badge " + a.status; $("thread-badge").textContent = a.status; } }
     } catch (e) { $("agent-list").replaceChildren(bubble({ role: "error", content: e.message })); }
   }
   function openThread(id) {
+    if (id === TALK) { show("talk"); return; }
     const a = agents.find((x) => x.id === id); if (!a) return;
     current = id;
     $("thread-name").textContent = a.name; $("thread-role").textContent = a.role;
@@ -289,7 +291,7 @@
     for (const b of document.querySelectorAll(".tabs button")) b.classList.toggle("on", b.dataset.tab === tab);
     if (name !== "talk" && recMode === "hands") stopListening();
     if (name === "talk") { render("talk-log", TALK); if (S.handsFree) listenHandsFree(); }
-    if (name === "agents") refreshAgents();
+    if (name === "agents") { refreshAgents(); if (window.CrewViews) window.CrewViews.shown(); }
     if (name === "settings") { const n = Object.keys(localStorage).filter((k) => k.startsWith("phathu.chat.")).length; $("hist-count").textContent = n + " conversation(s) saved on this device."; }
   }
   for (const b of document.querySelectorAll(".tabs button")) b.addEventListener("click", () => { current = null; show(b.dataset.tab); });
@@ -297,7 +299,7 @@
   // ---------------------------------------------------------------- settings
   $("btn-save-client").addEventListener("click", () => { S.client = $("set-client").value.trim().slice(0, 60); saveSettings(); showClient(S.client || status.clientName || "STUDEX"); render("talk-log", TALK); });
   $("btn-recheck").addEventListener("click", async () => { await refreshStatus(); await refreshModels(); });
-  $("btn-save-token").addEventListener("click", async () => { S.token = $("set-token").value.trim(); saveSettings(); $("set-token").value = ""; await refreshStatus(); await refreshModels(); });
+  $("btn-save-token").addEventListener("click", async () => { S.token = $("set-token").value.trim(); saveSettings(); $("set-token").value = ""; await refreshStatus(); await refreshModels(); if (window.StudexLive) window.StudexLive.restart(); });
   $("btn-clear").addEventListener("click", () => {
     if (!confirm("Clear every chat on this device? This can't be undone.")) return;
     for (const k of Object.keys(localStorage)) if (k.startsWith("phathu.chat.")) store.del(k);
@@ -307,6 +309,19 @@
   // ---------------------------------------------------------------- start
   $("set-rate").value = S.rate; $("hands-free").checked = !!(S.handsFree && SR); setMute(!!S.muted);
   render("talk-log", TALK);
-  refreshStatus().then(refreshModels).then(refreshAgents).then(() => { if (S.handsFree && SR) listenHandsFree(); });
+  // One-shot chat used by the crew terminal: keeps that agent's history like its own thread does.
+  async function chatOnce(agentId, text) {
+    const h = hist(agentId); h.push({ role: "user", content: text, ts: Date.now() }); saveHist(agentId, h);
+    const d = await api("/api/chat", { agent: agentId, model: S.model, session: S.session, client: S.client || "",
+      messages: h.filter((m) => m.role === "user" || m.role === "assistant").map(({ role, content }) => ({ role, content })) });
+    const who = (allAgents.find((x) => x.id === agentId) || {}).name || agentId;
+    h.push({ role: "assistant", content: d.reply, who, ts: Date.now(), meta: (d.mode === "sample" ? "SAMPLE · " : "") + d.model }); saveHist(agentId, h);
+    return d.reply;
+  }
+  if (window.CrewViews) window.CrewViews.init({
+    agents: () => allAgents, open: (id) => { show("agents"); openThread(id); }, chat: chatOnce,
+    mode: () => status.mode, clientName: () => S.client || status.clientName || "", store: S, save: saveSettings,
+  });
+  refreshStatus().then(refreshModels).then(refreshAgents).then(() => { if (window.CrewViews) window.CrewViews.modeChanged(); if (S.handsFree && SR) listenHandsFree(); });
   setInterval(() => { if (!$("view-agents").hidden || !$("view-thread").hidden) refreshAgents(); }, 15000);
 })();

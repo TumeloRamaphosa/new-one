@@ -83,9 +83,34 @@
 
   <!-- AGENTS -->
   <section id="view-agents" class="view" hidden aria-label="Agents">
-    <h2>Crew · Mech Bay</h2>
-    <p class="mono dim">Each agent has its own brief and its own thread.</p>
-    <ul class="agents" id="agent-list"></ul>
+    <div class="crew-head">
+      <h2>Crew · Mech Bay</h2>
+      <button type="button" class="sound-btn" id="btn-hangar" aria-pressed="false">Hangar sound off</button>
+    </div>
+    <div class="needs-you" id="needs-you" role="alert" hidden></div>
+    <div class="seg" role="tablist" aria-label="Crew view">
+      <button type="button" role="tab" data-crew="room" aria-selected="true">Room</button>
+      <button type="button" role="tab" data-crew="org" aria-selected="false">Org</button>
+      <button type="button" role="tab" data-crew="term" aria-selected="false">Terminal</button>
+      <button type="button" role="tab" data-crew="bay" aria-selected="false">Bay</button>
+    </div>
+    <div class="crew-pane" id="crew-room">
+      <div class="room-wrap"><canvas id="room" aria-label="Ops floor: the crew at work, with the mech hangar on the main screen. Tap an agent to talk to it." role="img"></canvas></div>
+      <p class="mono dim">Tap an agent to talk to it. The main screen shows the mech hangar; desks are grouped by department.</p>
+    </div>
+    <div class="crew-pane" id="crew-org" hidden><div id="org"></div></div>
+    <div class="crew-pane" id="crew-term" hidden>
+      <div class="panes" id="term-panes" role="tablist" aria-label="Agent panes"></div>
+      <div class="term" id="term" aria-live="polite"></div>
+      <form class="term-in" id="term-form">
+        <label for="term-input" class="prompt" id="term-prompt">studbot@factory:~$</label>
+        <input id="term-input" autocomplete="off" spellcheck="false" placeholder="type /help or talk to the agent">
+      </form>
+    </div>
+    <div class="crew-pane" id="crew-bay" hidden>
+      <p class="mono dim">Each agent has its own brief and its own thread.</p>
+      <ul class="agents" id="agent-list"></ul>
+    </div>
   </section>
 
   <!-- ONE AGENT THREAD -->
@@ -119,6 +144,11 @@
       <button type="button" id="btn-save-client">Save name</button>
     </div>
     <div class="card">
+      <h3>Sound</h3>
+      <label class="mono"><input type="checkbox" id="set-sfx"> Typing and tech sounds</label>
+      <label class="mono">Hangar volume <input type="range" id="set-amb" min="0" max="1" step="0.05"></label>
+    </div>
+    <div class="card">
       <h3>Default model</h3>
       <select id="set-model" class="mono" aria-label="Default model"></select>
     </div>
@@ -149,6 +179,8 @@
   <button type="button" data-tab="settings"><i></i>Settings</button>
 </nav>
 
+<script src="live.js"></script>
+  <script src="crew.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
