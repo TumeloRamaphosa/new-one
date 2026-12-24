@@ -9,6 +9,16 @@ Serves the Phathu talking agent (../phathu) and a small JSON API:
   POST /api/chat              {"agent", "messages": [{"role","content"}...], "model"?}
                               -> {"reply", "agent", "model", "mode"}
 
+Studex Link (live crew, receipts, agent-to-agent):
+  GET  /api/agui/stream       AG-UI events over SSE: crew activity, tasks, NEEDS YOU, receipts
+  GET  /api/agui/state        the shared crew state as JSON
+  POST /api/agui/run          AG-UI RunAgentInput -> an SSE stream of one agent's reply
+  GET  /api/board             Hermes board connector status
+  POST /api/board/replay      play past board tasks back on screen (writes nothing)
+  GET  /api/receipts          signed work receipts (X-Admin-Token)
+  GET  /api/receipts/verify   check the receipt chain and signatures (X-Admin-Token)
+  GET  /.well-known/agent-card.json, POST /a2a, POST /a2a/<agent>   A2A (A2A_ENABLED)
+
 Backends, first configured wins:
   1. MODEL_BRIDGE_URL (+ MODEL_BRIDGE_API_KEY): any OpenAI-compatible bridge (LiteLLM, Model House)
   2. OLLAMA_BASE_URL (+ OLLAMA_MODEL, default qwen3:4b): Ollama's own /api/chat
@@ -20,6 +30,7 @@ Binds 127.0.0.1; publish it with Tailscale Serve rather than on a LAN or public 
 from __future__ import annotations
 
 import argparse
+import queue
 import hmac
 import json
 import re
@@ -33,6 +44,11 @@ import urllib.parse
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+
+import agui
+from a2a import A2AService
+from board import BoardSource, BoardWatcher, parse_map
+from receipts import ReceiptBook
 
 HERE = Path(__file__).resolve().parent
 WEB = Path(os.environ.get("PHATHU_WEB_DIR", str(HERE.parent / "phathu"))).resolve()
@@ -82,6 +98,24 @@ class Config:
         self.admin_token = e.get("MODEL_BRIDGE_ADMIN_TOKEN", "")
         # Client deployments hide the internal crew and show only the talking agent.
         self.show_crew = e.get("SHOW_CREW", "true").lower() in ("1", "true", "yes")
+        # Studex Link: signed work receipts, the Hermes board connector and A2A.
+        rdir = e.get("RECEIPTS_DIR", "data/receipts").strip()
+        if rdir and not Path(rdir).is_absolute():
+            rdir = str(Path(__file__).resolve().parent / rdir)
+        self.receipts_dir = rdir
+        self.receipt_key = e.get("RECEIPT_SIGNING_KEY", "")
+        self.receipt_approver = e.get("RECEIPT_APPROVER", "")
+        self.board_db = e.get("BOARD_DB", "").strip()
+        self.board_table = e.get("BOARD_TABLE", "").strip()
+        self.board_columns = {f: e.get("BOARD_COL_" + f.upper(), "").strip()
+                              for f in ("id", "title", "status", "assignee", "updated", "reason")
+                              if e.get("BOARD_COL_" + f.upper(), "").strip()}
+        self.board_interval = float(e.get("BOARD_POLL_SECONDS", "10") or 10)
+        self.board_agent_map = parse_map(e.get("BOARD_AGENT_MAP", ""))
+        self.board_machine = e.get("BOARD_MACHINE", "").strip()
+        self.a2a_enabled = e.get("A2A_ENABLED", "false").lower() in ("1", "true", "yes")
+        self.a2a_token = e.get("A2A_TOKEN", "")
+        self.public_url = e.get("PUBLIC_URL", "").rstrip("/")
 
     @property
     def mode(self) -> str:
@@ -298,9 +332,49 @@ class ConversationStore:
         return [json.loads(x) for x in f.read_text(encoding="utf-8").splitlines() if x.strip()]
 
 
-def make_handler(router: Router):
+class Link:
+    """The live layer: AG-UI bus, receipts, board watcher and A2A, built from the same Config."""
+
+    def __init__(self, router: Router, port: int = 8787, start_board: bool = True) -> None:
+        cfg = router.cfg
+        self.bus = agui.Bus()
+        self.book = ReceiptBook(cfg.receipts_dir, cfg.receipt_key)
+        self.watcher = None
+        if cfg.board_db:
+            src = BoardSource(cfg.board_db, cfg.board_table, cfg.board_columns)
+            self.watcher = BoardWatcher(src, self.bus, self.book, cfg.board_interval, cfg.board_agent_map,
+                                        cfg.board_machine, cfg.receipt_approver)
+            if start_board:
+                self.watcher.start()
+        visible = (lambda aid: True) if cfg.show_crew else (lambda aid: aid == cfg.talk_agent)
+        self.a2a = A2AService(router, cfg.public_url or f"http://127.0.0.1:{port}", cfg.a2a_token,
+                              cfg.a2a_enabled, visible, self.bus, self.book)
+        self.replaying = threading.Lock()
+
+
+def visible_event(cfg: Config, event: dict) -> dict | None:
+    """Client deployments only see their own talking agent on the live stream."""
+    if cfg.show_crew:
+        return event
+    t = event.get("type")
+    if t == agui.STATE_DELTA:
+        return None
+    if t == agui.STATE_SNAPSHOT:
+        snap = event.get("snapshot") or {}
+        agents = {k: v for k, v in (snap.get("agents") or {}).items() if k == cfg.talk_agent}
+        receipts = [r for r in snap.get("receipts") or [] if r.get("agent") == cfg.talk_agent]
+        return {**event, "snapshot": {**snap, "agents": agents, "needsYou": {}, "receipts": receipts}}
+    if t == agui.CUSTOM:
+        v = event.get("value") or {}
+        return event if v.get("agent") == cfg.talk_agent else None
+    return event
+
+
+def make_handler(router: Router, link: Link | None = None):
     cfg = router.cfg
     store = ConversationStore(cfg.store_dir)
+    link = link or Link(router, start_board=False)
+    bus = link.bus
 
     class H(BaseHTTPRequestHandler):
         server_version = "StudexModelBridge/1"
@@ -328,6 +402,110 @@ def make_handler(router: Router):
             got = self.headers.get("Authorization", "")
             return hmac.compare_digest(got, "Bearer " + cfg.ui_token)
 
+        def _admin(self) -> bool:
+            got = self.headers.get("X-Admin-Token", "")
+            return bool(cfg.admin_token) and hmac.compare_digest(got, cfg.admin_token)
+
+        def _body(self, limit: int = 200_000):
+            n = int(self.headers.get("Content-Length", "0") or 0)
+            if n > limit:
+                raise OverflowError
+            return json.loads(self.rfile.read(n) or b"{}")
+
+        def _sse_open(self) -> None:
+            self.send_response(200)
+            self.send_header("Content-Type", "text/event-stream")
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("X-Accel-Buffering", "no")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("Connection", "close")
+            self.end_headers()
+            self.close_connection = True
+
+        def _stream(self, q):
+            since = q.get("since", [None])[0]
+            try:
+                since = int(since) if since is not None else int(self.headers.get("Last-Event-ID", "") or -1)
+            except ValueError:
+                since = -1
+            sub, first = bus.subscribe(since if since >= 0 else None)
+            once = q.get("once", ["0"])[0] == "1"  # tests and curl: send what's there and close
+            self._sse_open()
+            try:
+                for seq, e in first:
+                    e = visible_event(cfg, e)
+                    if e:
+                        self.wfile.write(agui.sse(e, seq))
+                self.wfile.flush()
+                while not once:
+                    try:
+                        seq, e = sub.get(timeout=15)
+                    except queue.Empty:
+                        self.wfile.write(b": keep-alive\n\n")
+                        self.wfile.flush()
+                        continue
+                    e = visible_event(cfg, e)
+                    if e:
+                        self.wfile.write(agui.sse(e, seq))
+                        self.wfile.flush()
+            except (BrokenPipeError, ConnectionResetError, OSError):
+                pass
+            finally:
+                bus.unsubscribe(sub)
+
+        def _run(self):
+            """AG-UI RunAgentInput -> streamed reply. Agent from forwardedProps.agent or ?agent=."""
+            try:
+                data = self._body()
+            except OverflowError:
+                return self._json(413, {"error": "message too large"})
+            except ValueError:
+                return self._json(400, {"error": "body must be JSON"})
+            q = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+            fwd = data.get("forwardedProps") or {}
+            aid = str(fwd.get("agent") or q.get("agent", [cfg.talk_agent])[0])
+            if aid not in router.agents or (not cfg.show_crew and aid != cfg.talk_agent):
+                return self._json(404, {"error": "unknown agent"})
+            msgs = [{"role": m.get("role"), "content": m.get("content", "")}
+                    for m in (data.get("messages") or []) if isinstance(m, dict)]
+            thread_id = str(data.get("threadId") or agui.new_id("thread_"))[:64]
+            run_id = str(data.get("runId") or agui.new_id("run_"))[:64]
+            client = str(fwd.get("client") or "")
+            result = {}
+
+            def run():
+                out = router.chat(aid, msgs, fwd.get("model"), client)
+                result.update(out)
+                return out
+
+            self._sse_open()
+            bus.agent(aid, "talking")
+            try:
+                for e in agui.chat_run_events(run, thread_id, run_id, aid):
+                    self.wfile.write(agui.sse(e))
+                    self.wfile.flush()
+            except (BrokenPipeError, ConnectionResetError, OSError):
+                pass
+            finally:
+                bus.agent(aid, "idle")
+            if result:
+                store.save({"messages": msgs, "session": thread_id, "client": client}, result,
+                           self.client_address[0])
+
+        def _a2a_post(self, path: str):
+            aid = path[len("/a2a/"):].strip("/") if path.startswith("/a2a/") else ""
+            if not link.a2a.enabled:
+                return self._json(404, {"error": "A2A is off (set A2A_ENABLED=true and A2A_TOKEN)"})
+            if not link.a2a.authorised(self.headers.get("Authorization", "")):
+                return self._json(401, link.a2a.error(None, -32600, "bearer token required"))
+            try:
+                payload = self._body()
+            except OverflowError:
+                return self._json(413, link.a2a.error(None, -32600, "request too large"))
+            except ValueError:
+                return self._json(200, link.a2a.error(None, -32700, "parse error"))
+            return self._json(200, link.a2a.handle(payload, aid))
+
         def _conversations(self):
             # Reading saved conversations needs its own admin token; off when none is set.
             got = self.headers.get("X-Admin-Token", "")
@@ -354,6 +532,25 @@ def make_handler(router: Router):
                                             "storing": bool(cfg.store_dir)})
                 if path == "/api/conversations":
                     return self._conversations()
+                if path == "/api/agui/stream":
+                    return self._stream(urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query))
+                if path == "/api/agui/state":
+                    return self._json(200, visible_event(cfg, agui.ev(agui.STATE_SNAPSHOT,
+                                                                       snapshot=bus.snapshot()))["snapshot"])
+                if path == "/api/board":
+                    if not cfg.show_crew:
+                        return self._json(404, {"error": "not found"})
+                    return self._json(200, link.watcher.status() if link.watcher else
+                                      {"connected": False, "error": "BOARD_DB not set"})
+                if path in ("/api/receipts", "/api/receipts/verify"):
+                    if not self._admin():
+                        return self._json(403, {"error": "admin token required"})
+                    if path.endswith("/verify"):
+                        return self._json(200, link.book.verify())
+                    q = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+                    lim = max(1, min(500, int(q.get("limit", ["50"])[0] or 50)))
+                    return self._json(200, {"receipts": link.book.recent(lim, q.get("agent", [""])[0]),
+                                            "signed": link.book.signed})
                 if path == "/api/models":
                     return self._json(200, {"models": router.models(), "default": cfg.default_model})
                 if path == "/api/agents":
@@ -364,14 +561,43 @@ def make_handler(router: Router):
                 return self._json(404, {"error": "not found"})
             if path == "/healthz":
                 return self._json(200, {"ok": True, "tokenRequired": bool(cfg.ui_token)})
+            if path == "/.well-known/agent-card.json" or (path.startswith("/a2a/")
+                                                          and path.endswith("/.well-known/agent-card.json")):
+                if not link.a2a.enabled:
+                    return self._json(404, {"error": "A2A is off"})
+                if path.startswith("/a2a/"):
+                    card = link.a2a.agent_card(path[len("/a2a/"):-len("/.well-known/agent-card.json")])
+                    return self._json(200, card) if card else self._json(404, {"error": "unknown agent"})
+                return self._json(200, link.a2a.hub_card())
             return self._static(path)
 
         def do_POST(self):
             path = urllib.parse.urlparse(self.path).path
-            if path != "/api/chat":
+            if path == "/a2a" or path.startswith("/a2a/"):
+                return self._a2a_post(path)
+            if path not in ("/api/chat", "/api/agui/run", "/api/board/replay"):
                 return self._json(404, {"error": "not found"})
             if not self._authed():
                 return self._json(401, {"error": "access token required"})
+            if path == "/api/agui/run":
+                return self._run()
+            if path == "/api/board/replay":
+                if not cfg.show_crew or not link.watcher:
+                    return self._json(404, {"error": "board not connected"})
+                q = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+                speed = float(q.get("speed", ["1"])[0] or 1)
+                if not link.replaying.acquire(blocking=False):
+                    return self._json(409, {"error": "a replay is already running"})
+
+                def go():
+                    try:
+                        link.watcher.replay(speed)
+                    except Exception as e:  # noqa: BLE001
+                        sys.stderr.write(f"replay: {e}\n")
+                    finally:
+                        link.replaying.release()
+                threading.Thread(target=go, daemon=True).start()
+                return self._json(202, {"replaying": True, "note": "Replay only: nothing is written"})
             try:
                 n = int(self.headers.get("Content-Length", "0"))
                 if n > 200_000:
@@ -379,8 +605,15 @@ def make_handler(router: Router):
                 data = json.loads(self.rfile.read(n) or b"{}")
                 if not cfg.show_crew and str(data.get("agent", "")) != cfg.talk_agent:
                     return self._json(404, {"error": "unknown agent"})
-                out = router.chat(str(data.get("agent", "")), list(data.get("messages") or []), data.get("model"),
-                                  str(data.get("client") or ""))
+                aid = str(data.get("agent", ""))
+                if aid in router.agents:
+                    bus.agent(aid, "talking")
+                try:
+                    out = router.chat(aid, list(data.get("messages") or []), data.get("model"),
+                                      str(data.get("client") or ""))
+                finally:
+                    if aid in router.agents:
+                        bus.agent(aid, "idle")
                 store.save(data, out, self.client_address[0])
                 return self._json(200, out)
             except KeyError:
@@ -425,9 +658,14 @@ def main(argv=None) -> int:
     if a.host not in ("127.0.0.1", "localhost", "::1") and not cfg.ui_token:
         print("refusing to listen beyond localhost without MODEL_BRIDGE_UI_TOKEN set", file=sys.stderr)
         return 2
+    if cfg.a2a_enabled and not cfg.a2a_token:
+        print("A2A_ENABLED is set but A2A_TOKEN is empty: A2A calls will all be refused", file=sys.stderr)
     router = Router(cfg, load_agents())
-    srv = ThreadingHTTPServer((a.host, a.port), make_handler(router))
+    link = Link(router, a.port)
+    srv = ThreadingHTTPServer((a.host, a.port), make_handler(router, link))
     print(f"Phathu + model bridge on http://{a.host}:{a.port}  mode={cfg.mode}  model={cfg.default_model}")
+    print(f"  link: receipts={'signed' if link.book.signed else ('on' if link.book.enabled else 'off')}"
+          f"  board={'on' if link.watcher else 'off'}  a2a={'on' if cfg.a2a_enabled and cfg.a2a_token else 'off'}")
     srv.serve_forever()
     return 0
 

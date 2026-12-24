@@ -299,7 +299,7 @@
   // ---------------------------------------------------------------- settings
   $("btn-save-client").addEventListener("click", () => { S.client = $("set-client").value.trim().slice(0, 60); saveSettings(); showClient(S.client || status.clientName || "STUDEX"); render("talk-log", TALK); });
   $("btn-recheck").addEventListener("click", async () => { await refreshStatus(); await refreshModels(); });
-  $("btn-save-token").addEventListener("click", async () => { S.token = $("set-token").value.trim(); saveSettings(); $("set-token").value = ""; await refreshStatus(); await refreshModels(); });
+  $("btn-save-token").addEventListener("click", async () => { S.token = $("set-token").value.trim(); saveSettings(); $("set-token").value = ""; await refreshStatus(); await refreshModels(); if (window.StudexLive) window.StudexLive.restart(); });
   $("btn-clear").addEventListener("click", () => {
     if (!confirm("Clear every chat on this device? This can't be undone.")) return;
     for (const k of Object.keys(localStorage)) if (k.startsWith("phathu.chat.")) store.del(k);

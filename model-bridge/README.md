@@ -113,8 +113,69 @@ The server refuses to listen on anything but localhost unless `MODEL_BRIDGE_UI_T
 | GET | `/api/agents` | agents with live status: `online`, `thinking`, `offline`, `sample` |
 | POST | `/api/chat` | `{agent, model?, messages:[{role, content}]}` → `{reply, model, mode}` |
 | GET | `/healthz` | `ok` |
+| GET | `/api/agui/stream` | AG-UI events (SSE); `?since=<id>` resumes |
+| GET | `/api/agui/state` | crew state: agents, needsYou, receipts |
+| POST | `/api/agui/run` | AG-UI `RunAgentInput` (`forwardedProps.agent`) → SSE reply |
+| GET | `/api/board` | board connector status, table and columns found |
+| POST | `/api/board/replay` | replay recent tasks on screen (`?speed=`) |
+| GET | `/api/receipts`, `/api/receipts/verify` | receipts / chain check (`X-Admin-Token`) |
+| GET/POST | `/.well-known/agent-card.json`, `/a2a`, `/a2a/<agent>` | A2A cards and JSON-RPC |
 
 Add or change an agent by editing `agents.json` (id, name, role, system prompt).
+
+## Studex Link: live crew (AG-UI), Hermes board, work receipts, A2A
+
+The same Python server can also follow the Hermes task board, stream live crew activity to the
+Droid Factory screens, sign a receipt for every finished task, and let agents talk to other agents
+over A2A. Files: `agui.py`, `board.py`, `receipts.py`, `a2a.py`. Stdlib only, all off by default
+except receipts.
+
+**How it fits together**
+
+```
+Hermes kanban.db ──read-only poll──▶ board.py ──▶ AG-UI bus ──SSE──▶ Crew view (room, terminal, NEEDS YOU)
+                                         │                 ▲
+                                         └─ done ─▶ receipts.py (signed, chained)
+other agents / partner crews ──A2A JSON-RPC──▶ a2a.py ──▶ same router as chat ──▶ receipt + AG-UI activity
+```
+
+| Piece | What it does | Turn it on |
+|---|---|---|
+| AG-UI stream | `GET /api/agui/stream` sends [AG-UI](https://docs.ag-ui.com) events over SSE: `STATE_SNAPSHOT`/`STATE_DELTA` for the shared crew state, and `CUSTOM` events `studex.agent.activity`, `studex.task`, `studex.needs_you`, `studex.receipt`. `POST /api/agui/run` takes an AG-UI `RunAgentInput` and streams one agent's reply (`RUN_STARTED` … `TEXT_MESSAGE_CONTENT` … `RUN_FINISHED`). | Always on (same access token as chat) |
+| Hermes board | Reads the kanban SQLite file **read-only** every few seconds. Claimed/running tasks put the agent at its desk with a speech bubble, blocked tasks raise a red **NEEDS YOU** card, done tasks get a receipt. Finds the table and columns itself; pin them if needed. Board profiles that aren't in `agents.json` get desks in a "Hermes board" department, or map them with `BOARD_AGENT_MAP`. | `BOARD_DB=~/.hermes/kanban.db` |
+| Replay | `POST /api/board/replay?speed=2` plays recent board tasks back on screen. Writes nothing, spends no tokens, issues no receipts; every replayed event is marked `replay`. | Needs `BOARD_DB` |
+| Work receipts | Each finished task (board or A2A) gets a receipt: agent, task, skill, machine code name, result, who checked and who approved. Receipts are hash-chained, and signed with HMAC-SHA256 when `RECEIPT_SIGNING_KEY` is set. `GET /api/receipts` and `/api/receipts/verify` need `X-Admin-Token`. A receipt proves the record hasn't changed, not that the work was good. | On; set `RECEIPT_SIGNING_KEY` to sign |
+| A2A | Agent cards at `/.well-known/agent-card.json` (hub) and `/a2a/<agent>/.well-known/agent-card.json`, JSON-RPC at `POST /a2a` (pick the agent with `params.metadata.agent`) or `POST /a2a/<agent>`. Methods: `message/send`, `tasks/get`, `tasks/cancel`. Protocol v0.3, text only, no streaming yet. `a2a.call_remote()` sends to another A2A agent. | `A2A_ENABLED=true` and `A2A_TOKEN` |
+
+**Client deployments** (`SHOW_CREW=false`) only ever show the talking agent: the stream hides the
+internal crew, the board endpoints are off, and A2A exposes only the talk agent.
+
+**Try it with replay first** (no tokens, nothing written):
+
+```bash
+BOARD_DB=~/.hermes/kanban.db python3 model-bridge/server.py
+curl -s localhost:8787/api/board                     # which table/columns it found
+curl -s -X POST localhost:8787/api/board/replay?speed=2 -H 'Content-Type: application/json' -d '{}'
+# open the app → Crew: characters move, bubbles show tasks, the terminal prints each step
+```
+
+**A2A from another machine** (token stays in that machine's env, never in chat):
+
+```bash
+curl -s https://<your-serve-host>/.well-known/agent-card.json
+curl -s -X POST https://<your-serve-host>/a2a/hermes -H "Authorization: Bearer $A2A_TOKEN" \
+  -H 'Content-Type: application/json' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"message/send","params":{"message":{"role":"user","messageId":"m1","parts":[{"kind":"text","text":"Who is blocked right now?"}]}}}'
+```
+
+Set `PUBLIC_URL` to the Tailscale Serve address so the cards advertise the right URL.
+
+**Security**
+
+- The board is opened read-only (`mode=ro`); the server cannot change tasks.
+- Every A2A call needs the bearer token; with no token set, A2A refuses all calls.
+- Receipts and their signing key stay on the machine. Use code names in `BOARD_MACHINE`.
+- Approvals stay with you: NEEDS YOU only shows what's waiting, it never approves anything.
 
 ### Tests
 
@@ -134,6 +195,11 @@ python3 -m unittest discover -s model-bridge/tests
 - [ ] Agents tab: 14 agents with badges; open Cindy, send a message, go back.
 - [ ] Reload: chats are still there. Settings → Clear history empties them.
 - [ ] Stop Ollama: badges turn OFFLINE and sending shows a clear error, nothing hangs.
+- [ ] With `BOARD_DB` set, `/api/board` shows `connected: true` and the right table.
+- [ ] Replay: Crew room shows bubbles, the terminal prints `[replay]` lines, no new receipts appear.
+- [ ] A blocked board task shows the red NEEDS YOU card; it clears when the task moves on.
+- [ ] A finished board task adds a receipt; `/api/receipts/verify` says `ok: true`.
+- [ ] A2A: the card loads; `message/send` without the token is refused, with it returns a completed task.
 
 **Phone (Android Chrome over the Tailscale Serve link)**
 - [ ] Page fits the screen; bottom tabs sit above the gesture bar.

@@ -15,8 +15,18 @@
     { dept: "Security and legal", color: "#B9A0FF", lead: "adam-smasher", members: ["legalize"] },
     { dept: "Businesses", color: "#6fbf4a", lead: "automeat", members: ["gamer"] },
   ];
+  // ------------------------------------------------------------------ live crew state (AG-UI stream via live.js)
+  const LIVEX = () => (window.StudexLive ? window.StudexLive.state() : { agents: {}, needsYou: {}, receipts: [] });
+  const liveOf = (id) => LIVEX().agents[id] || null;
+  const BUSY = new Set(["claimed", "working", "talking", "blocked"]);
+  // Board agents that aren't in the roster (e.g. Hermes profiles) still get a desk.
+  function liveExtras() {
+    const known = new Set(H.agents().map((a) => a.id));
+    return Object.keys(LIVEX().agents).filter((id) => !known.has(id) && id !== "unassigned")
+      .map((id) => ({ id, name: id.replace(/[-_]/g, " "), role: "Hermes board profile", status: "online", extra: true }));
+  }
   function departments() {
-    const ags = H.agents();
+    const ags = H.agents().concat(liveExtras());
     const byId = Object.fromEntries(ags.map((a) => [a.id, a]));
     const used = new Set();
     const out = [];
@@ -26,8 +36,10 @@
       ids.forEach((id) => used.add(id));
       out.push({ ...d, lead: byId[d.lead] || null, people: ids.filter((id) => id !== d.lead).map((id) => byId[id]) });
     }
-    const rest = ags.filter((a) => !used.has(a.id));
+    const rest = ags.filter((a) => !used.has(a.id) && !a.extra);
     if (rest.length) out.push({ dept: "Crew", color: "#F0A51E", lead: null, people: rest });
+    const extra = ags.filter((a) => a.extra);
+    if (extra.length) out.push({ dept: "Hermes board", color: "#FF8A3D", lead: null, people: extra });
     return out;
   }
   const colorOf = (id) => { for (const d of departments()) if ((d.lead && d.lead.id === id) || d.people.some((p) => p.id === id)) return d.color; return "#F0A51E"; };
@@ -280,6 +292,10 @@
       const busy = ROOM.bots.filter((b) => b.walking).length;
       k.fillText("CREW " + ROOM.bots.length + "   ON THE MOVE " + busy, 14, 74);
       k.fillText("MODE " + String(H.mode() || "sample").toUpperCase(), 14, 98);
+      const lx = LIVEX(), working = Object.values(lx.agents).filter((a) => BUSY.has(a.status) && a.status !== "blocked").length;
+      const ny = Object.keys(lx.needsYou).length;
+      k.fillText((window.StudexLive && window.StudexLive.connected() ? "LIVE" : "OFFLINE") + "  TASKS " + working, 14, 122);
+      if (ny) { k.fillStyle = (t >> 4) % 2 ? "#FF2A12" : "#FFD23F"; k.fillText("NEEDS YOU " + ny, 14, 146); }
       k.fillStyle = "#F0A51E"; for (let i = 0; i < 20; i++) { const bh = 40 * Math.abs(Math.sin(i * 0.7 + t * 0.03)); k.fillRect(14 + i * 14, 186 - bh, 9, bh); }
     });
     // data pulses running along the cables
@@ -292,6 +308,8 @@
     // agents
     const spots = [[8.6, 4.9], [11.0, 6.9], [5.4, 7.4], [8.6, 7.6], [3.2, 4.6]];
     for (const b of ROOM.bots.slice().sort((p, q) => (p.gx + p.gy) - (q.gx + q.gy))) {
+      const lv = liveOf(b.a.id);
+      if (lv && BUSY.has(lv.status)) { b.tx = b.seat.gx; b.ty = b.seat.gy; b.wait = 3; }
       if (!reduced()) {
         const dx = b.tx - b.gx, dy = b.ty - b.gy, dist = Math.hypot(dx, dy);
         if (dist > 0.03) { b.gx += dx / dist * 0.022; b.gy += dy / dist * 0.022; b.step += 0.2; b.walking = true; }
@@ -315,6 +333,16 @@
       const [x, y] = P(b.gx, b.gy, 1.45), label = b.a.name.toUpperCase(), w = c.measureText(label).width + 8;
       c.fillStyle = "rgba(0,0,0,.6)"; c.fillRect(x - w / 2, y - g.TW * 0.2, w, g.TW * 0.27); c.fillStyle = b.color; c.fillText(label, x, y);
     }
+    // live speech bubbles: what each agent is doing right now (from the Hermes board / AG-UI stream)
+    for (const b of ROOM.bots) {
+      const lv = liveOf(b.a.id); if (!lv || !BUSY.has(lv.status)) continue;
+      const blocked = lv.status === "blocked";
+      const txt = blocked ? "NEEDS YOU" : (lv.status === "talking" ? "talking…" : (lv.task || lv.status)).slice(0, 26);
+      const [x, y] = P(b.gx, b.gy, 2.05); const w = c.measureText(txt).width + 12, hh = g.TW * 0.3;
+      c.fillStyle = blocked ? ((t >> 4) % 2 ? "#FF2A12" : "#8a1408") : "rgba(255,240,210,.95)";
+      c.fillRect(x - w / 2, y - hh * 0.8, w, hh); c.beginPath(); c.moveTo(x - 4, y + hh * 0.2); c.lineTo(x + 4, y + hh * 0.2); c.lineTo(x, y + hh * 0.5); c.fill();
+      c.fillStyle = blocked ? "#FFF3C0" : "#1a0f08"; c.fillText(txt, x, y);
+    }
   }
   function drawBot(c, b, t) {
     const g = ROOM.g, [x, y] = P(b.gx, b.gy), s = g.TW * 0.34, seated = !b.walking && b.gx === b.seat.gx;
@@ -337,6 +365,8 @@
       const r = ROOM.cv.getBoundingClientRect(), sx = ROOM.cv.width / r.width, x = (e.clientX - r.left) * sx, y = (e.clientY - r.top) * sx;
       let best = null, bd = (ROOM.g.TW * 0.7) ** 2;
       for (const b of ROOM.bots) { const [bx, by] = P(b.gx, b.gy, 0.6); const d = (bx - x) ** 2 + (by - y) ** 2; if (d < bd) { bd = d; best = b; } }
+      if (best && best.a.extra) { SFX.beep(660); showCrew("term"); const lv = liveOf(best.a.id) || {};
+        tline("info", best.a.name.toUpperCase(), "Hermes board profile · " + (lv.status || "idle") + (lv.task ? " · " + lv.task : ""), "#FF8A3D"); return; }
       if (best) { SFX.beep(880); H.open(best.a.id); }
     });
     window.addEventListener("resize", () => { sizeRoom(); drawStatic(); });
@@ -386,6 +416,7 @@
   const TASKS = ["vault.write(\"daily-log.md\") +3 lines", "task.decompose() → 4 steps", "quote.draft() ok", "payments.checklist() 2 due", "health.check() all green", "inbox.triage() 7 sorted", "deploy.plan() awaiting approval", "brief.summarise() ok", "invoice.match() 5/5", "content.outline() ok"];
   function startFeed() {
     clearInterval(TERM.feed);
+    if (window.StudexLive && window.StudexLive.connected()) { tline("info", "TTY", "live · Hermes board and crew events stream here"); return; }
     if (H.mode() !== "sample") { tline("info", "TTY", "live · showing your conversations on this device"); return; }
     TERM.feed = setInterval(() => {
       if (!$("crew-term") || $("crew-term").hidden || document.hidden) return;
@@ -418,6 +449,43 @@
     renderPanes(); startFeed();
   }
 
+  // ------------------------------------------------------------------ live events -> terminal, NEEDS YOU, room
+  function renderNeedsYou() {
+    const box = $("needs-you"); if (!box) return;
+    const items = Object.values(LIVEX().needsYou || {});
+    box.hidden = !items.length; box.replaceChildren();
+    if (!items.length) return;
+    const h = document.createElement("strong"); h.textContent = "NEEDS YOU · " + items.length; box.append(h);
+    for (const n of items) {
+      const b = document.createElement("button"); b.type = "button"; b.className = "ny-item";
+      b.textContent = (n.agent || "agent").toUpperCase() + " · " + (n.title || "task") + (n.reason ? " — " + n.reason : "");
+      b.addEventListener("click", () => { showCrew("term"); tline("warn", (n.agent || "AGENT").toUpperCase(), "waiting for you: " + (n.title || "") + (n.reason ? " · " + n.reason : ""), "#FF2A12"); });
+      box.append(b);
+    }
+  }
+  let extrasKey = "";
+  function onLive(e) {
+    if (!H) return;
+    if (e.type === "studex.link") { startFeed(); return; }
+    if (e.type === "STATE_SNAPSHOT" || e.type === "STATE_DELTA") {
+      renderNeedsYou();
+      const k = liveExtras().map((a) => a.id).join(",");
+      if (k !== extrasKey) { extrasKey = k; if ($("crew-room") && !$("crew-room").hidden) buildBots(); if ($("crew-org") && !$("crew-org").hidden) renderOrg(); }
+      return;
+    }
+    if (e.type !== "CUSTOM") return;
+    const v = e.value || {}, who = String(v.agent || "crew").toUpperCase(), col = colorOf(v.agent);
+    if (e.name === "studex.task") {
+      tline(v.status === "blocked" ? "warn" : "exec", who, `${v.title || v.id} → ${v.status}${v.replay ? "  [replay]" : ""}`, col);
+      if (H.store.sfx !== false) SFX.click();
+    } else if (e.name === "studex.needs_you") {
+      tline("warn", who, "NEEDS YOU · " + (v.title || "") + (v.reason ? " · " + v.reason : ""), "#FF2A12");
+      if (H.store.sfx !== false) SFX.beep(980);
+    } else if (e.name === "studex.receipt") {
+      tline("info", "RCPT", `${who} · ${v.title || v.task} · ${v.replay ? "replay, not recorded" : (v.sig ? "signed " : "hashed ") + String(v.hash || "").slice(0, 10)}`, "#C5A163");
+    }
+  }
+
   // ------------------------------------------------------------------ wiring
   function toggleHangar() {
     if (SFX.on) SFX.stop(); else SFX.start();
@@ -442,6 +510,7 @@
       $("set-amb").value = H.store.amb ?? 0.5;
       $("set-amb").addEventListener("input", (e) => { H.store.amb = Number(e.target.value); H.save(); SFX.setVol(); });
       initTerm();
+      if (window.StudexLive) { window.StudexLive.on(onLive); window.StudexLive.start(() => H.store.token || ""); }
     },
     shown() { showCrew(H.store.crewView || "room"); },
     agentsChanged() { if (!$("crew-room").hidden) buildBots(); if (!$("crew-org").hidden) renderOrg(); renderPanes(); },

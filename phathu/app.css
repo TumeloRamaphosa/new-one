@@ -216,3 +216,10 @@ select, input:not([type=checkbox]):not([type=range]) { font: 13px "Space Mono", 
 .term-in .prompt { font: 700 12px "Space Mono"; color: var(--teal); white-space: nowrap; }
 .term-in input { flex: 1; border: 0 !important; background: transparent !important; color: var(--yellow) !important; padding: 12px 0 !important; outline: none; }
 @media (min-width: 900px) { .term { height: 420px; } }
+
+/* NEEDS YOU: live approvals from the Hermes board (AG-UI stream) */
+.needs-you { margin: 8px 0; padding: 8px 10px; border: 2px solid var(--red); background: #2a0805; display: grid; gap: 6px; }
+.needs-you strong { font: 400 22px "Bebas Neue", Impact, sans-serif; color: var(--red); letter-spacing: .06em; animation: ny-blink 1.2s steps(2) infinite; }
+.needs-you .ny-item { text-align: left; font: 700 13px "Space Mono", monospace; color: var(--cream); background: #170504; border: 1px solid var(--maroon); padding: 6px 8px; }
+@keyframes ny-blink { 50% { color: var(--yellow); } }
+@media (prefers-reduced-motion: reduce) { .needs-you strong { animation: none; } }

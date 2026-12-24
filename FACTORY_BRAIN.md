@@ -14,7 +14,7 @@ Human-readable companion to [`FACTORY_BRAIN.json`](FACTORY_BRAIN.json). This is 
 |--------|------|--------|
 | Dashboard · tactical ops hub | `dashboard/` | Cindy, Robusca |
 | StarNet HQ (in-dashboard) | `dashboard/src/starnet/` | Schpielberg, Robusca |
-| OS Model Bridge | `model-bridge/` | LLM Engineer, Hermes |
+| OS Model Bridge + Studex Link (AG-UI, board, receipts, A2A) | `model-bridge/` | LLM Engineer, Hermes |
 | Phathu | `phathu/` (+ dashboard tab) | Schpielberg, LLM Engineer |
 | Call centre | `call-centre/` | Cindy, Hermes |
 | Showtime (6-seat Mech Chat) | `showtime/` | Schpielberg, LLM Engineer |
