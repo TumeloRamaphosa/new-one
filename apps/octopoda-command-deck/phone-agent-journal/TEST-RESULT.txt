@@ -1,0 +1,18 @@
+✔ offline enqueue persists through restart and identical replay creates one record (2.517002ms)
+✔ changed replay is held and original request is retained (1.468322ms)
+✔ lost acknowledgement on a durable fixture dispatcher retries same key once across restart (1.510934ms)
+✔ a named different agent/host/workspace acknowledgement is held (0.926831ms)
+✔ stale attempt result is held without calling verifier (1.238311ms)
+✔ actual artifact is reopened and hashed, receipt persists, identical replay is idempotent (1.631753ms)
+✔ changed actual artifact digest is held (1.310949ms)
+✔ cannot enqueue an arbitrary command or extra credential field (0.571345ms)
+✔ storage unavailable stays unknown; model and work protected; cache only preview (0.266344ms)
+✔ coincident bytes are not summed and invalid/duplicate inputs fail closed (0.305392ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 106.963826
